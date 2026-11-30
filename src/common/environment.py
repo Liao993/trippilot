@@ -86,6 +86,12 @@ LIVE_TABLES = {
     # lineage). Test mode maps it into trippilot_test like every other
     # destination.
     "listings_silver": "trippilot_dev.silver.airbnb_listings_silver",
+    # F09.2: the business-validated accepted product (unique composite
+    # keys, rules passed) and the rejected dispositions (rule failures
+    # and duplicate outcomes) with their reason codes. Test mode maps
+    # them into trippilot_test like every other destination.
+    "listings_silver_validated": "trippilot_dev.silver.airbnb_listings_silver_validated",
+    "listings_silver_rejected": "trippilot_dev.silver.airbnb_listings_silver_rejected",
 }
 
 
