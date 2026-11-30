@@ -585,9 +585,7 @@ def validate_silver_validation_contract(
 
     for key in ("input", "accepted_table", "rejected_table"):
         if not _is_nonempty_string(rules.get(key)):
-            errors.append(
-                f"{label}: '{rules_key}.{key}' must be a non-empty string"
-            )
+            errors.append(f"{label}: '{rules_key}.{key}' must be a non-empty string")
 
     if not _is_nonempty_string_list(rules.get("primary_key")):
         errors.append(
@@ -602,20 +600,14 @@ def validate_silver_validation_contract(
         seen: set[str] = set()
         for entry in rule_list:
             if not isinstance(entry, dict):
-                errors.append(
-                    f"{label}: '{rules_key}.rules' entries must be mappings"
-                )
+                errors.append(f"{label}: '{rules_key}.rules' entries must be mappings")
                 continue
             code = entry.get("reason_code")
             if not _is_nonempty_string(code):
-                errors.append(
-                    f"{label}: rule entry needs a non-empty 'reason_code'"
-                )
+                errors.append(f"{label}: rule entry needs a non-empty 'reason_code'")
                 continue
             if code in seen:
-                errors.append(
-                    f"{label}: reason_code {code!r} is declared twice"
-                )
+                errors.append(f"{label}: reason_code {code!r} is declared twice")
                 continue
             seen.add(code)
             rule_label = f"{label}: rule {code!r}"
@@ -632,19 +624,14 @@ def validate_silver_validation_contract(
                 )
             if not _is_nonempty_string_list(entry.get("fields")):
                 errors.append(
-                    f"{rule_label}: 'fields' must be a non-empty list of "
-                    "column names"
+                    f"{rule_label}: 'fields' must be a non-empty list of column names"
                 )
             if not _is_nonempty_string(entry.get("rationale")):
-                errors.append(
-                    f"{rule_label}: 'rationale' must be a non-empty string"
-                )
+                errors.append(f"{rule_label}: 'rationale' must be a non-empty string")
             params = entry.get("params")
             if check == "range":
                 if not isinstance(params, dict):
-                    errors.append(
-                        f"{rule_label}: range checks need a 'params' mapping"
-                    )
+                    errors.append(f"{rule_label}: range checks need a 'params' mapping")
                 else:
                     for bound in ("min", "max"):
                         value = params.get(bound)
@@ -663,20 +650,15 @@ def validate_silver_validation_contract(
                         "strings"
                     )
             elif params is not None:
-                errors.append(
-                    f"{rule_label}: check {check!r} takes no 'params'"
-                )
+                errors.append(f"{rule_label}: check {check!r} takes no 'params'")
 
     policy = rules.get("duplicate_policy")
     if not isinstance(policy, dict) or not policy:
         errors.append(
-            f"{label}: '{rules_key}.duplicate_policy' must be a non-empty "
-            "mapping"
+            f"{label}: '{rules_key}.duplicate_policy' must be a non-empty mapping"
         )
     else:
-        if not _is_nonempty_string_list(
-            policy.get("comparison_exclude_columns")
-        ):
+        if not _is_nonempty_string_list(policy.get("comparison_exclude_columns")):
             errors.append(
                 f"{label}: 'duplicate_policy.comparison_exclude_columns' "
                 "must be a non-empty list of column names"
@@ -684,15 +666,13 @@ def validate_silver_validation_contract(
         exact = policy.get("exact_duplicate")
         if not isinstance(exact, dict):
             errors.append(
-                f"{label}: 'duplicate_policy.exact_duplicate' must be a "
-                "mapping"
+                f"{label}: 'duplicate_policy.exact_duplicate' must be a mapping"
             )
         else:
             for key in ("reason_code", "action"):
                 if not _is_nonempty_string(exact.get(key)):
                     errors.append(
-                        f"{label}: 'exact_duplicate.{key}' must be a "
-                        "non-empty string"
+                        f"{label}: 'exact_duplicate.{key}' must be a non-empty string"
                     )
             if not _is_nonempty_string_list(exact.get("tie_break")):
                 errors.append(
@@ -702,8 +682,7 @@ def validate_silver_validation_contract(
         conflict = policy.get("conflict_duplicate")
         if not isinstance(conflict, dict):
             errors.append(
-                f"{label}: 'duplicate_policy.conflict_duplicate' must "
-                "be a mapping"
+                f"{label}: 'duplicate_policy.conflict_duplicate' must be a mapping"
             )
         else:
             for key in ("reason_code", "action"):
