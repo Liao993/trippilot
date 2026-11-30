@@ -209,6 +209,7 @@ def test_unknown_column_names_fail_the_cross_check():
 
 
 def _spark():
+    pytest.importorskip("pyspark")
     from pyspark.errors.exceptions.base import PySparkValueError
     from pyspark.sql import SparkSession
 
@@ -325,9 +326,9 @@ def test_blank_listing_id_is_rejected():
 
 
 def test_null_city_id_is_rejected():
+    spark = _spark()
     from pyspark.sql import functions as F
 
-    spark = _spark()
     silver = _silver_rows(spark, [_base_row()]).withColumn(
         "city_id", F.lit(None).cast("string")
     )
