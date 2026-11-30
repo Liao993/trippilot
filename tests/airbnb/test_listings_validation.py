@@ -88,9 +88,7 @@ EXPECTED_REASON_CODES = (
 
 
 def test_validation_contract_is_registered_in_config_gate():
-    assert (
-        CONFIG_FILES.get(VALIDATION_CONTRACT_PATH) == "silver_validation_contract"
-    )
+    assert CONFIG_FILES.get(VALIDATION_CONTRACT_PATH) == "silver_validation_contract"
 
 
 def test_all_config_files_pass_gate():
@@ -117,9 +115,12 @@ def test_duplicate_policy_codes_and_tie_break():
 def test_comparison_columns_exclude_key_and_technical_metadata():
     comparison = comparison_columns(SILVER_RULES, RULES)
     assert len(comparison) == 88
-    for column in ("city_id", "snapshot_date", "listing_id", *duplicate_policy(
-        RULES
-    )["comparison_exclude_columns"]):
+    for column in (
+        "city_id",
+        "snapshot_date",
+        "listing_id",
+        *duplicate_policy(RULES)["comparison_exclude_columns"],
+    ):
         assert column not in comparison
     assert "price" in comparison
 
@@ -172,7 +173,7 @@ def test_missing_rationale_is_rejected():
 
 
 def test_range_rules_need_numeric_bounds():
-    with pytest.raises(ValueError, match="params.min must be a number"):
+    with pytest.raises(TypeError, match="params.min must be a number"):
         rule_specs(
             _rules_with("INVALID_REVIEW_SCORE", params={"min": "zero", "max": 5})
         )
@@ -208,6 +209,7 @@ def test_unknown_column_names_fail_the_cross_check():
 
 
 def _spark():
+    pytest.importorskip("pyspark")
     from pyspark.errors.exceptions.base import PySparkValueError
     from pyspark.sql import SparkSession
 
@@ -324,9 +326,9 @@ def test_blank_listing_id_is_rejected():
 
 
 def test_null_city_id_is_rejected():
+    spark = _spark()
     from pyspark.sql import functions as F
 
-    spark = _spark()
     silver = _silver_rows(spark, [_base_row()]).withColumn(
         "city_id", F.lit(None).cast("string")
     )
@@ -530,12 +532,16 @@ def test_classification_reconciles_and_keys_are_unique():
         _base_row(id="4", room_type="Dorm"),
         _base_row(id="5", latitude=None),
     ]
-    rows.append({**rows[0], "_run_id": "run-late", "_ingested_at_utc": "2026-11-26T00:00:00+00:00"})
+    rows.append(
+        {
+            **rows[0],
+            "_run_id": "run-late",
+            "_ingested_at_utc": "2026-11-26T00:00:00+00:00",
+        }
+    )
     accepted, rejected = _classify(spark, rows)
     assert accepted.count() + rejected.count() == len(rows)
-    assert (
-        accepted.select(*COMPOSITE_KEY).distinct().count() == accepted.count()
-    )
+    assert accepted.select(*COMPOSITE_KEY).distinct().count() == accepted.count()
     accepted_ids = sorted(
         row["listing_id"] for row in accepted.select("listing_id").collect()
     )

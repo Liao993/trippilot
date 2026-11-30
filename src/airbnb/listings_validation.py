@@ -89,9 +89,7 @@ def validated_primary_key(rules: dict[str, Any]) -> tuple[str, ...]:
 
 def load_validation_rules(repo_root_dir: Any = None) -> dict[str, Any]:
     """Load and structurally check the validation contract rules."""
-    contract = load_contract(
-        (repo_root_dir or repo_root()) / VALIDATION_CONTRACT_PATH
-    )
+    contract = load_contract((repo_root_dir or repo_root()) / VALIDATION_CONTRACT_PATH)
     rules = get_table_rules(contract, VALIDATION_RULES_KEY)
     rule_specs(rules)
     duplicate_policy(rules)
@@ -121,18 +119,14 @@ def rule_specs(rules: dict[str, Any]) -> list[dict[str, Any]]:
     seen: set[str] = set()
     for entry in raw_rules:
         if not isinstance(entry, dict):
-            raise TypeError(
-                f"validation rule entry must be a mapping: {entry!r}"
-            )
+            raise TypeError(f"validation rule entry must be a mapping: {entry!r}")
         code = entry.get("reason_code")
         if not isinstance(code, str) or not code.strip():
             raise ValueError(
                 f"validation rule needs a non-empty 'reason_code': {entry!r}"
             )
         if code in seen:
-            raise ValueError(
-                f"validation rule reason_code declared twice: {code!r}"
-            )
+            raise ValueError(f"validation rule reason_code declared twice: {code!r}")
         seen.add(code)
 
         if entry.get("severity") not in VALIDATION_SEVERITY_VALUES:
@@ -161,16 +155,13 @@ def rule_specs(rules: dict[str, Any]) -> list[dict[str, Any]]:
         rationale = entry.get("rationale")
         if not isinstance(rationale, str) or not rationale.strip():
             raise ValueError(
-                f"validation rule {code!r}: 'rationale' must be a non-empty "
-                "string"
+                f"validation rule {code!r}: 'rationale' must be a non-empty string"
             )
         specs.append(entry)
     return specs
 
 
-def _validated_params(
-    code: str, check: str, params: Any
-) -> dict[str, Any] | None:
+def _validated_params(code: str, check: str, params: Any) -> dict[str, Any] | None:
     """Validate a rule's params for its check type (pure)."""
     if check == "range":
         if not isinstance(params, dict):
@@ -182,14 +173,12 @@ def _validated_params(
         maximum = params.get("max")
         for name, value in (("min", minimum), ("max", maximum)):
             if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise ValueError(
-                    f"validation rule {code!r}: range params.{name} must "
-                    "be a number"
+                raise TypeError(
+                    f"validation rule {code!r}: range params.{name} must be a number"
                 )
         if minimum > maximum:
             raise ValueError(
-                f"validation rule {code!r}: range params.min must not "
-                "exceed params.max"
+                f"validation rule {code!r}: range params.min must not exceed params.max"
             )
         return params
     if check == "vocabulary":
@@ -197,9 +186,7 @@ def _validated_params(
         if (
             not isinstance(values, list)
             or not values
-            or any(
-                not isinstance(value, str) or not value.strip() for value in values
-            )
+            or any(not isinstance(value, str) or not value.strip() for value in values)
         ):
             raise ValueError(
                 f"validation rule {code!r}: vocabulary checks need "
@@ -207,9 +194,7 @@ def _validated_params(
             )
         return params
     if params is not None:
-        raise ValueError(
-            f"validation rule {code!r}: check {check!r} takes no 'params'"
-        )
+        raise ValueError(f"validation rule {code!r}: check {check!r} takes no 'params'")
     return None
 
 
@@ -218,19 +203,19 @@ def duplicate_policy(rules: dict[str, Any]) -> dict[str, Any]:
     policy = rules.get("duplicate_policy")
     if not isinstance(policy, dict) or not policy:
         raise ValueError(
-            "validation contract: 'duplicate_policy' must be a non-empty "
-            "mapping"
+            "validation contract: 'duplicate_policy' must be a non-empty mapping"
         )
 
     def _nonempty_column_list(value: Any, where: str) -> None:
         if (
             not isinstance(value, list)
             or not value
-            or any(not isinstance(column, str) or not column.strip() for column in value)
+            or any(
+                not isinstance(column, str) or not column.strip() for column in value
+            )
         ):
             raise ValueError(
-                f"validation contract: {where} must be a non-empty list of "
-                "column names"
+                f"validation contract: {where} must be a non-empty list of column names"
             )
 
     _nonempty_column_list(
@@ -240,15 +225,13 @@ def duplicate_policy(rules: dict[str, Any]) -> dict[str, Any]:
 
     exact = policy.get("exact_duplicate")
     if not isinstance(exact, dict):
-        raise ValueError(
-            "validation contract: duplicate_policy.exact_duplicate must "
-            "be a mapping"
+        raise TypeError(
+            "validation contract: duplicate_policy.exact_duplicate must be a mapping"
         )
     for key in ("reason_code", "action"):
         if not isinstance(exact.get(key), str) or not exact[key].strip():
             raise ValueError(
-                f"validation contract: exact_duplicate.{key} must be a "
-                "non-empty string"
+                f"validation contract: exact_duplicate.{key} must be a non-empty string"
             )
     _nonempty_column_list(
         exact.get("tie_break"),
@@ -257,9 +240,8 @@ def duplicate_policy(rules: dict[str, Any]) -> dict[str, Any]:
 
     conflict = policy.get("conflict_duplicate")
     if not isinstance(conflict, dict):
-        raise ValueError(
-            "validation contract: duplicate_policy.conflict_duplicate "
-            "must be a mapping"
+        raise TypeError(
+            "validation contract: duplicate_policy.conflict_duplicate must be a mapping"
         )
     for key in ("reason_code", "action"):
         if not isinstance(conflict.get(key), str) or not conflict[key].strip():
@@ -306,9 +288,7 @@ def comparison_columns(
     excluded = set(COMPOSITE_KEY) | set(
         duplicate_policy(rules)["comparison_exclude_columns"]
     )
-    return tuple(
-        column for column in silver_columns if column not in excluded
-    )
+    return tuple(column for column in silver_columns if column not in excluded)
 
 
 def _check_condition(spec: dict[str, Any]):
@@ -330,10 +310,7 @@ def _check_condition(spec: dict[str, Any]):
         return result
     if check == "bronze_status_valid":
         # Null or any value other than 'valid' violates the rule.
-        return (
-            col(fields[0]).isNull()
-            | (F.trim(col(fields[0])) != "valid")
-        )
+        return col(fields[0]).isNull() | (F.trim(col(fields[0])) != "valid")
     if check == "not_null":
         result = col(fields[0]).isNull()
         for extra in fields[1:]:
@@ -344,9 +321,7 @@ def _check_condition(spec: dict[str, Any]):
         # value is a separate (warning) rule's business, never this one.
         result = col(fields[0]).isNotNull() & (col(fields[0]) <= F.lit(0))
         for extra in fields[1:]:
-            result = result | (
-                col(extra).isNotNull() & (col(extra) <= F.lit(0))
-            )
+            result = result | (col(extra).isNotNull() & (col(extra) <= F.lit(0)))
         return result
     if check == "all_not_null":
         # Any named field null violates the rule.
@@ -387,9 +362,7 @@ def build_disposition_columns(rules: dict[str, Any]):
         ]
         if not entries:
             return F.array().cast("array<string>")
-        return F.filter(
-            F.array(*entries), lambda code: code.isNotNull()
-        )
+        return F.filter(F.array(*entries), lambda code: code.isNotNull())
 
     return codes_column("reject"), codes_column("warning")
 
@@ -436,9 +409,7 @@ def apply_duplicate_policy(silver_df, rules: dict[str, Any], comparison_cols):
     tie_break = exact["tie_break"]
 
     window = Window.partitionBy(*COMPOSITE_KEY)
-    business = F.struct(
-        *[F.col(column) for column in comparison_cols]
-    )
+    business = F.struct(*[F.col(column) for column in comparison_cols])
     winner_order = Window.partitionBy(*COMPOSITE_KEY).orderBy(
         *[F.col(column).asc_nulls_last() for column in tie_break]
     )
@@ -467,12 +438,9 @@ def apply_duplicate_policy(silver_df, rules: dict[str, Any], comparison_cols):
             .select(*COMPOSITE_KEY, CONFLICT_COLUMN)
             .dropDuplicates(COMPOSITE_KEY)
         )
-        annotated = (
-            annotated.join(detail, list(COMPOSITE_KEY), "left")
-            .withColumn(
-                CONFLICT_COLUMN,
-                F.coalesce(F.col(CONFLICT_COLUMN), F.array().cast("array<string>")),
-            )
+        annotated = annotated.join(detail, list(COMPOSITE_KEY), "left").withColumn(
+            CONFLICT_COLUMN,
+            F.coalesce(F.col(CONFLICT_COLUMN), F.array().cast("array<string>")),
         )
     else:
         annotated = annotated.withColumn(
@@ -481,9 +449,9 @@ def apply_duplicate_policy(silver_df, rules: dict[str, Any], comparison_cols):
 
     annotated = annotated.withColumn(
         "_duplicate_reasons",
-        F.when(
-            conflict_mask, F.array(F.lit(conflict["reason_code"]))
-        ).otherwise(F.col("_duplicate_reasons")),
+        F.when(conflict_mask, F.array(F.lit(conflict["reason_code"]))).otherwise(
+            F.col("_duplicate_reasons")
+        ),
     )
 
     return annotated.drop("_n_versions", "_group_size", "_dup_rank")
@@ -573,16 +541,11 @@ def run_listings_validation(
     city = get_city(registry, city_id)
     if city is None or city.get("enabled") is not True:
         raise ValueError(
-            f"city {city_id!r} is not registered and enabled in the city "
-            "registry"
+            f"city {city_id!r} is not registered and enabled in the city registry"
         )
 
-    ingestion_store = IngestionManifestStore(
-        ingestion_manifest_table, spark=spark
-    )
-    ingestion_rows = ingestion_store.list_for_city_dataset(
-        city_id, SILVER_DATASET
-    )
+    ingestion_store = IngestionManifestStore(ingestion_manifest_table, spark=spark)
+    ingestion_rows = ingestion_store.list_for_city_dataset(city_id, SILVER_DATASET)
     identity = resolve_silver_slice_identity(
         project_config,
         registry,
@@ -615,9 +578,7 @@ def run_listings_validation(
             "normalization for this slice first."
         )
 
-    accepted_df, rejected_df = classify_silver_slice(
-        silver_df, silver_rules, rules
-    )
+    accepted_df, rejected_df = classify_silver_slice(silver_df, silver_rules, rules)
 
     accepted_rows = accepted_df.count()
     rejected_rows = rejected_df.count()
