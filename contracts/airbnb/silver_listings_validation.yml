@@ -1,0 +1,146 @@
+silver_listings_validation:
+  version: 1
+  # F09.2: versioned business-validation, exclusion and deduplication
+  # rules over the F09.1 normalized listings Silver product. F09.1
+  # preserves every Bronze row (no business filtering, no dedup, no
+  # accepted/rejected split); this contract owns that classification.
+  # Every rule carries a stable reason code, an evidence-backed
+  # boundary and a severity; no threshold here is invented - each
+  # boundary is either declared by the F09.1 Silver contract or
+  # measured on the real toronto/2026-09-16 slice (22,050 rows)
+  # before contracting.
+  input: silver_listings
+  accepted_table: trippilot_dev.silver.airbnb_listings_silver_validated
+  rejected_table: trippilot_dev.silver.airbnb_listings_silver_rejected
+  primary_key:
+    - city_id
+    - snapshot_date
+    - listing_id
+  severity_model:
+    reject: the row is excluded from the accepted product and written to the rejected table with its reason codes
+    warning: the row stays accepted with its reason codes recorded in validation_warning_reasons
+  rules:
+    # --- identity (a row without these cannot be keyed) -------------
+    - reason_code: MISSING_LISTING_ID
+      severity: reject
+      check: required
+      fields: [listing_id]
+      rationale: the Silver contract declares listing_id not nullable and the Bronze row-quality policy requires id; 0 null-or-blank rows in the live slice
+    - reason_code: MISSING_CITY_ID
+      severity: reject
+      check: required
+      fields: [city_id]
+      rationale: the Silver contract declares city_id not nullable (immutable registry identity)
+    - reason_code: MISSING_SNAPSHOT_DATE
+      severity: reject
+      check: required
+      fields: [snapshot_date]
+      rationale: the Silver contract declares snapshot_date not nullable (the slice identity key)
+    # --- Bronze row quality ------------------------------------------
+    - reason_code: BRONZE_INVALID
+      severity: reject
+      check: bronze_status_valid
+      fields: [bronze_quality_status]
+      rationale: F09.1 preserves Bronze's row-quality policy verbatim for F09.2 to interpret; all 22,050 live rows are valid so this rejects nothing today
+    # --- price --------------------------------------------------------
+    - reason_code: MISSING_PRICE
+      severity: warning
+      check: not_null
+      fields: [price]
+      rationale: 5,290 of 22,050 live rows (24%) have a null price because the source does not publish one; the contract declares price nullable, so rejecting would be silent mass loss
+    - reason_code: INVALID_PRICE
+      severity: reject
+      check: positive
+      fields: [price]
+      rationale: observed prices are 17.31 to 9049.10 with zero rows at or below 0; a zero or negative nightly listed amount is not a valid observation
+    # --- capacity -----------------------------------------------------
+    - reason_code: MISSING_ACCOMMODATES
+      severity: warning
+      check: not_null
+      fields: [accommodates]
+      rationale: the contract declares accommodates nullable; 0 null rows in the live slice
+    - reason_code: INVALID_ACCOMMODATES
+      severity: reject
+      check: positive
+      fields: [accommodates]
+      rationale: observed values 1 to 16 with zero rows at or below 0; capacity must be a positive count
+    # --- nights -------------------------------------------------------
+    - reason_code: MISSING_MIN_NIGHTS
+      severity: warning
+      check: not_null
+      fields: [minimum_nights]
+      rationale: 51 of 22,050 live rows are null; the contract declares minimum_nights nullable
+    - reason_code: INVALID_MIN_NIGHTS
+      severity: reject
+      check: positive
+      fields: [minimum_nights]
+      rationale: observed values 1 to 1125 with zero rows at or below 0; a stay length must be positive
+    # --- location -----------------------------------------------------
+    - reason_code: MISSING_LOCATION
+      severity: reject
+      check: all_not_null
+      fields: [latitude, longitude]
+      rationale: 0 null rows in the live slice; coordinates are required for the neighbourhood and city analysis journeys in the Project Plan (no bounding-box rule - no registry evidence exists, deliberately not invented)
+    # --- review scores -------------------------------------------------
+    - reason_code: INVALID_REVIEW_SCORE
+      severity: reject
+      check: range
+      fields: [review_scores_rating]
+      params:
+        min: 0
+        max: 5
+      rationale: the Silver contract documents the 0-5 scale; observed 1.00 to 5.00 with zero rows out of range (null scores are no-review listings - 4,286 live rows - and are not a rule)
+    # --- normalization outcome -----------------------------------------
+    - reason_code: NORMALIZATION_ISSUES
+      severity: warning
+      check: array_empty
+      fields: [normalization_issues]
+      rationale: the F09.1 no-crash policy converts a malformed value to null plus an issue precisely so the row stays queryable; exactly 1 live row (maximum_nights_avg_ntm overflow)
+    # --- room type ------------------------------------------------------
+    - reason_code: UNKNOWN_ROOM_TYPE
+      severity: warning
+      check: vocabulary
+      fields: [room_type]
+      params:
+        values:
+          - "Entire home/apt"
+          - "Hotel room"
+          - "Private room"
+          - "Shared room"
+      rationale: the four values observed across all 22,050 live rows; the vocabulary is source-controlled, so an unseen value is flagged for review, never silently rejected
+  duplicate_policy:
+    # Business-value comparison covers every Silver contract column
+    # except the run/file-scoped technical metadata below (constant
+    # within a single-source-file slice, never a business difference).
+    # The composite key itself is the grouping identity.
+    comparison_exclude_columns:
+      - source_run_id
+      - source_ingested_at_utc
+      - source_raw_path
+      - source_file_id
+      - source_file_hash_sha256
+    exact_duplicate:
+      reason_code: DUPLICATE_EXACT
+      action: collapse_deterministic
+      # Identical business values mean any row carries the same
+      # information; the winner is the deterministic earliest by the
+      # tie-break order and the superseded copies go to the rejected
+      # table. Never an arbitrary winner.
+      tie_break:
+        - source_ingested_at_utc
+        - source_run_id
+        - source_raw_path
+    conflict_duplicate:
+      reason_code: DUPLICATE_CONFLICT
+      action: reject_group
+      # Every row of a group with differing business values is
+      # rejected - no winner is selected; the differing column names
+      # are recorded on each rejected row of the group.
+      record_conflict_columns: true
+  output:
+    accepted_extra_columns:
+      validation_warning_reasons: array<string>
+    rejected_extra_columns:
+      reject_reasons: array<string>
+      validation_warning_reasons: array<string>
+      duplicate_conflict_columns: array<string>

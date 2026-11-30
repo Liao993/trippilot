@@ -35,6 +35,8 @@ CONFIG_FILES: dict[str, str] = {
     "contracts/airbnb/bronze_neighbourhood_geometry.yml": "bronze_contract",
     # F09.1: the normalized detailed-listings Silver contract.
     "contracts/airbnb/silver_listings.yml": "silver_contract",
+    # F09.2: business-validation rules over that Silver product.
+    "contracts/airbnb/silver_listings_validation.yml": "silver_validation_contract",
     "contracts/ops/source_file_manifest.yml": "source_manifest_contract",
 }
 
@@ -91,6 +93,25 @@ SILVER_COLUMN_FROM_VALUES = frozenset(
 # Registry-derived Silver columns declare which city-registry field
 # they take their value from.
 SILVER_REGISTRY_KEY_VALUES = frozenset({"currency", "country_name"})
+
+# Check types a validation rule may declare (F09.2); the runtime
+# (src/airbnb/listings_validation.py) and this validator share one
+# definition, like the Silver column markers above.
+VALIDATION_CHECK_VALUES = frozenset(
+    {
+        "required",
+        "bronze_status_valid",
+        "not_null",
+        "positive",
+        "range",
+        "all_not_null",
+        "array_empty",
+        "vocabulary",
+    }
+)
+# Rule severities (F09.2): reject excludes the row to the rejected
+# table with its codes; warning retains it with the codes recorded.
+VALIDATION_SEVERITY_VALUES = frozenset({"reject", "warning"})
 
 
 def _is_nonempty_string(value: Any) -> bool:
@@ -537,6 +558,164 @@ def validate_silver_contract(
     return errors
 
 
+def validate_silver_validation_contract(
+    content: dict[str, Any],
+    label: str = "contracts/airbnb/silver_listings_validation.yml",
+) -> list[str]:
+    """Check the structure of the F09.2 business-validation contract.
+
+    Mirrors what the runtime enforces: a version, the input/accepted/
+    rejected targets, the composite primary key, rules with unique
+    reason codes, known severities and checks, non-empty fields and
+    rationales, well-formed params for the parameterized checks, and a
+    duplicate policy with the comparison exclusions, the ordered
+    tie-break and both disposition codes.
+    """
+    rules_key = "silver_listings_validation"
+    try:
+        rules = get_table_rules(content, rules_key)
+    except TypeError as exc:
+        return [f"{label}: {exc}"]
+
+    errors: list[str] = []
+
+    version = rules.get("version")
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        errors.append(f"{label}: '{rules_key}.version' must be a positive integer")
+
+    for key in ("input", "accepted_table", "rejected_table"):
+        if not _is_nonempty_string(rules.get(key)):
+            errors.append(
+                f"{label}: '{rules_key}.{key}' must be a non-empty string"
+            )
+
+    if not _is_nonempty_string_list(rules.get("primary_key")):
+        errors.append(
+            f"{label}: '{rules_key}.primary_key' must be a non-empty list "
+            "of column names"
+        )
+
+    rule_list = rules.get("rules")
+    if not isinstance(rule_list, list) or not rule_list:
+        errors.append(f"{label}: '{rules_key}.rules' must be a non-empty list")
+    else:
+        seen: set[str] = set()
+        for entry in rule_list:
+            if not isinstance(entry, dict):
+                errors.append(
+                    f"{label}: '{rules_key}.rules' entries must be mappings"
+                )
+                continue
+            code = entry.get("reason_code")
+            if not _is_nonempty_string(code):
+                errors.append(
+                    f"{label}: rule entry needs a non-empty 'reason_code'"
+                )
+                continue
+            if code in seen:
+                errors.append(
+                    f"{label}: reason_code {code!r} is declared twice"
+                )
+                continue
+            seen.add(code)
+            rule_label = f"{label}: rule {code!r}"
+            if entry.get("severity") not in VALIDATION_SEVERITY_VALUES:
+                errors.append(
+                    f"{rule_label}: 'severity' must be one of "
+                    f"{sorted(VALIDATION_SEVERITY_VALUES)}"
+                )
+            check = entry.get("check")
+            if check not in VALIDATION_CHECK_VALUES:
+                errors.append(
+                    f"{rule_label}: 'check' must be one of "
+                    f"{sorted(VALIDATION_CHECK_VALUES)}"
+                )
+            if not _is_nonempty_string_list(entry.get("fields")):
+                errors.append(
+                    f"{rule_label}: 'fields' must be a non-empty list of "
+                    "column names"
+                )
+            if not _is_nonempty_string(entry.get("rationale")):
+                errors.append(
+                    f"{rule_label}: 'rationale' must be a non-empty string"
+                )
+            params = entry.get("params")
+            if check == "range":
+                if not isinstance(params, dict):
+                    errors.append(
+                        f"{rule_label}: range checks need a 'params' mapping"
+                    )
+                else:
+                    for bound in ("min", "max"):
+                        value = params.get(bound)
+                        if isinstance(value, bool) or not isinstance(
+                            value, (int, float)
+                        ):
+                            errors.append(
+                                f"{rule_label}: params.{bound} must be a number"
+                            )
+            elif check == "vocabulary":
+                values = params.get("values") if isinstance(params, dict) else None
+                if not _is_nonempty_string_list(values):
+                    errors.append(
+                        f"{rule_label}: vocabulary checks need "
+                        "'params.values' as a non-empty list of non-blank "
+                        "strings"
+                    )
+            elif params is not None:
+                errors.append(
+                    f"{rule_label}: check {check!r} takes no 'params'"
+                )
+
+    policy = rules.get("duplicate_policy")
+    if not isinstance(policy, dict) or not policy:
+        errors.append(
+            f"{label}: '{rules_key}.duplicate_policy' must be a non-empty "
+            "mapping"
+        )
+    else:
+        if not _is_nonempty_string_list(
+            policy.get("comparison_exclude_columns")
+        ):
+            errors.append(
+                f"{label}: 'duplicate_policy.comparison_exclude_columns' "
+                "must be a non-empty list of column names"
+            )
+        exact = policy.get("exact_duplicate")
+        if not isinstance(exact, dict):
+            errors.append(
+                f"{label}: 'duplicate_policy.exact_duplicate' must be a "
+                "mapping"
+            )
+        else:
+            for key in ("reason_code", "action"):
+                if not _is_nonempty_string(exact.get(key)):
+                    errors.append(
+                        f"{label}: 'exact_duplicate.{key}' must be a "
+                        "non-empty string"
+                    )
+            if not _is_nonempty_string_list(exact.get("tie_break")):
+                errors.append(
+                    f"{label}: 'exact_duplicate.tie_break' must be a "
+                    "non-empty ordered list of column names"
+                )
+        conflict = policy.get("conflict_duplicate")
+        if not isinstance(conflict, dict):
+            errors.append(
+                f"{label}: 'duplicate_policy.conflict_duplicate' must "
+                "be a mapping"
+            )
+        else:
+            for key in ("reason_code", "action"):
+                if not _is_nonempty_string(conflict.get(key)):
+                    errors.append(
+                        f"{label}: 'conflict_duplicate.{key}' must be a "
+                        "non-empty string"
+                    )
+
+    return errors
+
+
 MANIFEST_REQUIRED_FIELDS = (
     "source_file_id",
     "source_family",
@@ -651,6 +830,7 @@ VALIDATORS = {
     "city_registry": validate_city_registry,
     "bronze_contract": validate_bronze_contract,
     "silver_contract": validate_silver_contract,
+    "silver_validation_contract": validate_silver_validation_contract,
     "source_manifest_contract": validate_source_manifest_contract,
 }
 
