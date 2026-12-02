@@ -571,3 +571,47 @@ def test_classification_is_deterministic():
         _collected(a2, WARNING_COLUMN)
     )
     assert sorted(_collected(r1)) == sorted(_collected(r2))
+
+
+def test_null_snapshot_date_is_rejected():
+    spark = _spark()
+    from pyspark.sql import functions as F
+
+    silver = _silver_rows(spark, [_base_row()]).withColumn(
+        "snapshot_date", F.lit(None).cast("string")
+    )
+    accepted, rejected = classify_silver_slice(silver, SILVER_RULES, RULES)
+    assert accepted.count() == 0
+    assert (
+        rejected.where(
+            F.array_contains(F.col(REJECT_COLUMN), "MISSING_SNAPSHOT_DATE")
+        ).count()
+        == 1
+    )
+
+
+def test_null_accommodates_stays_accepted_with_warning():
+    spark = _spark()
+    accepted, rejected = _classify(spark, [_base_row(accommodates=None)])
+    assert rejected.count() == 0
+    assert accepted.count() == 1
+    assert accepted.collect()[0][WARNING_COLUMN] == ["MISSING_ACCOMMODATES"]
+
+
+def test_null_minimum_nights_stays_accepted_with_warning():
+    spark = _spark()
+    accepted, rejected = _classify(spark, [_base_row(minimum_nights=None)])
+    assert rejected.count() == 0
+    assert accepted.count() == 1
+    assert accepted.collect()[0][WARNING_COLUMN] == ["MISSING_MIN_NIGHTS"]
+
+
+def test_input_slice_schema_mismatch_is_rejected():
+    spark = _spark()
+    from pyspark.sql import functions as F
+
+    silver = _silver_rows(spark, [_base_row()]).withColumn(
+        "unexpected_column", F.lit("x")
+    )
+    with pytest.raises(ValueError, match="does not match the F09.1 Silver contract"):
+        classify_silver_slice(silver, SILVER_RULES, RULES)
