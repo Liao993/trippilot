@@ -1,11 +1,11 @@
 # TripPilot Progress
 
-> One row per feature. Detail lives in PR descriptions; plain-language write-ups live in the Notion Learning Journal. Format defined in Build Guide v34 §11.
+> One row per feature. Detail lives in PR descriptions; plain-language write-ups live in the Notion Learning Journal. Format defined in the Unified Build Guide §11.
 > The full pre-v34 narrative ledger is preserved in Git history (last version at commit `63c430a`).
 
 **Current milestone:** M6 — Gold & metrics
-**Next action:** F10 feature brief, then F10.1 dbt setup spike
-**Roadmap:** Project Plan v34 · **Workflow:** Unified Build Guide v34
+**Next action:** F10.2 neighbourhood reference & geometry Silver
+**Roadmap:** `docs/trippilot-project-plan.md` (v35) · **Workflow:** `docs/trippilot-unified-build-guide.md` (v35)
 
 ## Completed
 
@@ -21,18 +21,23 @@
 | M5 | F09.1 Listings Silver contract | Done | PRs #38–#40, 2026-11-27 | Typed contract with lineage; 22,050 rows, zero parse loss |
 | M5 | F09.2 Silver business validation | Done | PRs #41–#42, 2026-11-30 | 14 reason-coded rules; 22,050 accepted / 0 rejected; MISSING_PRICE 5,290 kept as warning |
 | M5 | F09.3 Silver verification | Done | PR #43, 2026-12-02 | Read-only verifier: 22,050 = 22,050 accepted + 0 rejected, deterministic, no writes |
+| M6 | F10.1 dbt setup spike | Done | PR #45, 2026-12-03 | dbt task in a job on Free Edition (dbt-databricks 1.13.1); `gold.stg_silver__listings` 22,050 rows, 2 tests pass, idempotent rerun, test catalog only |
 
 ## Upcoming
 
 | Milestone | Feature | Status |
 |---|---|---|
-| M6 | F10 Gold products (dbt) | Planned |
+| M6 | F10.2 Neighbourhood reference & geometry Silver | Planned |
+| M6 | F10.3 Gold models with tests | Planned |
+| M6 | F10.4 Docs & CI | Planned |
 | M6 | F11 Metric views & glossary | Planned |
 | M6 | F12 Pipeline orchestration | Planned |
 | M7 | F13 Genie space · F14 Genie benchmark | Planned |
 | M8 | F15 Document registry & parsing · F16 Chunking & AI Search index · F17 Retrieval evaluation | Planned |
 | M9 | F18 Agent · F19 Databricks App · F20 Agent evaluation & safety | Planned |
-| M10 | F21 README & architecture · F22 Demo video & article | Planned |
+| M10 | F21 Reviews Silver · F22 AI theme tagging & Gold themes · F23 Before/after agent evaluation | Planned |
+| M11 | F24 README & architecture · F25 Demo video & article | Planned |
+| Backlog | Calendar Silver + date availability filter · summary Silver · monitoring · more cities · MCP | Backlog |
 
 ## Verified data state (Toronto, snapshot 2026-09-16)
 
@@ -44,6 +49,7 @@
 | Bronze: neighbourhoods / geometry | 140 / 140 | Passed |
 | Silver: `airbnb_listings_silver` | 22,050 | Passed (test and dev) |
 | Silver: `airbnb_listings_silver_validated` / `_rejected` | 22,050 / 0 | Passed (test and dev) |
+| Gold (test only): `stg_silver__listings` view | 22,050 | Passed (F10.1 spike) |
 
 ## Outstanding items
 

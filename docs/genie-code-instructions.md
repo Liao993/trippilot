@@ -1,8 +1,8 @@
 # TripPilot — instructions for Genie Code
 
 Project: TripPilot, a portfolio Databricks lakehouse + AI travel assistant.
-Repo: the TripPilot Git folder. Source of truth: docs/trippilot-project-plan-v34.md
-and docs/trippilot-unified-build-guide-v34.md. Read them before starting a feature.
+Repo: the TripPilot Git folder. Source of truth: docs/trippilot-project-plan.md
+and docs/trippilot-unified-build-guide.md. Read them before starting a feature.
 
 How to work
 - Work on one subfeature at a time, on branch feature/fxx-y-short-name.
