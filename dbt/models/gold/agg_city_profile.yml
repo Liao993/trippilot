@@ -1,42 +1,49 @@
-# F10.3 Gold aggregate contract: city profile per snapshot. Composite
-# key (city_id, snapshot_date): not_null built-ins on the key columns;
-# uniqueness asserted by the singular test gold_agg_city_profile_key.
+# F10.4: business documentation for the city profile, persisted to
+# Unity Catalog table and column comments (persist_docs). Written for
+# a business reader and for Genie: units (CAD, km2, 0-5 score), the
+# official-list denominators, and the warning semantics of
+# inside_location_share. Tests unchanged from F10.3.
 
 version: 2
 
 models:
   - name: agg_city_profile
     description: >-
-      City profile per snapshot: listing-side metrics from the fact and
-      neighbourhood-side counts from the official dim_neighbourhood
-      list (140 official neighbourhoods for Toronto). Median price uses
-      priced listings only; shares are always populated.
+      Whole-city summary of one snapshot: one row per
+      (city_id, snapshot_date). Use it for city-level statements and
+      coverage checks - comparing neighbourhoods belongs to
+      agg_neighbourhood_profile. Supply counts come from the listing
+      fact; coverage and area come from the official neighbourhood
+      list (dim_neighbourhood), so neighbourhood_count is the official
+      total, not the observed one. Price measures use priced listings
+      only, in the city's currency (Toronto: CAD), observed at the
+      snapshot date. Share columns are fractions between 0 and 1.
     columns:
       - name: city_id
-        description: immutable city registry identity (e.g. toronto)
+        description: which city this profile summarizes (e.g. toronto)
         tests:
           - not_null
       - name: snapshot_date
-        description: source snapshot date of the observation (ISO date string)
+        description: date of the source snapshot this profile summarizes; a periodic observation, not live
         tests:
           - not_null
       - name: listing_count
-        description: validated listings in the city for this snapshot
+        description: number of validated listings observed in the city for this snapshot
       - name: neighbourhood_count
-        description: official neighbourhoods on the city's list (from dim_neighbourhood)
+        description: number of official neighbourhoods on the city's published list (toronto = 140); the official total, independent of where listings are
       - name: neighbourhoods_with_listings
-        description: distinct official neighbourhoods that have at least one listing
+        description: number of official neighbourhoods that have at least one listing; neighbourhood_count minus this is the zero-listing count
       - name: median_price
-        description: median nightly price over the city's priced listings only
+        description: median nightly price in the city's currency (toronto = CAD) over the city's priced listings only; null only if no listing published a price - never filled
       - name: missing_price_share
-        description: share of listings the source published no price for
+        description: fraction of the city's listings the source published no price for (0-1); those listings stay in counts but are excluded from price measures, never filled
       - name: entire_home_share
-        description: share of listings that are entire homes
+        description: fraction of the city's listings that are entire homes (room_type 'Entire home/apt'); 0-1
       - name: avg_review_score
-        description: average overall review score over listings that have a score
+        description: mean overall review score on a 0-5 scale over the city's listings that have reviews; null only if none do
       - name: inside_location_share
-        description: share of listings whose F10.2 status is INSIDE (stated neighbourhood contains them)
+        description: fraction of the city's listings whose coordinates fell inside their stated neighbourhood (F10.2 status INSIDE); 0-1 - the complement is a data-quality warning surface, not corrected data
       - name: total_area_sq_km
-        description: summed geodesic area of the official neighbourhoods
+        description: total official neighbourhood area in square kilometres (km2), summed from dim_neighbourhood
       - name: currency
-        description: registered city currency the prices are denominated in (toronto -> CAD)
+        description: ISO currency code the price columns are denominated in (toronto = CAD)

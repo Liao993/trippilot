@@ -1,0 +1,6 @@
+# F10.4: pinned dbt adapter for the CI "dbt-parse" job in
+# .github/workflows/lint-test.yml. Kept in its own file so the main
+# CI job installs (and audits) exactly the same requirements.txt as
+# before. The CI check runs `dbt parse --target test` offline with a
+# dummy DBT_ACCESS_TOKEN and never connects to the workspace.
+dbt-databricks==1.13.1
