@@ -1,14 +1,24 @@
 # TripPilot — Project Plan
 
-**Version:** 34.0
+**Version:** 35.0
 **Revised:** December 3, 2026
-**Companion:** `trippilot-unified-build-guide-v34.md`
-**Replaces:** v33 (archived in Git history)
+**Companion:** `trippilot-unified-build-guide.md`
 **Document status:** project blueprint. It defines intended outcomes; `docs/progress.md` and the Notion Learning Journal record what is actually done.
+**File naming:** from v35 the file names carry no version number. The version lives in this header, and Git keeps every earlier version (v34 at commit `8fb3afd`).
 
 ---
 
-## What changed in v34
+## What changed in v35
+
+| Area | v34 | v35 | Why |
+|---|---|---|---|
+| F10 subfeatures | F10.1 spike · F10.2 Gold models · F10.3 tests & docs | F10.1 spike (done) · **F10.2 neighbourhood reference & geometry Silver** · F10.3 Gold models with tests · F10.4 docs & CI | `dim_neighbourhood` is checked against the official list, so that list must be in Silver first; geometry is small and enables density and a location check |
+| Reviews | Backlog | **New M10: review insights & data-impact experiment** (F21–F23), after the agent's baseline evaluation | Reviews are the richest AI data; adding them after a measured baseline shows how much better data improves the agent |
+| Showcase | M10 (F21–F22) | **M11 (F24–F25)** | Renumbered to follow the review experiment, which becomes part of the story |
+| Calendar | Backlog | Backlog as a *date availability filter*, with explicit caveats | Calendar has availability only: no price, and "unavailable" mixes booked and host-blocked |
+| Doc file names | `...-v34.md` | `trippilot-project-plan.md`, `trippilot-unified-build-guide.md` | Prompts, Genie instructions and Notion links never need a version update again |
+
+## What changed in v34 (history)
 
 | Area | v33 | v34 | Why |
 |---|---|---|---|
@@ -19,7 +29,7 @@
 | Vector search | Chroma + Sentence Transformers (local) | Databricks AI Search (one free endpoint) | No separate vector database; governed by Unity Catalog |
 | LLM | Local Ollama | Databricks Foundation Model APIs (free quota) | No local hardware dependency |
 | App | Local Streamlit | Streamlit as a Databricks App + demo video | Free hosting; video is the reliable showcase |
-| Roadmap | 29 features in 6 parts | 10 milestones, 2–3 features each | Easier to track, explain and finish |
+| Roadmap | 29 features in 6 parts | 10 milestones, 2–3 features each (11 from v35) | Easier to track, explain and finish |
 | Documentation | Notion as a link layer | Notion Learning Journal: what, why, result, concepts, interview story | Built for understanding and interview prep |
 | Scope | Calendar/reviews/spatial Silver before Gold | Toronto listings end to end first; the rest is backlog | Show the full product before widening coverage |
 
@@ -91,6 +101,18 @@ Target roles: Analytics Engineer, Senior Data Analyst, Data Engineer.
 ### 4.1 Inside Airbnb (structured)
 
 Seven files per city snapshot: detailed listings, calendar, reviews, summary listings, summary reviews, neighbourhoods CSV and neighbourhood GeoJSON. All seven are already in Bronze for Toronto (snapshot 2026-09-16).
+
+How each Airbnb file is used:
+
+| File | Holds | Use in TripPilot |
+|---|---|---|
+| Detailed listings | One row per listing: price, room type, size, scores, availability windows | Core of Gold, Genie and the agent (M5–M7) |
+| Neighbourhoods CSV + GeoJSON | Official neighbourhood list and boundary shapes | Reference for `dim_neighbourhood`, location check, density (F10.2) |
+| Reviews | Review date, reviewer, free-text comments | Review insights: themes per neighbourhood (M10) |
+| Calendar | Listing × date for 365 days: `available`, min/max nights. **No price** | Backlog: date availability filter only |
+| Summary listings/reviews | Thin copies of the detailed files | Not used beyond Bronze |
+
+Calendar caveat: `available = false` means booked **or** blocked by the host. It is never presented as bookings, occupancy or revenue.
 
 Rules: keep source URL, snapshot, file hash, licence (CC BY 4.0 — re-verify against the current data policy) and run identity; never union summary and detailed files; treat snapshots as periodic observations, not CDC.
 
@@ -181,19 +203,22 @@ Destinations are always resolved through `src/common/environment.py`. Never use 
 ### 6.1 Bronze (done)
 Immutable source identity, raw values, provenance, idempotent loads.
 
-### 6.2 Silver (listings done; others in backlog)
+### 6.2 Silver (listings done; neighbourhoods F10.2; reviews M10; calendar backlog)
 Typed contract, reason-coded rejects, deterministic duplicate policy, no silent loss, verified reconciliation.
+
+- **Neighbourhood reference & geometry (F10.2):** one row per neighbourhood with name, group and boundary; listings checked to fall inside their stated neighbourhood (a warning, not a reject).
+- **Reviews (F21):** reviewer names and IDs removed; review rows attached to several listings de-duplicated; automatic system notes (e.g. host cancellations) excluded.
 
 ### 6.3 Gold (M6)
 
 | Product | Grain | Answers |
 |---|---|---|
 | `fct_listing_snapshot` | one listing per city/snapshot | search, filters, listing detail |
-| `dim_neighbourhood` | one neighbourhood per city | names, stable keys, (later) geometry |
+| `dim_neighbourhood` | one neighbourhood per city | names, stable keys, area; built from validated listing names and tested against the official list in neighbourhood Silver |
 | `agg_neighbourhood_profile` | one neighbourhood per city/snapshot | supply, median price, room-type mix |
 | `agg_city_profile` | one city per snapshot | city-level summary and coverage |
 
-Sourced from the validated Silver product (`airbnb_listings_silver_validated`). Every model has a documented grain, keys, tests and column comments (Genie reads comments).
+Sourced only from Silver: validated listings plus the neighbourhood reference (F10.2). Every model has a documented grain, keys, tests and column comments (Genie reads comments).
 
 ### 6.4 Metrics (M6)
 
@@ -220,11 +245,20 @@ Unity Catalog metric views define: `listing_count`, `median_observed_nightly_pri
 - **Observability:** MLflow tracing on every tool call; no secrets or personal data in traces.
 - **App:** Streamlit Databricks App with chat, sources panel and data caveats.
 
+## 8a. Review insights and the data-impact experiment (M10)
+
+1. **Reviews Silver:** privacy-minimized, de-duplicated review text.
+2. **AI theme tagging:** Databricks AI functions tag recent reviews (for example the last 12 months, to fit free quotas) with themes such as quiet, walkable, clean, noisy, safe.
+3. **Gold:** `agg_neighbourhood_review_themes` (themes and their share per neighbourhood) exposed to Genie and the agent.
+4. **Experiment:** F20 records the agent's baseline score on a fixed question set before reviews exist. F23 re-runs the same set after M10 and reports the difference: *how much does better data engineering improve the AI?*
+
+Reviews are opinions, not facts: answers attribute them ("guests often mention…") and never present them as verified.
+
 ---
 
 ## 9. Roadmap — milestones and features
 
-A **milestone** is a demonstrable result. Each has 2–3 **features**; each feature has a few **subfeatures** (one reviewable increment each).
+A **milestone** is a demonstrable result. Each has 2–3 **features**; each feature has 2–4 **subfeatures** (one reviewable increment each).
 
 ### Completed
 
@@ -240,11 +274,12 @@ A **milestone** is a demonstrable result. Each has 2–3 **features**; each feat
 
 | Milestone | Features | Demonstrates |
 |---|---|---|
-| **M6 Gold & metrics** | F10 Gold products (dbt) · F11 Metric views & glossary · F12 Pipeline orchestration (bundle + job) | Analytics engineering: grain, tests, governed metrics, automation |
+| **M6 Gold & metrics** | F10 Gold products (dbt): F10.1 spike (done) · F10.2 neighbourhood reference & geometry Silver · F10.3 Gold models with tests · F10.4 docs & CI — then F11 Metric views & glossary · F12 Pipeline orchestration (bundle + job) | Analytics engineering: grain, tests, governed metrics, automation |
 | **M7 Genie analytics** | F13 Genie space · F14 Genie benchmark evaluation | Natural-language analytics with trusted answers |
 | **M8 Destination knowledge (RAG)** | F15 Document registry & parsing · F16 Chunking & AI Search index · F17 Retrieval evaluation | Unstructured data engineering and retrieval quality |
 | **M9 TripPilot agent & app** | F18 Agent with Genie + retriever tools · F19 Databricks App · F20 Agent evaluation & safety | Evaluated AI application on governed data |
-| **M10 Showcase** | F21 README & architecture · F22 Demo video & article | Portfolio delivery |
+| **M10 Review insights & data-impact experiment** | F21 Reviews Silver · F22 AI theme tagging & Gold themes · F23 Before/after agent evaluation | LLM enrichment of unstructured data; measured impact of data engineering on AI |
+| **M11 Showcase** | F24 README & architecture · F25 Demo video & article | Portfolio delivery |
 
 ### v33 → v34 ID map
 
@@ -258,12 +293,14 @@ v33 IDs F01–F09 are unchanged. v33 F10–F29 are retired; their useful scope m
 | F18 structured AI evaluation | F14, F20 |
 | F19–F25 RAG | F15–F17 |
 | F26 multi-tool planning | F18 |
-| F29 production readiness | F12, F21–F22 |
+| F29 production readiness | F12, F24–F25 (v35) |
 | F10–F12 other Silver, F27–F28 MCP | Backlog |
 
-### Backlog (only after M10, or when a feature needs it)
+v35 renumbering: v34 F21–F22 (Showcase) became F24–F25; F21–F23 are the new review features.
 
-Calendar & reviews Silver · summary & spatial Silver · cross-file monitoring and snapshot history · snapshot-change Gold · more cities (20, then 50+) · Lakebase app state · MCP server · Agent Bricks evaluation.
+### Backlog (only after M11, or when a feature needs it)
+
+Calendar Silver + date availability filter (availability only; no price; booked vs blocked unknown) · summary files Silver · cross-file monitoring and snapshot history · snapshot-change Gold · more cities (20, then 50+) · Lakebase app state · MCP server · Agent Bricks evaluation.
 
 ---
 
@@ -278,7 +315,7 @@ Calendar & reviews Silver · summary & spatial Silver · cross-file monitoring a
 
 ## 11. Out of scope
 
-Booking or payments · live availability or guaranteed prices · routing, transit, weather, live opening hours · restaurants and events aggregation · embedding Airbnb rows into the vector index · paid APIs, dbt Cloud or paid hosting · fine-tuning models · multi-agent systems without a measured need.
+Booking or payments · live availability or guaranteed prices · routing, transit, weather, live opening hours · restaurants and events aggregation · embedding raw Airbnb listing rows into the vector index (reviews are summarized into Gold themes instead) · presenting calendar availability as bookings or occupancy · paid APIs, dbt Cloud or paid hosting · fine-tuning models · multi-agent systems without a measured need.
 
 ---
 
@@ -287,13 +324,13 @@ Booking or payments · live availability or guaranteed prices · routing, transi
 | Where | What lives there |
 |---|---|
 | **This plan** | Purpose, scope, architecture, technology, roadmap |
-| **Build Guide v34** | How each feature is planned, built, verified and closed; standards; feature specs |
+| **Unified Build Guide** | How each feature is planned, built, verified and closed; standards; feature specs |
 | **Repo** (`contracts/`, `docs/decisions/`, code, tests) | Technical truth: contracts, decisions, implementation |
 | **`docs/progress.md`** | One status row per feature + current next action |
 | **Notion Learning Journal** | Plain-language understanding: what, why, result, concepts, interview story |
 | **Claude Project** | Copies of this plan and the build guide for planning sessions |
 
-Changes to milestones, feature IDs, technology or acceptance criteria update both v34 documents together and are recorded in the Notion decision log.
+Changes to milestones, feature IDs, technology or acceptance criteria update both documents together (bump the version in each header) and are recorded in the Notion Decision Log.
 
 ### References
 - Databricks Free Edition limits: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations

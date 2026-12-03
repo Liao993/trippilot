@@ -76,7 +76,7 @@ print(f"Schemas ensured: {', '.join(ensure_schemas(spark, tables.values()))}")
 # lands in its documented home; no silver tables exist until then.
 # F10.1 reserves gold the same way: dbt staging models write into
 # {catalog}.gold (declared in config/project.yml); no Gold tables exist
-# until F10.2 builds them.
+# until F10.3 builds them.
 reserved = ensure_reserved_schemas(
     spark,
     [f"{catalog_for(mode)}.silver", f"{catalog_for(mode)}.gold"],

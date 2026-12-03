@@ -11,7 +11,7 @@ databricks:
     silver: silver
     # Reserved (F10.1) for dbt Gold models: the reserved-schema setup in
     # notebooks/ops/setup_control_tables.py creates {catalog}.gold; dbt
-    # models write there. No Gold tables exist until F10.2.
+    # models write there. No Gold tables exist until F10.3.
     gold: gold
   volumes:
     source_files: /Volumes/trippilot_dev/bronze/source_files

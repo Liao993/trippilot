@@ -22,6 +22,6 @@ clean-targets:
 models:
   trippilot:
     # Staging views project the validated Silver product without
-    # personal fields; later layers (F10.2) build Gold facts/dims.
+    # personal fields; later layers (F10.3) build Gold facts/dims.
     staging:
       +materialized: view

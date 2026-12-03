@@ -1,9 +1,9 @@
 # TripPilot — Unified Build Guide
 
-**Version:** 34.0
+**Version:** 35.0
 **Revised:** December 3, 2026
-**Companion:** `trippilot-project-plan-v34.md`
-**Replaces:** v33 (archived in Git history)
+**Companion:** `trippilot-project-plan.md`
+**History:** file names carry no version from v35; Git keeps earlier versions (v34 at commit `8fb3afd`). v35 changes: F10 split into F10.1–F10.4, new M10 review insights (F21–F23), Showcase renumbered to M11 (F24–F25).
 
 This guide says **how** work gets done: who does what, the feature loop, the guardrails, the standards and the specs for upcoming features. The plan says **what** and **why**.
 
@@ -25,7 +25,7 @@ The Databricks Git folder links the workspace to `github.com/Liao993/trippilot`,
 ## 2. Work hierarchy
 
 - **Milestone (M)** — a demonstrable result. 2–3 features.
-- **Feature (F)** — one coherent capability. 2–3 subfeatures.
+- **Feature (F)** — one coherent capability. 2–4 subfeatures.
 - **Subfeature (Fxx.y)** — one reviewable increment = one branch = one PR.
 
 Every feature starts with a **feature brief** (section 8) that answers *what* and *why* in plain words, so the purpose of each piece of work is always clear before any code is written.
@@ -92,9 +92,9 @@ Writes to `trippilot_dev` · force reloads · dropping or replacing tables or sc
 
 ### 5.4 Gold (dbt)
 - Each model: grain, primary key, business purpose, column descriptions, tests (unique, not_null, relationships, accepted ranges).
-- Source only from validated Silver.
+- Source only from Silver (validated listings, neighbourhood reference); never from Bronze.
 - Column comments flow to Unity Catalog: Genie depends on them.
-- Prove the dbt run path in a short spike first (F10.1); pin working versions.
+- Run path (proven in F10.1): a Databricks job with a dbt task on serverless compute, SQL on the Free Edition SQL warehouse, token injected as `DBT_ACCESS_TOKEN`. Pinned: dbt-databricks 1.13.1. Targets: `test` → `trippilot_test`, `dev` → `trippilot_dev`; schema `gold`.
 
 ### 5.5 Metrics
 - One metric view per subject area; every measure documents grain, filters, currency, null handling and caveats.
@@ -170,8 +170,8 @@ CI (GitHub Actions): ruff format/check, pytest, config validation, notebook vali
 ## 9. Genie Code prompt template (one per subfeature)
 
 ```text
-Context: TripPilot repo in this Git folder. Read docs/trippilot-project-plan-v34.md
-and docs/trippilot-unified-build-guide-v34.md first, then inspect the files listed below.
+Context: TripPilot repo in this Git folder. Read docs/trippilot-project-plan.md
+and docs/trippilot-unified-build-guide.md first, then inspect the files listed below.
 
 Task: Fxx.y <name>. <2–4 sentences: what to build>.
 
@@ -235,9 +235,10 @@ Status values: `Planned` · `In progress` · `Verified in test` · `Done` · `Bl
 
 **F10 — Gold products (dbt)**
 - *Why:* turns validated Silver into tables that answer real questions; core analytics-engineering signal.
-- F10.1 dbt setup spike — dbt project in repo, profile to the free SQL warehouse, one model built and tested; working versions pinned.
-- F10.2 Listing and neighbourhood models — `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile`.
-- F10.3 Gold tests and docs — dbt tests, column descriptions persisted to Unity Catalog, dbt docs.
+- F10.1 dbt setup spike — **Done (PR #45)**: dbt task in a job, one staging view, two tests, 22,050 rows, idempotent rerun.
+- F10.2 Neighbourhood reference & geometry Silver — 140-row neighbourhood Silver with name, group and boundary; contract, validation and reconciliation like F09; a listing-inside-neighbourhood location check (warning only).
+- F10.3 Gold models with tests — `fct_listing_snapshot`, `dim_neighbourhood` (from validated listing names, tested against the F10.2 reference), `agg_neighbourhood_profile`, `agg_city_profile`; each built with its dbt tests.
+- F10.4 Docs & CI — column descriptions persisted to Unity Catalog, dbt docs, `dbt parse` in GitHub Actions, staging models moved out of the `gold` schema.
 - *Acceptance:* documented grain/keys; tests pass; row counts reconcile to validated Silver; reruns repeatable.
 
 **F11 — Metric views & glossary**
@@ -298,13 +299,30 @@ Status values: `Planned` · `In progress` · `Verified in test` · `Done` · `Bl
 
 **F20 — Agent evaluation & safety**
 - *Why:* shows the AI is measured and safe, not just impressive.
-- F20.1 Evaluation set — tool choice, groundedness, abstention.
+- F20.1 Evaluation set — tool choice, groundedness, abstention. Include neighbourhood-"feel" questions that reviews will later help with; this run is the **baseline** for F23.
 - F20.2 Safety — prompt-injection cases, privacy checks; record results.
 
-### M10 — Showcase
+### M10 — Review insights & data-impact experiment
 
-**F21 — README & architecture** — README with pitch, diagram, what works, decisions, how to run.
-**F22 — Demo video & article** — 2-minute walkthrough; Medium article; LinkedIn post.
+**F21 — Reviews Silver**
+- *Why:* turns 729K raw reviews into clean, privacy-safe text the AI can use.
+- F21.1 Contract and Silver — drop reviewer names and IDs; de-duplicate reviews attached to several listings; exclude automatic system notes; reconcile counts.
+- F21.2 Recent-review slice — the window used for enrichment (e.g. last 12 months), sized to free quotas.
+
+**F22 — AI theme tagging & Gold themes**
+- *Why:* LLM enrichment of unstructured data into governed, queryable facts.
+- F22.1 Theme tagging — Databricks AI functions tag each review with a fixed theme list; results stored in Delta with model and prompt version.
+- F22.2 Gold `agg_neighbourhood_review_themes` + Genie and agent access; answers attribute opinions to guests.
+
+**F23 — Before/after agent evaluation**
+- *Why:* measures how much better data improves the AI.
+- F23.1 Re-run the F20 baseline set with review themes available; compare scores.
+- F23.2 Write up the result (feeds the M11 article).
+
+### M11 — Showcase
+
+**F24 — README & architecture** — README with pitch, diagram, what works, decisions, how to run.
+**F25 — Demo video & article** — 2-minute walkthrough; Medium article (including the M10 experiment); LinkedIn post.
 
 ---
 
@@ -316,8 +334,8 @@ Save as `/Workspace/.assistant_workspace_instructions.md` (workspace-wide) or as
 # TripPilot — instructions for Genie Code
 
 Project: TripPilot, a portfolio Databricks lakehouse + AI travel assistant.
-Repo: the TripPilot Git folder. Source of truth: docs/trippilot-project-plan-v34.md
-and docs/trippilot-unified-build-guide-v34.md. Read them before starting a feature.
+Repo: the TripPilot Git folder. Source of truth: docs/trippilot-project-plan.md
+and docs/trippilot-unified-build-guide.md. Read them before starting a feature.
 
 How to work
 - Work on one subfeature at a time, on branch feature/fxx-y-short-name.

@@ -3,7 +3,7 @@
 Proves dbt Core runs on this Databricks Free Edition workspace against
 the test catalog: one source, one staging view (`stg_silver__listings`)
 and two built-in tests (`unique`, `not_null` on `listing_snapshot_key`).
-No Gold business models yet - those are F10.2.
+No Gold business models yet - those are F10.3 (F10.2 adds the neighbourhood reference and geometry Silver first).
 
 ## Layout
 
