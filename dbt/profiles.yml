@@ -1,0 +1,34 @@
+# TripPilot dbt connection profile (F10.1).
+#
+# Two targets, one per environment catalog - models write to the gold
+# schema of the target's catalog:
+#   test -> trippilot_test.gold  (every first run; Free Edition spike)
+#   dev  -> trippilot_dev.gold   (only with explicit HN approval)
+#
+# The token is NEVER stored in this file: dbt renders it from the
+# DBT_ACCESS_TOKEN environment variable, which Databricks injects for
+# the run-as principal when the dbt task runs inside a job. The host
+# and http_path are the workspace's single Free Edition SQL warehouse
+# (Serverless Starter Warehouse) - they are not secrets.
+
+trippilot:
+  target: test
+  outputs:
+    test:
+      type: databricks
+      auth_type: http
+      catalog: trippilot_test
+      schema: gold
+      host: dbc-7522e0fe-d32d.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/2f02354989a58568
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      threads: 1
+    dev:
+      type: databricks
+      auth_type: http
+      catalog: trippilot_dev
+      schema: gold
+      host: dbc-7522e0fe-d32d.cloud.databricks.com
+      http_path: /sql/1.0/warehouses/2f02354989a58568
+      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      threads: 1

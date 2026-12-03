@@ -1,0 +1,21 @@
+# F10.1: the single dbt source. The catalog is always the active
+# target's catalog (test -> trippilot_test, dev -> trippilot_dev) - it
+# is NEVER hard-coded, so a test-mode run can never read development
+# tables and vice versa (same isolation rule as
+# src/common/environment.py).
+
+version: 2
+
+sources:
+  - name: silver
+    description: >-
+      Validated Silver products in the active target's catalog (resolved
+      from target.catalog).
+    catalog: "{{ target.catalog }}"
+    schema: silver
+    tables:
+      - name: airbnb_listings_silver_validated
+        description: >-
+          F09.2 accepted listings product: one row per
+          (city_id, snapshot_date, listing_id) with reason-coded rejects
+          removed and duplicate groups resolved deterministically.

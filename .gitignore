@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# dbt (F10.1): build artifacts, logs, installed packages and the local
+# anonymous-usage user id file are never committed
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/user.yml
+dbt/.user.yml
