@@ -74,12 +74,18 @@ print(f"Schemas ensured: {', '.join(ensure_schemas(spark, tables.values()))}")
 # F08 will rebuild the Silver stage from scratch. The empty silver
 # schema is reserved now - in this run mode's catalog - so the rebuild
 # lands in its documented home; no silver tables exist until then.
-# F10.1 reserves gold the same way: dbt staging models write into
-# {catalog}.gold (declared in config/project.yml); no Gold tables exist
-# until F10.3 builds them.
+# F10.1 reserves gold the same way: dbt Gold models write into
+# {catalog}.gold (declared in config/project.yml). F10.4 reserves
+# staging for the dbt staging views: they materialize in
+# {catalog}.staging via the dbt project's generate_schema_name macro
+# (not "gold_staging").
 reserved = ensure_reserved_schemas(
     spark,
-    [f"{catalog_for(mode)}.silver", f"{catalog_for(mode)}.gold"],
+    [
+        f"{catalog_for(mode)}.silver",
+        f"{catalog_for(mode)}.gold",
+        f"{catalog_for(mode)}.staging",
+    ],
 )
 print(f"Reserved schemas ensured: {', '.join(reserved)}")
 

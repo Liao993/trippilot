@@ -1,102 +1,109 @@
-# F10.3 Gold fact contract: the observation row per listing snapshot.
-# Tests: unique + not_null on listing_snapshot_key; every listing's
-# neighbourhood must be on the official list (relationships into
-# dim_neighbourhood); room_type and location_status use the
-# source-controlled vocabularies; location_status not_null asserts the
-# F10.2 check covered every validated listing.
+# F10.4: business documentation for the listing observation fact. The
+# descriptions below persist to Unity Catalog table and column comments
+# (persist_docs) and are written for a business reader and for Genie:
+# grain, purpose, units and the project's truthfulness caveats (observed
+# prices, no FX conversion, missing prices never filled, location_status
+# is a warning). Tests unchanged from F10.3.
 
 version: 2
 
 models:
   - name: fct_listing_snapshot
     description: >-
-      Listing observation fact: one row per validated listing per city
-      snapshot, with attributes from the Silver staging projection, the
-      F10.2 location-check status, and the derived is_entire_home /
-      has_price flags. Personal host fields and the modelled estimates
-      (occupancy/revenue) are excluded by design; prices are observed
-      nightly amounts in the city's registered currency, never converted.
+      One row per validated Airbnb listing observed in a city snapshot
+      (grain: listing_snapshot_key = city_id | snapshot_date |
+      listing_id). The backbone for accommodation search, filtering and
+      listing detail. Prices are observed nightly listed amounts in the
+      city's registered currency (Toronto: CAD) on the snapshot date -
+      no cleaning fees, no FX conversion, not live inventory. Listings
+      the source published no price for keep price null and has_price =
+      false; they are never filled, and price measures in the Gold
+      aggregates count priced listings only. location_status is a
+      geometry warning about where the listing's coordinates fall, not a
+      correction of its stated neighbourhood. Personal host fields and
+      the source's modelled estimates (occupancy, revenue) are excluded
+      by design.
     columns:
       - name: listing_snapshot_key
-        description: "concat_ws('|', city_id, snapshot_date, listing_id)"
+        description: primary key - city_id, snapshot_date and listing_id joined with '|'; one row per listing per snapshot
         tests:
           - unique
           - not_null
       - name: city_id
-        description: immutable city registry identity (e.g. toronto)
+        description: which city the listing was observed in, as registered in the immutable city registry (e.g. toronto)
         tests:
           - not_null
       - name: snapshot_date
-        description: source snapshot date of the observation (ISO date string)
+        description: date of the Inside Airbnb source snapshot this observation comes from; the data is a periodic observation, not live inventory
         tests:
           - not_null
       - name: listing_id
-        description: source listing identifier (kept string; values exceed int32)
+        description: source listing identifier (kept as text; values exceed int32)
         tests:
           - not_null
       - name: neighbourhood_cleansed
-        description: city-defined neighbourhood name as stated by the source
+        description: neighbourhood name as stated by the source, using the city's official neighbourhood list
       - name: neighbourhood_key
-        description: same stable key rule as F10.2 (city_id + lowercased trimmed cleansed name)
+        description: stable neighbourhood join key to dim_neighbourhood (city_id plus the lowercased trimmed official name); always on the official list
         tests:
           - relationships:
               arguments:
                 to: ref('dim_neighbourhood')
                 field: neighbourhood_key
       - name: room_type
-        description: source-controlled room type
+        description: how the whole place is booked - one of Entire home/apt, Hotel room, Private room, Shared room (source-controlled vocabulary)
         tests:
           - accepted_values:
               arguments:
                 values: ["Entire home/apt", "Hotel room", "Private room", "Shared room"]
       - name: property_type
-        description: source property type label (free text)
+        description: the source's free-text property label (e.g. Apartment, Loft); no controlled vocabulary
       - name: accommodates
-        description: maximum number of guests
+        description: maximum number of guests the listing sleeps
       - name: bedrooms
-        description: bedroom count (nullable)
+        description: number of bedrooms; null when the source publishes none
       - name: beds
-        description: bed count (nullable)
+        description: number of beds; null when the source publishes none
       - name: latitude
-        description: listing latitude (WGS84, decimal degrees)
+        description: listing latitude in WGS84 decimal degrees; used for the F10.2 point-in-neighbourhood check
       - name: longitude
-        description: listing longitude (WGS84, decimal degrees)
+        description: listing longitude in WGS84 decimal degrees; used for the F10.2 point-in-neighbourhood check
       - name: minimum_nights
-        description: minimum stay length in nights (nullable)
+        description: minimum stay length in nights; null when not published
       - name: availability_30
-        description: nights available in the next 30 days (observation, not bookings)
+        description: nights marked available for booking in the next 30 days as of the snapshot; observed availability, not confirmed bookings (unavailable mixes booked and host-blocked)
       - name: availability_365
-        description: nights available in the next 365 days (observation, not bookings)
+        description: nights marked available for booking in the next 365 days as of the snapshot; observed availability, not confirmed bookings
       - name: number_of_reviews
-        description: lifetime review count
+        description: total guest reviews the listing has received (lifetime)
       - name: number_of_reviews_ltm
-        description: review count in the last twelve months
+        description: guest reviews received in the last twelve months before the snapshot
       - name: review_scores_rating
-        description: overall review score on the 0-5 scale (null means no reviews)
+        description: overall guest review score on a 0-5 scale; null means the listing has no reviews yet
       - name: review_scores_cleanliness
-        description: cleanliness review score on the 0-5 scale (null means no reviews)
+        description: cleanliness review score on a 0-5 scale; null means no reviews
       - name: review_scores_location
-        description: location review score on the 0-5 scale (null means no reviews)
+        description: location review score on a 0-5 scale; null means no reviews
       - name: host_is_superhost
-        description: source superhost flag (a listing attribute, not a personal field)
+        description: whether the listing's host held Airbnb's Superhost status at the snapshot; a listing attribute - no other host fields are kept in Gold
       - name: calculated_host_listings_count
-        description: the source's count of the host's listings (kept as a listing attribute)
+        description: how many listings the host manages per the source; kept as market context, not a host identifier
       - name: validation_warning_reasons
-        description: F09.2 warning reason codes carried from the validated Silver product
+        description: F09.2 validation warning codes for this listing (e.g. MISSING_PRICE); the listing stayed accepted but flagged - empty array means no warnings
       - name: price
-        description: nightly listed amount in the city's registered currency (nullable decimal, no FX conversion)
+        description: nightly listed price in the city's currency (toronto = CAD), observed at the snapshot date; null when the source published none - never filled, no fees or FX conversion
       - name: currency
-        description: registered city currency (toronto -> CAD)
+        description: ISO currency code all prices for this city are denominated in (toronto = CAD)
       - name: is_entire_home
-        description: true when room_type is 'Entire home/apt'
+        description: true when room_type is 'Entire home/apt' - the guest books the whole place
         tests:
           - not_null
       - name: has_price
-        description: true when the source published a price for this snapshot (false when null)
+        description: true when the source published a price for this snapshot; false when price is null - use this to count priced listings, never fill price
         tests:
           - not_null
       - name: location_status
-        description: F10.2 point-in-polygon status of the listing vs its stated neighbourhood
+        description: F10.2 point-in-polygon warning about the listing's coordinates vs its stated neighbourhood - INSIDE, OUTSIDE_STATED, NO_COORDINATES or UNKNOWN_NEIGHBOURHOOD; a warning only, the stated neighbourhood is never rewritten
         tests:
           - not_null
           - accepted_values:

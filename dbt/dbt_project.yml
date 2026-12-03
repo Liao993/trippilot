@@ -1,10 +1,15 @@
-# F10.1 dbt setup spike; extended in F10.3 with the Gold layer.
+# F10.1 dbt setup spike; extended in F10.3 with the Gold layer, and
+# in F10.4 with a separate staging schema and persisted Gold docs.
 #
 # Two targets are defined in profiles.yml (test -> trippilot_test,
-# dev -> trippilot_dev); models materialize into the gold schema of the
-# active target's catalog. F10.3 adds the Gold layer on top of the
-# staging views: the neighbourhood dimension, the listing-snapshot
-# fact and the two aggregate profiles, each under its dbt tests.
+# dev -> trippilot_dev). Gold models materialize into the gold schema
+# of the active target's catalog; staging views (F10.4) into the plain
+# "staging" schema of the same catalog via the generate_schema_name
+# macro - dbt's default would concatenate target.schema and the custom
+# schema name ("gold_staging"), which the macro overrides. F10.4 also
+# persists the Gold layer's relation and column descriptions as Unity
+# Catalog table and column comments (persist_docs) - Genie depends on
+# them.
 
 name: trippilot
 version: "1.0.0"
@@ -14,6 +19,7 @@ profile: trippilot
 
 model-paths: ["models"]
 test-paths: ["tests"]
+macro-paths: ["macros"]
 
 clean-targets:
   - "target"
@@ -22,10 +28,18 @@ clean-targets:
 models:
   trippilot:
     # Staging views project the validated Silver products without
-    # personal fields; Gold reads Silver only through them.
+    # personal fields; Gold reads Silver only through them. F10.4
+    # moves them to the plain "staging" schema (+schema: staging plus
+    # the generate_schema_name macro), not into gold or gold_staging.
     staging:
       +materialized: view
+      +schema: staging
     # Gold models (F10.3): tables, one row per declared grain, built
-    # and tested with built-in + singular tests (no packages).
+    # and tested with built-in + singular tests (no packages). F10.4
+    # persists their business descriptions (dbt docs) as Unity
+    # Catalog table and column comments.
     gold:
       +materialized: table
+      +persist_docs:
+        relation: true
+        columns: true

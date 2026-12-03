@@ -1,58 +1,61 @@
-# F10.3 Gold aggregate contract: neighbourhood profile per city
-# snapshot. Composite key (city_id, snapshot_date, neighbourhood_key):
-# not_null built-ins on the key columns; uniqueness asserted by the
-# singular test gold_agg_neighbourhood_profile_unique_key; listing-count
-# reconciliation, share bounds and price nullability by the other
-# singular tests.
+# F10.4: business documentation for the neighbourhood profile,
+# persisted to Unity Catalog table and column comments (persist_docs).
+# Written for a business reader and for Genie: units (CAD, km2, 0-5
+# score), priced-listings-only price measures, zero-listing guarantee
+# and share semantics. Tests unchanged from F10.3.
 
 version: 2
 
 models:
   - name: agg_neighbourhood_profile
     description: >-
-      Neighbourhood profile per city snapshot: one row per official
-      neighbourhood (built from dim_neighbourhood, so zero-listing
-      neighbourhoods appear with listing_count 0). Prices are computed
-      over priced listings only and never filled; shares are 0 for
-      zero-listing neighbourhoods by design.
+      Supply and price profile of every official neighbourhood in a
+      city snapshot: one row per (city_id, snapshot_date,
+      neighbourhood_key). Built from the official list
+      (dim_neighbourhood), so neighbourhoods with no listings appear
+      with listing_count 0 and 0 shares rather than disappearing.
+      Price measures are computed over listings that published a price
+      only, in the city's currency (Toronto: CAD), observed at the
+      snapshot date - never filled when no priced listing exists. All
+      *_share columns are fractions between 0 and 1.
     columns:
       - name: city_id
-        description: immutable city registry identity (e.g. toronto)
+        description: which city's snapshot this profile covers (e.g. toronto)
         tests:
           - not_null
       - name: snapshot_date
-        description: source snapshot date of the observation (ISO date string)
+        description: date of the source snapshot the profile describes; a periodic observation, not live
         tests:
           - not_null
       - name: neighbourhood_key
-        description: stable neighbourhood key, same rule as F10.2
+        description: stable neighbourhood identity - join to dim_neighbourhood for name, group and area
         tests:
           - not_null
       - name: neighbourhood
-        description: trimmed official neighbourhood name
+        description: official neighbourhood display name
       - name: neighbourhood_group
-        description: official group label; null where the source publishes none
+        description: official grouping label; null where the city publishes no grouping
       - name: area_sq_km
-        description: geodesic polygon area in square kilometres (F10.2)
+        description: official neighbourhood area in square kilometres (km2)
       - name: listing_count
-        description: validated listings in the neighbourhood for this snapshot (0 when none)
+        description: number of validated listings in the neighbourhood for this snapshot; 0 for a neighbourhood with no listings
       - name: priced_listing_count
-        description: listings with a published price
+        description: number of those listings that published a price; the denominator of the neighbourhood's price measures
       - name: median_price
-        description: median nightly price over priced listings only; null when priced_listing_count is 0
+        description: median nightly price in the city's currency (toronto = CAD) over the neighbourhood's priced listings only; null when none published a price - never filled
       - name: avg_price
-        description: average nightly price over priced listings only; null when priced_listing_count is 0
+        description: mean nightly price in the city's currency (toronto = CAD) over the neighbourhood's priced listings only; null when none published a price - never filled
       - name: entire_home_share
-        description: share of listings that are entire homes (0 for zero-listing neighbourhoods)
+        description: fraction of the neighbourhood's listings that are entire homes (room_type 'Entire home/apt'); 0-1, and 0 when the neighbourhood has no listings
       - name: private_room_share
-        description: share of listings that are private rooms (0 for zero-listing neighbourhoods)
+        description: fraction of the neighbourhood's listings that are private rooms; 0-1, and 0 when the neighbourhood has no listings
       - name: avg_review_score
-        description: average overall review score over listings that have a score (null when none do)
+        description: mean overall review score on a 0-5 scale over the neighbourhood's listings that have reviews; null when none do - not the same as the neighbourhood having bad reviews
       - name: total_reviews
-        description: sum of lifetime review counts (0 for zero-listing neighbourhoods)
+        description: sum of lifetime guest reviews across the neighbourhood's listings; 0 when it has no listings
       - name: listings_per_sq_km
-        description: listing density = listing_count / area_sq_km
+        description: listing density - listing_count divided by the official area in km2; use it to compare supply across neighbourhoods of different sizes
       - name: outside_stated_share
-        description: share of listings whose F10.2 status is OUTSIDE_STATED
+        description: fraction of the neighbourhood's listings whose coordinates fell outside their stated neighbourhood (F10.2 status OUTSIDE_STATED); 0-1 - a data-quality warning, not a correction
       - name: currency
-        description: registered city currency the prices are denominated in (toronto -> CAD)
+        description: ISO currency code the price columns are denominated in (toronto = CAD)

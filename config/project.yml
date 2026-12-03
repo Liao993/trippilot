@@ -14,6 +14,12 @@ databricks:
     # notebooks/ops/setup_control_tables.py creates {catalog}.gold; dbt
     # models write there. No Gold tables exist until F10.3.
     gold: gold
+    # Reserved (F10.4) for the dbt staging views: models configured
+    # with +schema: staging materialize in {catalog}.staging through
+    # the project's generate_schema_name macro (never "gold_staging");
+    # reserved alongside silver and gold by
+    # notebooks/ops/setup_control_tables.py.
+    staging: staging
   volumes:
     source_files: /Volumes/trippilot_dev/bronze/source_files
 
