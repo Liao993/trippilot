@@ -1,0 +1,42 @@
+# F10.3 Gold aggregate contract: city profile per snapshot. Composite
+# key (city_id, snapshot_date): not_null built-ins on the key columns;
+# uniqueness asserted by the singular test gold_agg_city_profile_key.
+
+version: 2
+
+models:
+  - name: agg_city_profile
+    description: >-
+      City profile per snapshot: listing-side metrics from the fact and
+      neighbourhood-side counts from the official dim_neighbourhood
+      list (140 official neighbourhoods for Toronto). Median price uses
+      priced listings only; shares are always populated.
+    columns:
+      - name: city_id
+        description: immutable city registry identity (e.g. toronto)
+        tests:
+          - not_null
+      - name: snapshot_date
+        description: source snapshot date of the observation (ISO date string)
+        tests:
+          - not_null
+      - name: listing_count
+        description: validated listings in the city for this snapshot
+      - name: neighbourhood_count
+        description: official neighbourhoods on the city's list (from dim_neighbourhood)
+      - name: neighbourhoods_with_listings
+        description: distinct official neighbourhoods that have at least one listing
+      - name: median_price
+        description: median nightly price over the city's priced listings only
+      - name: missing_price_share
+        description: share of listings the source published no price for
+      - name: entire_home_share
+        description: share of listings that are entire homes
+      - name: avg_review_score
+        description: average overall review score over listings that have a score
+      - name: inside_location_share
+        description: share of listings whose F10.2 status is INSIDE (stated neighbourhood contains them)
+      - name: total_area_sq_km
+        description: summed geodesic area of the official neighbourhoods
+      - name: currency
+        description: registered city currency the prices are denominated in (toronto -> CAD)

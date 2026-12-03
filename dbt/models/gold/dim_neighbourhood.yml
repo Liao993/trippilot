@@ -1,0 +1,30 @@
+# F10.3 Gold dimension over the F10.2 neighbourhood reference.
+# Tests: unique + not_null on the stable key (neighbourhood_key embeds
+# the city_id, so it is globally unique); area positivity is asserted by
+# the singular test gold_area_sq_km_positive.
+
+version: 2
+
+models:
+  - name: dim_neighbourhood
+    description: >-
+      Official neighbourhood reference dimension: one row per
+      (city_id, neighbourhood_key), latest snapshot wins. Carries the
+      official name, group label and geodesic area; includes every
+      official neighbourhood, including any with zero listings.
+    columns:
+      - name: city_id
+        description: immutable city registry identity (e.g. toronto)
+        tests:
+          - not_null
+      - name: neighbourhood_key
+        description: "stable key concat_ws('|', city_id, lower(trim(neighbourhood)))"
+        tests:
+          - unique
+          - not_null
+      - name: neighbourhood
+        description: trimmed official neighbourhood name
+      - name: neighbourhood_group
+        description: official group label; null where the source publishes none (all Toronto rows)
+      - name: area_sq_km
+        description: geodesic polygon area in square kilometres (F10.2)

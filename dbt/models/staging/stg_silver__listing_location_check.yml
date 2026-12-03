@@ -1,0 +1,31 @@
+# F10.3: model contract for the location-check staging view. Every
+# validated listing has exactly one check row (the F10.2 product covered
+# all 22,050 rows); not_null on the key columns and the status asserts
+# that inside the dbt run.
+
+version: 2
+
+models:
+  - name: stg_silver__listing_location_check
+    description: >-
+      Staging view over the F10.2 read-only listing location check: one
+      row per validated listing with its INSIDE / OUTSIDE_STATED /
+      NO_COORDINATES / UNKNOWN_NEIGHBOURHOOD status (exposed as
+      location_status for the Gold fact).
+    columns:
+      - name: city_id
+        description: immutable city registry identity (e.g. toronto)
+        tests:
+          - not_null
+      - name: snapshot_date
+        description: source snapshot date of the observation (ISO date string)
+        tests:
+          - not_null
+      - name: listing_id
+        description: source listing identifier (kept string; values exceed int32)
+        tests:
+          - not_null
+      - name: location_status
+        description: F10.2 point-in-polygon check status for the listing's coordinates vs its stated neighbourhood
+        tests:
+          - not_null
