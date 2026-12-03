@@ -19,3 +19,15 @@ sources:
           F09.2 accepted listings product: one row per
           (city_id, snapshot_date, listing_id) with reason-coded rejects
           removed and duplicate groups resolved deterministically.
+      - name: airbnb_neighbourhoods_silver
+        description: >-
+          F10.2 accepted neighbourhood reference: one row per
+          (city_id, snapshot_date, neighbourhood) - the official list
+          with the stable neighbourhood_key, group label, boundary
+          GeoJSON and geodesic area.
+      - name: airbnb_listing_location_check
+        description: >-
+          F10.2 read-only warning product: one row per validated
+          listing with its point-in-polygon status (INSIDE,
+          OUTSIDE_STATED, NO_COORDINATES, UNKNOWN_NEIGHBOURHOOD) vs its
+          stated neighbourhood.

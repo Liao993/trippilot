@@ -1,0 +1,35 @@
+# F10.3: model contract for the neighbourhood-reference staging view.
+# The F10.2 Silver product guarantees the composite key upstream
+# (reason-coded classification with uniqueness assertions); the built-in
+# not_null tests assert the key columns inside the dbt run.
+
+version: 2
+
+models:
+  - name: stg_silver__neighbourhoods
+    description: >-
+      Staging view over the F10.2 accepted neighbourhood reference: key
+      columns, the stable neighbourhood_key, the group label (null for
+      every Toronto row) and the geodesic area. The boundary GeoJSON is
+      deliberately not projected.
+    columns:
+      - name: city_id
+        description: immutable city registry identity (e.g. toronto)
+        tests:
+          - not_null
+      - name: snapshot_date
+        description: source snapshot date of the neighbourhood list (ISO date string)
+        tests:
+          - not_null
+      - name: neighbourhood
+        description: trimmed official neighbourhood name
+        tests:
+          - not_null
+      - name: neighbourhood_key
+        description: "concat_ws('|', city_id, lower(trim(neighbourhood))) - stable across snapshots"
+        tests:
+          - not_null
+      - name: neighbourhood_group
+        description: official group label; null where the source publishes none (all Toronto rows)
+      - name: area_sq_km
+        description: geodesic polygon area in square kilometres (F10.2)

@@ -1,6 +1,8 @@
-# F10.1: model contract for the staging view. Built-in dbt tests only
-# (no packages): unique + not_null on the materialized composite key,
-# asserting the validated Silver product's grain inside the dbt run.
+# F10.1: model contract for the staging view, extended in F10.3 with
+# the Gold modelling fields and neighbourhood_key. Built-in dbt tests
+# only (no packages): unique + not_null on the materialized composite
+# key, asserting the validated Silver product's grain inside the dbt
+# run.
 
 version: 2
 
@@ -8,9 +10,10 @@ models:
   - name: stg_silver__listings
     description: >-
       Staging view over the validated Silver listings product: key
-      columns, location/room-type/capacity/price/review analysis fields
-      and the materialized composite key listing_snapshot_key. Personal
-      host fields are excluded by design.
+      columns, location/room-type/capacity/price/review analysis fields,
+      the F10.2-derived neighbourhood_key and the materialized
+      composite key listing_snapshot_key. Personal host fields are
+      excluded by design.
     columns:
       - name: city_id
         description: immutable city registry identity (e.g. toronto)
@@ -22,20 +25,48 @@ models:
         description: city-defined neighbourhood name
       - name: room_type
         description: source-controlled room type (Entire home/apt, Hotel room, Private room, Shared room)
+      - name: property_type
+        description: source property type label (free text)
       - name: accommodates
         description: maximum number of guests
       - name: bedrooms
         description: bedroom count (nullable)
+      - name: beds
+        description: bed count (nullable)
+      - name: latitude
+        description: listing latitude (WGS84, decimal degrees)
+      - name: longitude
+        description: listing longitude (WGS84, decimal degrees)
+      - name: minimum_nights
+        description: minimum stay length in nights (nullable)
+      - name: availability_30
+        description: nights available in the next 30 days (observation, not bookings)
+      - name: availability_365
+        description: nights available in the next 365 days (observation, not bookings)
       - name: price
         description: nightly listed amount in the city's registered currency (nullable decimal, no FX conversion)
       - name: currency
         description: registered city currency (toronto -> CAD)
       - name: review_scores_rating
         description: overall review score on the 0-5 scale (null means no reviews)
+      - name: review_scores_cleanliness
+        description: cleanliness review score on the 0-5 scale (null means no reviews)
+      - name: review_scores_location
+        description: location review score on the 0-5 scale (null means no reviews)
       - name: number_of_reviews
         description: lifetime review count
+      - name: number_of_reviews_ltm
+        description: review count in the last twelve months
+      - name: host_is_superhost
+        description: source superhost flag (a listing attribute, not a personal field)
+      - name: calculated_host_listings_count
+        description: the source's count of the host's listings (kept as a listing attribute)
+      - name: validation_warning_reasons
+        description: F09.2 warning reason codes carried from the validated Silver product
       - name: listing_snapshot_key
         description: "concat_ws('|', city_id, snapshot_date, listing_id)"
         tests:
           - unique
           - not_null
+      - name: neighbourhood_key
+        description: "concat_ws('|', city_id, lower(trim(neighbourhood_cleansed))) - the F10.2 stable key; null when the cleansed name is missing or blank"

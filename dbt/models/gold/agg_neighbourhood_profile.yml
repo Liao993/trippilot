@@ -1,0 +1,58 @@
+# F10.3 Gold aggregate contract: neighbourhood profile per city
+# snapshot. Composite key (city_id, snapshot_date, neighbourhood_key):
+# not_null built-ins on the key columns; uniqueness asserted by the
+# singular test gold_agg_neighbourhood_profile_unique_key; listing-count
+# reconciliation, share bounds and price nullability by the other
+# singular tests.
+
+version: 2
+
+models:
+  - name: agg_neighbourhood_profile
+    description: >-
+      Neighbourhood profile per city snapshot: one row per official
+      neighbourhood (built from dim_neighbourhood, so zero-listing
+      neighbourhoods appear with listing_count 0). Prices are computed
+      over priced listings only and never filled; shares are 0 for
+      zero-listing neighbourhoods by design.
+    columns:
+      - name: city_id
+        description: immutable city registry identity (e.g. toronto)
+        tests:
+          - not_null
+      - name: snapshot_date
+        description: source snapshot date of the observation (ISO date string)
+        tests:
+          - not_null
+      - name: neighbourhood_key
+        description: stable neighbourhood key, same rule as F10.2
+        tests:
+          - not_null
+      - name: neighbourhood
+        description: trimmed official neighbourhood name
+      - name: neighbourhood_group
+        description: official group label; null where the source publishes none
+      - name: area_sq_km
+        description: geodesic polygon area in square kilometres (F10.2)
+      - name: listing_count
+        description: validated listings in the neighbourhood for this snapshot (0 when none)
+      - name: priced_listing_count
+        description: listings with a published price
+      - name: median_price
+        description: median nightly price over priced listings only; null when priced_listing_count is 0
+      - name: avg_price
+        description: average nightly price over priced listings only; null when priced_listing_count is 0
+      - name: entire_home_share
+        description: share of listings that are entire homes (0 for zero-listing neighbourhoods)
+      - name: private_room_share
+        description: share of listings that are private rooms (0 for zero-listing neighbourhoods)
+      - name: avg_review_score
+        description: average overall review score over listings that have a score (null when none do)
+      - name: total_reviews
+        description: sum of lifetime review counts (0 for zero-listing neighbourhoods)
+      - name: listings_per_sq_km
+        description: listing density = listing_count / area_sq_km
+      - name: outside_stated_share
+        description: share of listings whose F10.2 status is OUTSIDE_STATED
+      - name: currency
+        description: registered city currency the prices are denominated in (toronto -> CAD)
