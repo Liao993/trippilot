@@ -1,0 +1,27 @@
+# F10.1 dbt setup spike: the minimal TripPilot dbt project.
+#
+# Two targets are defined in profiles.yml (test -> trippilot_test,
+# dev -> trippilot_dev); models materialize into the gold schema of the
+# active target's catalog. Gold business models are deliberately NOT
+# here - this spike proves the dbt Core run path on the Free Edition
+# workspace with one source, one staging view and two built-in tests.
+
+name: trippilot
+version: "1.0.0"
+config-version: 2
+
+profile: trippilot
+
+model-paths: ["models"]
+test-paths: ["tests"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  trippilot:
+    # Staging views project the validated Silver product without
+    # personal fields; later layers (F10.2) build Gold facts/dims.
+    staging:
+      +materialized: view

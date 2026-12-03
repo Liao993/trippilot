@@ -1,0 +1,41 @@
+# F10.1: model contract for the staging view. Built-in dbt tests only
+# (no packages): unique + not_null on the materialized composite key,
+# asserting the validated Silver product's grain inside the dbt run.
+
+version: 2
+
+models:
+  - name: stg_silver__listings
+    description: >-
+      Staging view over the validated Silver listings product: key
+      columns, location/room-type/capacity/price/review analysis fields
+      and the materialized composite key listing_snapshot_key. Personal
+      host fields are excluded by design.
+    columns:
+      - name: city_id
+        description: immutable city registry identity (e.g. toronto)
+      - name: snapshot_date
+        description: source snapshot date of the observation (ISO date string)
+      - name: listing_id
+        description: source listing identifier (kept string; values exceed int32)
+      - name: neighbourhood_cleansed
+        description: city-defined neighbourhood name
+      - name: room_type
+        description: source-controlled room type (Entire home/apt, Hotel room, Private room, Shared room)
+      - name: accommodates
+        description: maximum number of guests
+      - name: bedrooms
+        description: bedroom count (nullable)
+      - name: price
+        description: nightly listed amount in the city's registered currency (nullable decimal, no FX conversion)
+      - name: currency
+        description: registered city currency (toronto -> CAD)
+      - name: review_scores_rating
+        description: overall review score on the 0-5 scale (null means no reviews)
+      - name: number_of_reviews
+        description: lifetime review count
+      - name: listing_snapshot_key
+        description: "concat_ws('|', city_id, snapshot_date, listing_id)"
+        tests:
+          - unique
+          - not_null

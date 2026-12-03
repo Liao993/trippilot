@@ -9,6 +9,9 @@ databricks:
     # Reserved and empty: the legacy Silver stage was fully retired in
     # the F07.4 cleanup; F09 rebuilds the stage from scratch here.
     silver: silver
+    # Reserved (F10.1) for dbt Gold models: the reserved-schema setup in
+    # notebooks/ops/setup_control_tables.py creates {catalog}.gold; dbt
+    # models write there. No Gold tables exist until F10.2.
     gold: gold
   volumes:
     source_files: /Volumes/trippilot_dev/bronze/source_files
