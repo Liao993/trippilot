@@ -37,6 +37,8 @@ CONFIG_FILES: dict[str, str] = {
     "contracts/airbnb/silver_listings.yml": "silver_contract",
     # F09.2: business-validation rules over that Silver product.
     "contracts/airbnb/silver_listings_validation.yml": "silver_validation_contract",
+    # F10.2: the neighbourhood reference & geometry Silver contract.
+    "contracts/airbnb/silver_neighbourhoods.yml": "silver_neighbourhood_contract",
     "contracts/ops/source_file_manifest.yml": "source_manifest_contract",
 }
 
@@ -724,6 +726,242 @@ MANIFEST_OPTIONAL_FIELDS = (
 MANIFEST_CONTROLLED_STATES = ("registered", "validated", "landed", "failed")
 
 
+# F10.2: the neighbourhood reference & geometry Silver contract. The
+# joint product pairs two named inputs on the trimmed name, so its
+# columns declare BOTH 'from' (the side or stage) and, when the value
+# is a rename of an upstream column, 'source' - unlike the listings
+# Silver contract's source/from XOR. Only the geodesic area column
+# may carry the double type.
+NEIGHBOURHOOD_COLUMN_FROM_VALUES = frozenset(
+    {
+        "neighbourhoods_csv",
+        "neighbourhood_geometry",
+        "composite_key",
+        "geodesic_area",
+        "classification",
+        "validated_listings",
+        "reference_point_in_polygon",
+    }
+)
+# 'source' is required for the two input sides, optional for the
+# relaying stages (classification relays the row's own side's Bronze
+# column, validated_listings relays the F09.2 validated column), and
+# forbidden for the computing stages.
+NEIGHBOURHOOD_FROM_SIDES = frozenset({"neighbourhoods_csv", "neighbourhood_geometry"})
+NEIGHBOURHOOD_FROM_RELAYING = frozenset({"classification", "validated_listings"})
+NEIGHBOURHOOD_FROM_COMPUTED = frozenset(
+    {"composite_key", "geodesic_area", "reference_point_in_polygon"}
+)
+NEIGHBOURHOOD_COLUMN_TYPES = frozenset(
+    {
+        "string",
+        "boolean",
+        "date",
+        "timestamp",
+        "int",
+        "long",
+        "double",
+        "array<string>",
+    }
+)
+NEIGHBOURHOOD_GRAIN_KEY = ["city_id", "snapshot_date", "neighbourhood"]
+NEIGHBOURHOOD_LOCATION_STATUSES = [
+    "INSIDE",
+    "OUTSIDE_STATED",
+    "NO_COORDINATES",
+    "UNKNOWN_NEIGHBOURHOOD",
+]
+
+
+def validate_silver_neighbourhood_contract(
+    content: dict[str, Any],
+    label: str = "contracts/airbnb/silver_neighbourhoods.yml",
+    rules_key: str = "silver_neighbourhoods",
+) -> list[str]:
+    """Check the structure of the neighbourhood Silver contract (F10.2).
+
+    The joint reference product differs from the listings Silver
+    contract: two named inputs (the list and the geometry Bronze
+    assets) paired on the trimmed name, rejected and location-check
+    output sections, a geodesic area column carrying the only
+    permitted double type, and reject-only reason codes. The checks
+    mirror what src/airbnb/neighbourhoods_silver.py enforces when it
+    loads the contract - the two must stay in lockstep.
+    """
+    try:
+        rules = get_table_rules(content, rules_key)
+    except TypeError as exc:
+        return [f"{label}: {exc}"]
+
+    errors: list[str] = []
+
+    version = rules.get("version")
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        errors.append(f"{label}: '{rules_key}.version' must be a positive integer")
+
+    for key in ("table", "rejected_table", "location_check_table", "grain"):
+        if not _is_nonempty_string(rules.get(key)):
+            errors.append(f"{label}: '{rules_key}.{key}' must be a non-empty string")
+
+    inputs = rules.get("inputs")
+    if (
+        not isinstance(inputs, dict)
+        or not inputs
+        or any(not _is_nonempty_string(value) for value in inputs.values())
+    ):
+        errors.append(
+            f"{label}: '{rules_key}.inputs' must map both input names to "
+            "their Bronze contracts"
+        )
+
+    primary_key = rules.get("primary_key")
+    if (
+        not _is_nonempty_string_list(primary_key)
+        or primary_key != NEIGHBOURHOOD_GRAIN_KEY
+    ):
+        errors.append(
+            f"{label}: '{rules_key}.primary_key' must be the grain key "
+            f"{NEIGHBOURHOOD_GRAIN_KEY}"
+        )
+
+    def _column_section_errors(section_label: str, entries: Any) -> None:
+        if not isinstance(entries, list) or not entries:
+            errors.append(f"{label}: {section_label} must be a non-empty list")
+            return
+        seen: set[str] = set()
+        for entry in entries:
+            if not isinstance(entry, dict):
+                errors.append(f"{label}: {section_label} entries must be mappings")
+                continue
+            name = entry.get("name")
+            if not _is_nonempty_string(name):
+                errors.append(
+                    f"{label}: {section_label} entry needs a non-empty 'name'"
+                )
+                continue
+            if name in seen:
+                errors.append(
+                    f"{label}: {section_label} column {name!r} is declared twice"
+                )
+                continue
+            seen.add(name)
+            column_label = f"{label}: {section_label} column {name!r}"
+
+            derived_from = entry.get("from")
+            has_source = _is_nonempty_string(entry.get("source"))
+            if derived_from not in NEIGHBOURHOOD_COLUMN_FROM_VALUES:
+                errors.append(
+                    f"{column_label}: unknown 'from' value {derived_from!r}; "
+                    "expected one of "
+                    f"{sorted(NEIGHBOURHOOD_COLUMN_FROM_VALUES)}"
+                )
+            elif derived_from in NEIGHBOURHOOD_FROM_SIDES and not has_source:
+                errors.append(
+                    f"{column_label}: derives from {derived_from!r} and "
+                    "needs a 'source' column name"
+                )
+            elif derived_from in NEIGHBOURHOOD_FROM_COMPUTED and has_source:
+                errors.append(
+                    f"{column_label}: is computed ({derived_from!r}) and "
+                    "must not name a 'source'"
+                )
+
+            column_type = entry.get("type")
+            if column_type not in NEIGHBOURHOOD_COLUMN_TYPES and not (
+                isinstance(column_type, str)
+                and _DECIMAL_TYPE_PATTERN.match(column_type)
+            ):
+                errors.append(
+                    f"{column_label}: unsupported type {column_type!r}; "
+                    "expected one of "
+                    f"{sorted(NEIGHBOURHOOD_COLUMN_TYPES)} or decimal(p, s)"
+                )
+
+            if not isinstance(entry.get("nullable"), bool):
+                errors.append(f"{column_label}: 'nullable' must be boolean")
+
+    _column_section_errors(f"'{rules_key}.columns'", rules.get("columns"))
+    _column_section_errors(
+        f"'{rules_key}.rejected_columns'", rules.get("rejected_columns")
+    )
+
+    columns = rules.get("columns")
+    if isinstance(columns, list) and columns:
+        declared = {entry.get("name") for entry in columns if isinstance(entry, dict)}
+        missing_grain = [
+            name for name in NEIGHBOURHOOD_GRAIN_KEY if name not in declared
+        ]
+        if missing_grain:
+            errors.append(
+                f"{label}: '{rules_key}.columns' must declare the grain "
+                f"columns; missing {missing_grain}"
+            )
+
+    reason_entries = rules.get("reason_codes")
+    if not isinstance(reason_entries, list) or not reason_entries:
+        errors.append(f"{label}: '{rules_key}.reason_codes' must be a non-empty list")
+    else:
+        seen_codes: set[str] = set()
+        for entry in reason_entries:
+            if not isinstance(entry, dict):
+                errors.append(f"{label}: reason-code entries must be mappings")
+                continue
+            code = entry.get("code")
+            if not _is_nonempty_string(code):
+                errors.append(f"{label}: reason-code entry needs a non-empty 'code'")
+                continue
+            if code in seen_codes:
+                errors.append(f"{label}: reason code {code!r} is declared twice")
+                continue
+            seen_codes.add(code)
+            if entry.get("severity") != "reject":
+                errors.append(
+                    f"{label}: reason code {code!r} must carry severity "
+                    "'reject' (this product has no warning severities)"
+                )
+            if not _is_nonempty_string(entry.get("rationale")):
+                errors.append(
+                    f"{label}: reason code {code!r} needs a non-empty 'rationale'"
+                )
+
+    location = rules.get("location_check")
+    if not isinstance(location, dict) or not location:
+        errors.append(
+            f"{label}: '{rules_key}.location_check' must be a non-empty mapping"
+        )
+    else:
+        if not _is_nonempty_string(location.get("input")):
+            errors.append(f"{label}: 'location_check.input' must be a non-empty string")
+        if location.get("warning_only") is not True:
+            errors.append(
+                f"{label}: 'location_check.warning_only' must be true: the "
+                "location check is a warning product and must never modify "
+                "the F09 tables"
+            )
+        statuses = location.get("statuses")
+        if (
+            not isinstance(statuses, list)
+            or not statuses
+            or any(not _is_nonempty_string(status) for status in statuses)
+        ):
+            errors.append(
+                f"{label}: 'location_check.statuses' must be a non-empty "
+                "list of non-blank strings"
+            )
+        elif sorted(statuses) != sorted(NEIGHBOURHOOD_LOCATION_STATUSES):
+            errors.append(
+                f"{label}: 'location_check.statuses' must be exactly the "
+                f"implemented vocabulary {NEIGHBOURHOOD_LOCATION_STATUSES}"
+            )
+        if not _is_nonempty_string(location.get("precedence")):
+            errors.append(
+                f"{label}: 'location_check.precedence' must be a non-empty string"
+            )
+        _column_section_errors("'location_check.columns'", location.get("columns"))
+
+    return errors
+
+
 def validate_source_manifest_contract(
     content: dict[str, Any],
     label: str = "contracts/ops/source_file_manifest.yml",
@@ -810,6 +1048,7 @@ VALIDATORS = {
     "bronze_contract": validate_bronze_contract,
     "silver_contract": validate_silver_contract,
     "silver_validation_contract": validate_silver_validation_contract,
+    "silver_neighbourhood_contract": validate_silver_neighbourhood_contract,
     "source_manifest_contract": validate_source_manifest_contract,
 }
 

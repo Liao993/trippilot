@@ -7,7 +7,8 @@ databricks:
   schemas:
     bronze: bronze
     # Reserved and empty: the legacy Silver stage was fully retired in
-    # the F07.4 cleanup; F09 rebuilds the stage from scratch here.
+    # the F07.4 cleanup; F09 rebuilds the stage from scratch here, and
+    # F10.2 adds the neighbourhood reference & geometry products.
     silver: silver
     # Reserved (F10.1) for dbt Gold models: the reserved-schema setup in
     # notebooks/ops/setup_control_tables.py creates {catalog}.gold; dbt

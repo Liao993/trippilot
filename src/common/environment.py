@@ -92,6 +92,17 @@ LIVE_TABLES = {
     # them into trippilot_test like every other destination.
     "listings_silver_validated": "trippilot_dev.silver.airbnb_listings_silver_validated",
     "listings_silver_rejected": "trippilot_dev.silver.airbnb_listings_silver_rejected",
+    # F10.2: the neighbourhood reference & geometry Silver product - the
+    # official list and boundary shapes combined into ONE validated
+    # reference with lineage to both Bronzes; its rejected dispositions;
+    # and the read-only listing location check (a warning product that
+    # never modifies the F09 tables). Test mode maps them into
+    # trippilot_test like every other destination.
+    "neighbourhoods_silver": "trippilot_dev.silver.airbnb_neighbourhoods_silver",
+    "neighbourhoods_silver_rejected": (
+        "trippilot_dev.silver.airbnb_neighbourhoods_silver_rejected"
+    ),
+    "listing_location_check": "trippilot_dev.silver.airbnb_listing_location_check",
 }
 
 

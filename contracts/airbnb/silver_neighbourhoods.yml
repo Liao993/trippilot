@@ -1,0 +1,334 @@
+silver_neighbourhoods:
+  version: 1
+  # F10.2: versioned contract for the neighbourhood reference &
+  # geometry Silver product. Two Bronze representations of the same
+  # official snapshot - the neighbourhood list (neighbourhoods.csv,
+  # one row per official name) and the boundary shapes
+  # (neighbourhoods.geojson, one row per feature with its full
+  # geometry kept whole as GeoJSON) - are combined into ONE validated
+  # reference: one row per neighbourhood with its trimmed official
+  # name, stable key, group, whole boundary and geodesic area in km2,
+  # with lineage retained to BOTH Bronze sources. The rejected product
+  # carries every input row that cannot be keyed, paired or parsed,
+  # with its reason codes and its own side's provenance. A read-only
+  # location check product compares every validated listing point
+  # against the reference boundaries - a warning product that never
+  # modifies or filters the F09 listings tables.
+  #
+  # Evidence measured on the real toronto/2026-09-16 slice before
+  # contracting (140 CSV rows, 140 GeoJSON features, every CSV name
+  # matches a GeoJSON feature, every geometry parses, total geodesic
+  # area 642.7668 km2, all 22,050 validated listings inside their
+  # stated boundary) - no threshold here is invented.
+  table: trippilot_dev.silver.airbnb_neighbourhoods_silver
+  rejected_table: trippilot_dev.silver.airbnb_neighbourhoods_silver_rejected
+  location_check_table: trippilot_dev.silver.airbnb_listing_location_check
+  inputs:
+    # The two Bronze assets are never conflated into one raw product
+    # (F07.2); this Silver product is where they are deliberately
+    # joined, on the trimmed official name within the same
+    # city/snapshot slice.
+    neighbourhoods_csv: bronze_neighbourhoods
+    neighbourhood_geometry: bronze_neighbourhood_geometry
+  grain: one row per (city_id, snapshot_date, neighbourhood)
+  primary_key:
+    - city_id
+    - snapshot_date
+    - neighbourhood
+  write_policy: replace_city_snapshot
+  columns:
+    # --- identity ---------------------------------------------------------
+    - name: city_id
+      source: _city
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+      note: immutable city registry id; both inputs carry the same slice city
+    - name: snapshot_date
+      source: _snapshot_date
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+      note: ISO-8601 date string kept as the slice identity key (matches the Bronze replaceWhere boundary)
+    - name: neighbourhood
+      source: neighbourhood
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+      note: trimmed official neighbourhood name from the official list file
+    - name: neighbourhood_key
+      from: composite_key
+      type: string
+      nullable: false
+      note: concat_ws('|', city_id, lower(trim(neighbourhood))) - stable across snapshots and casing drift; Gold dim_neighbourhood joins on it
+    # --- reference attributes ---------------------------------------------
+    - name: neighbourhood_group
+      source: neighbourhood_group
+      from: neighbourhoods_csv
+      type: string
+      nullable: true
+      note: blank in every Toronto row - blank becomes null, never coerced
+    - name: geometry_geojson
+      source: geometry_json
+      from: neighbourhood_geometry
+      type: string
+      nullable: false
+      note: the feature's full geometry object as GeoJSON, kept whole
+    - name: area_sq_km
+      from: geodesic_area
+      type: double
+      nullable: false
+      note: st_area(st_geogfromgeojson(geometry_geojson)) / 1e6 - geodesic square meters on the WGS84 ellipsoid converted to km2
+    # --- lineage (neighbourhoods.csv Bronze provenance) --------------------
+    - name: source_name
+      source: _source
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+      note: source family/provider, e.g. insideairbnb
+    - name: neighbourhoods_source_run_id
+      source: _run_id
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+    - name: neighbourhoods_source_raw_path
+      source: _raw_path
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+    - name: neighbourhoods_source_file_id
+      source: _source_file_id
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+      note: exact landed source-file identity of the official list
+    - name: neighbourhoods_source_file_hash_sha256
+      source: _file_hash_sha256
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+    - name: neighbourhoods_source_ingested_at_utc
+      source: _ingested_at_utc
+      from: neighbourhoods_csv
+      type: timestamp
+      nullable: false
+    # --- lineage (neighbourhoods.geojson Bronze provenance) ----------------
+    - name: geometry_source_run_id
+      source: _run_id
+      from: neighbourhood_geometry
+      type: string
+      nullable: false
+    - name: geometry_source_raw_path
+      source: _raw_path
+      from: neighbourhood_geometry
+      type: string
+      nullable: false
+    - name: geometry_source_file_id
+      source: _source_file_id
+      from: neighbourhood_geometry
+      type: string
+      nullable: false
+      note: exact landed source-file identity of the boundary shapes
+    - name: geometry_source_file_hash_sha256
+      source: _file_hash_sha256
+      from: neighbourhood_geometry
+      type: string
+      nullable: false
+    - name: geometry_source_ingested_at_utc
+      source: _ingested_at_utc
+      from: neighbourhood_geometry
+      type: timestamp
+      nullable: false
+    # --- Bronze row quality (both sides, retained, not interpreted) --------
+    - name: neighbourhoods_bronze_quality_status
+      source: _quality_status
+      from: neighbourhoods_csv
+      type: string
+      nullable: false
+    - name: neighbourhoods_bronze_quality_reason
+      source: _quality_reason
+      from: neighbourhoods_csv
+      type: string
+      nullable: true
+    - name: geometry_bronze_quality_status
+      source: _quality_status
+      from: neighbourhood_geometry
+      type: string
+      nullable: false
+    - name: geometry_bronze_quality_reason
+      source: _quality_reason
+      from: neighbourhood_geometry
+      type: string
+      nullable: true
+  rejected_columns:
+    # Every input row that cannot be keyed, paired or parsed lands here
+    # exactly once, with the lineage of the side it came from.
+    - name: city_id
+      source: _city
+      from: classification
+      type: string
+      nullable: false
+    - name: snapshot_date
+      source: _snapshot_date
+      from: classification
+      type: string
+      nullable: false
+    - name: neighbourhood
+      source: neighbourhood
+      from: classification
+      type: string
+      nullable: true
+      note: null when the name itself was missing
+    - name: source_side
+      from: classification
+      type: string
+      nullable: false
+      note: which input the row came from (neighbourhoods_csv or neighbourhood_geometry)
+    - name: reject_reasons
+      from: classification
+      type: array<string>
+      nullable: false
+      note: all applicable reason codes, contract order
+    - name: source_name
+      source: _source
+      from: classification
+      type: string
+      nullable: false
+    - name: source_run_id
+      source: _run_id
+      from: classification
+      type: string
+      nullable: false
+    - name: source_raw_path
+      source: _raw_path
+      from: classification
+      type: string
+      nullable: false
+    - name: source_file_id
+      source: _source_file_id
+      from: classification
+      type: string
+      nullable: false
+    - name: source_file_hash_sha256
+      source: _file_hash_sha256
+      from: classification
+      type: string
+      nullable: false
+    - name: source_ingested_at_utc
+      source: _ingested_at_utc
+      from: classification
+      type: timestamp
+      nullable: false
+    - name: bronze_quality_status
+      source: _quality_status
+      from: classification
+      type: string
+      nullable: false
+    - name: bronze_quality_reason
+      source: _quality_reason
+      from: classification
+      type: string
+      nullable: true
+  reason_codes:
+    # All five are reject severities: the row is excluded from the
+    # accepted reference and written to the rejected table with its
+    # codes. No warning severities exist in this product.
+    - code: MISSING_NAME
+      severity: reject
+      rationale: a row without a non-blank name cannot be keyed to the grain; the Bronze row-quality policy already requires it, so 0 rows in the live slice
+    - code: DUPLICATE_NAME
+      severity: reject
+      rationale: more than one row shares a trimmed name on one side - pairing would need an arbitrary winner, so every copy on the duplicated side is rejected, and a clean row on the other side whose only pairing would be ambiguous carries the same code; all 140 live names are unique on both sides
+    - code: NAME_NOT_IN_GEOMETRY
+      severity: reject
+      rationale: an official-list name with no acceptable (unique, parseable) boundary feature; every one of the 140 live CSV names matches a GeoJSON feature
+    - code: GEOMETRY_NOT_IN_LIST
+      severity: reject
+      rationale: a boundary feature whose name has no acceptable official-list row; every one of the 140 live feature names matches the CSV
+    - code: INVALID_GEOMETRY
+      severity: reject
+      rationale: the geometry is missing, blank or not structurally a GeoJSON geometry object (a JSON object carrying type and coordinates) - the runtime spatial parser throws on malformed input, so a null-safe structural precondition gates the parse; all 140 live geometries parse
+  no_silent_loss:
+    # Per-side accounting: every row of each input appears either as
+    # part of exactly one accepted pair (an accepted row consumes one
+    # row from each side) or as a rejected row carrying its side. The
+    # runtime asserts accepted + rejected == input rows per side
+    # before any write.
+    model: per_side_pairing
+  location_check:
+    # Warning product only: it reads the F09.2 validated listings and
+    # the F10.2 accepted reference, and never modifies or filters
+    # either. One output row per validated listing of the same
+    # city/snapshot slice.
+    input: listings_silver_validated
+    warning_only: true
+    statuses:
+      - INSIDE
+      - OUTSIDE_STATED
+      - NO_COORDINATES
+      - UNKNOWN_NEIGHBOURHOOD
+    status_definitions:
+      INSIDE: the listing point falls inside the boundary of its stated neighbourhood_cleansed
+      OUTSIDE_STATED: the listing point falls outside the boundary of its stated neighbourhood_cleansed (containing_neighbourhood records where it actually falls)
+      NO_COORDINATES: latitude or longitude is null - no spatial check is possible
+      UNKNOWN_NEIGHBOURHOOD: the stated neighbourhood_cleansed is null/blank or absent from the accepted reference
+    precedence: NO_COORDINATES first, then UNKNOWN_NEIGHBOURHOOD, then INSIDE vs OUTSIDE_STATED by the spatial test
+    spatial:
+      # SRID 4326 is required: st_geomfromgeojson geometries carry
+      # SRID 4326 while a bare st_point defaults to SRID 0, and
+      # st_contains refuses mixed SRIDs.
+      stated_test: st_contains(st_geomfromgeojson(geometry_geojson), st_point(longitude, latitude, 4326))
+      containing_test: point-in-polygon against the whole accepted reference; if a point falls inside overlapping boundaries the alphabetically first containing neighbourhood is recorded (deterministic)
+    columns:
+      - name: city_id
+        source: city_id
+        from: validated_listings
+        type: string
+        nullable: false
+      - name: snapshot_date
+        source: snapshot_date
+        from: validated_listings
+        type: string
+        nullable: false
+      - name: listing_id
+        source: listing_id
+        from: validated_listings
+        type: string
+        nullable: false
+      - name: latitude
+        source: latitude
+        from: validated_listings
+        type: double
+        nullable: true
+      - name: longitude
+        source: longitude
+        from: validated_listings
+        type: double
+        nullable: true
+      - name: stated_neighbourhood
+        source: neighbourhood_cleansed
+        from: validated_listings
+        type: string
+        nullable: true
+      - name: status
+        from: classification
+        type: string
+        nullable: false
+      - name: containing_neighbourhood
+        from: reference_point_in_polygon
+        type: string
+        nullable: true
+      - name: containing_neighbourhood_key
+        from: reference_point_in_polygon
+        type: string
+        nullable: true
+      - name: listing_source_file_id
+        source: source_file_id
+        from: validated_listings
+        type: string
+        nullable: false
+      - name: listing_source_run_id
+        source: source_run_id
+        from: validated_listings
+        type: string
+        nullable: false
