@@ -4,7 +4,7 @@
 > The full pre-v34 narrative ledger is preserved in Git history (last version at commit `63c430a`).
 
 **Current milestone:** M6 — Gold & metrics
-**Next action:** F10.2 neighbourhood reference & geometry Silver
+**Next action:** F11 Metric views & glossary (planning moves to ChatGPT: see `docs/chatgpt-handoff.md`)
 **Roadmap:** `docs/trippilot-project-plan.md` (v35) · **Workflow:** `docs/trippilot-unified-build-guide.md` (v35)
 
 ## Completed
@@ -22,14 +22,14 @@
 | M5 | F09.2 Silver business validation | Done | PRs #41–#42, 2026-11-30 | 14 reason-coded rules; 22,050 accepted / 0 rejected; MISSING_PRICE 5,290 kept as warning |
 | M5 | F09.3 Silver verification | Done | PR #43, 2026-12-02 | Read-only verifier: 22,050 = 22,050 accepted + 0 rejected, deterministic, no writes |
 | M6 | F10.1 dbt setup spike | Done | PR #45, 2026-12-03 | dbt task in a job on Free Edition (dbt-databricks 1.13.1); `gold.stg_silver__listings` 22,050 rows, 2 tests pass, idempotent rerun, test catalog only |
+| M6 | F10.2 Neighbourhood reference & geometry Silver | Done | PR #47, 2026-12-03 | 140 neighbourhoods (642.77 km²); 22,050 listings location-checked, all INSIDE |
+| M6 | F10.3 Gold models with tests | Done | PR #48, 2026-12-03 | `fct_listing_snapshot` 22,050 · `dim_neighbourhood` 140 · `agg_neighbourhood_profile` 140 · `agg_city_profile` 1 |
+| M6 | F10.4 Docs & CI | Done | PR #49, 2026-12-03 | Column docs in Unity Catalog, `dbt parse` in CI, 42/42 dbt tests pass |
 
 ## Upcoming
 
 | Milestone | Feature | Status |
 |---|---|---|
-| M6 | F10.2 Neighbourhood reference & geometry Silver | Planned |
-| M6 | F10.3 Gold models with tests | Planned |
-| M6 | F10.4 Docs & CI | Planned |
 | M6 | F11 Metric views & glossary | Planned |
 | M6 | F12 Pipeline orchestration | Planned |
 | M7 | F13 Genie space · F14 Genie benchmark | Planned |
