@@ -20,8 +20,8 @@ Bronze, Silver and Gold layers. Current data: **Toronto, snapshot 2026-09-16**, 
 * **Done:** environment separation (test/dev catalogs), CI gates, hash-identified immutable
   source landing, 7 Bronze products, listings + neighbourhoods Silver with reason-coded
   validation, and a dbt-built Gold layer with tests and documented columns.
-* **Next:** F11 metric views & glossary, then orchestration, a Genie space over Gold,
-  document retrieval, and a grounded agent (see `docs/trippilot-project-plan.md`, v35).
+* **Next:** an updated project plan is under review. The direction is document retrieval
+  over travel guides, then an assistant that cites its sources.
 
 ## Architecture
 
@@ -41,7 +41,7 @@ SILVER (PySpark, replaceWhere idempotent slices) ── typed contract, reason-c
 dbt staging views ──► GOLD: dim_neighbourhood · fct_listing_snapshot
                         agg_neighbourhood_profile · agg_city_profile
         ▼
-F11+: metric views · Genie space · agent (roadmap)
+Next: document retrieval · agent (planned)
 ```
 
 Every layer is driven by YAML **contracts** in `contracts/` (validated in CI and at runtime)
@@ -78,7 +78,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 | `notebooks/` | Ops (acquire, setup, coverage) and per-product Bronze/Silver runbooks |
 | `dbt/` | dbt project: staging views, Gold models, tests, docs (see `dbt/README.md`) |
 | `tests/` | pytest suite (537 passing / 68 skipped at F10.4) |
-| `docs/` | Project plan (v35), unified build guide, progress ledger, decisions |
+| `docs/` | Architecture, decision records, progress |
 | `.github/workflows/lint-test.yml` | ruff, pytest, config + notebook validation, pip-audit, Gitleaks, dbt parse |
 
 ## Engineering practices
@@ -98,9 +98,9 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 
 ## Documentation
 
-* `docs/trippilot-project-plan.md` — vision, milestones M1–M11, feature definitions (v35)
-* `docs/trippilot-unified-build-guide.md` — the working convention every feature follows
-* `docs/progress.md` — one row per feature, the canonical record of what is actually done
+* [`docs/architecture.md`](docs/architecture.md) — what is built today, and the index of decisions
+* [`docs/decisions/`](docs/decisions/) — one short record (ADR) per architecture decision
+* [`docs/progress.md`](docs/progress.md) — status of each feature and open items
 * `dbt/README.md` — the dbt project: layers, run path, evidence
 
 ## Data and licence
