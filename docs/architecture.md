@@ -1,0 +1,71 @@
+# Architecture
+
+What is on the `main` branch today, after features F02 to F10. Future work is not described here.
+
+TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. One city is loaded: Toronto, snapshot 2026-09-16. The assistant itself is not built yet.
+
+## Data flow
+
+```text
+Inside Airbnb files, downloaded and uploaded by hand
+        |
+        v
+LANDING   unchanged files, named by content hash          ADR-003
+        |   recorded in ops.source_file_manifest          ADR-007
+        v
+BRONZE    7 tables, raw strings, source details           ADR-004
+        |   PySpark, one city and snapshot at a time      ADR-005
+        v
+SILVER    typed and checked, rejected rows kept           ADR-010
+        |   PySpark, rules in YAML contracts              ADR-009
+        v
+STAGING   dbt views, no personal host details
+        |
+        v
+GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
+            dbt, run as a Databricks job                  ADR-002
+```
+
+## Layers
+
+| Layer | What is built | Where the code is |
+| --- | --- | --- |
+| Landing | File checks, SHA-256 identity, safe retries | `src/common/source_acquisition.py`, `source_manifest.py` |
+| Bronze | Listings, calendar, reviews, two summary files, neighbourhood list, neighbourhood shapes | `src/airbnb/bronze_flow.py`, `notebooks/bronze/` |
+| Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
+| Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile` | `dbt/models/` |
+| Tracking | Files received, files published, load results | `src/common/`, `contracts/ops/` |
+
+Calendar, reviews and the two summary files stop at Bronze.
+
+## Environments
+
+| Catalog | Holds | Name in the code |
+| --- | --- | --- |
+| `trippilot_test` | Test data, the default for every run | `test` |
+| `trippilot_dev` | The official data | `live`, or `dev` in dbt |
+
+The recorded Gold builds all ran in the test catalog. There is no production catalog and no automatic deployment. See [ADR-006](decisions/ADR-006-separate-test-catalog.md).
+
+## Checks
+
+- **Every pull request:** ruff, pytest, contract and notebook checks, dependency and secret scans, and `dbt parse`.
+- **In Databricks only:** the tests that need Spark, and the dbt tests on real tables. CI skips them.
+
+## Decisions
+
+| Record | Decision |
+| --- | --- |
+| [ADR-001](decisions/ADR-001-databricks-free-edition.md) | Run everything on Databricks Free Edition |
+| [ADR-002](decisions/ADR-002-pyspark-silver-dbt-gold.md) | Use PySpark up to Silver and dbt for Gold |
+| [ADR-003](decisions/ADR-003-immutable-source-files.md) | Keep every source file unchanged and identify it by its content |
+| [ADR-004](decisions/ADR-004-source-faithful-bronze.md) | Keep Bronze as raw strings, with one table per source file |
+| [ADR-005](decisions/ADR-005-replace-one-city-snapshot.md) | Rewrite one city and snapshot at a time |
+| [ADR-006](decisions/ADR-006-separate-test-catalog.md) | Separate test and development data by catalog |
+| [ADR-007](decisions/ADR-007-three-tracking-tables.md) | Track files, availability and loads in three tables |
+| [ADR-008](decisions/ADR-008-city-registry.md) | Control which cities run from one registry |
+| [ADR-009](decisions/ADR-009-yaml-contracts.md) | Describe tables and quality rules in YAML contracts |
+| [ADR-010](decisions/ADR-010-no-silent-row-loss.md) | Accept or reject every Silver row with a reason |
+| [ADR-011](decisions/ADR-011-gold-model-design.md) | Build Gold from one fact, one dimension and two summaries |
+
+These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).
