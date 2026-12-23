@@ -22,4 +22,4 @@ Inside Airbnb publishes seven files for each city. They have different columns a
 - Bronze can always be compared with the source, and Silver can be rebuilt from it.
 - Bronze columns are not ready for analysis.
 - The listings notebook still has its own older copy of the pipeline, so a change to loading must be made in two places.
-- Seven tables cost quota even when nobody reads them. The calendar has 8,048,251 rows and no Silver table. On 2026-12-21 the owner decided to stop loading the calendar and the two summary files. The code has not changed yet.
+- Seven tables cost quota even when nobody reads them. The calendar has 8,048,251 rows and no Silver table. On 2026-12-21 the owner decided to stop loading the calendar and the two summary files. Their loading code was removed on 2026-12-23 (F11), so four files are loaded now.

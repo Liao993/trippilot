@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** nothing is being built. The new project plan is being reviewed in Notion.
-**Next:** F11, once the owner confirms the plan.
+**Now:** F11, cleanup and local setup. Step 1, the repo cleanup, is done.
+**Next:** F11 steps 2 to 6: run the project from the owner's Mac, with a Databricks sandbox login.
 **Blocked:** nothing.
 
 What exists and why: [architecture.md](architecture.md). Row counts are in the [README](../README.md).
@@ -19,8 +19,9 @@ What exists and why: [architecture.md](architecture.md). Row counts are in the [
 | F08 | Multi-city control plane | Done | [#37](https://github.com/Liao993/trippilot/pull/37) |
 | F09 | Listings Silver | Done | [#38](https://github.com/Liao993/trippilot/pull/38), [#39](https://github.com/Liao993/trippilot/pull/39), [#40](https://github.com/Liao993/trippilot/pull/40), [#41](https://github.com/Liao993/trippilot/pull/41), [#42](https://github.com/Liao993/trippilot/pull/42), [#43](https://github.com/Liao993/trippilot/pull/43) |
 | F10 | Gold products (dbt) | Done | [#45](https://github.com/Liao993/trippilot/pull/45), [#47](https://github.com/Liao993/trippilot/pull/47), [#48](https://github.com/Liao993/trippilot/pull/48), [#49](https://github.com/Liao993/trippilot/pull/49) |
+| F11 | Cleanup, local setup and migration | In progress | |
 
-F11 to F25 in the v35 plan were never started and are being replaced.
+F12 to F25 are listed in the [project plan](project-plan.md).
 
 ## Open items
 

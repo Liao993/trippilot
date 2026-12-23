@@ -45,28 +45,15 @@ sources:
             file: listings.csv.gz
             file_type: csv.gz
             required_identifier: id
-          calendar:
-            file: calendar.csv.gz
-            file_type: csv.gz
-            required_identifier: listing_id
           reviews:
             file: reviews.csv.gz
             file_type: csv.gz
             required_identifier: id
-          # F07.1/F07.2: the summary and neighbourhood reference files
-          # are registered per-file in the source manifest (distinct
+          # F07.1/F07.2: the neighbourhood reference files are
+          # registered per-file in the source manifest (distinct
           # file_type + content hash); these entries record their
-          # dataset identity and key fields only. Keys are the
-          # controlled ingestion tags (listings_summary /
-          # reviews_summary), not free-form labels.
-          listings_summary:
-            file: listings.csv
-            file_type: csv
-            required_identifier: id
-          reviews_summary:
-            file: reviews.csv
-            file_type: csv
-            required_identifier: listing_id
+          # dataset identity and key fields only. The calendar and the
+          # two summary files are not loaded (removed in F11).
           neighbourhoods:
             file: neighbourhoods.csv
             file_type: csv

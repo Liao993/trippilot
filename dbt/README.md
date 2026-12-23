@@ -57,8 +57,8 @@ caveats) at the table and column level in its `.yml` contract. Since
 F10.4, `persist_docs` (relation + columns) is enabled for the gold
 layer in `dbt_project.yml`, so those descriptions are written to
 Unity Catalog as table and column comments - visible with
-`DESCRIBE TABLE EXTENDED` and read by Genie when it answers questions
-over Gold. The descriptions state the project's truthfulness rules:
+`DESCRIBE TABLE EXTENDED` and available to any tool that queries
+Gold. The descriptions state the project's truthfulness rules:
 prices are observed nightly listed amounts in the city's currency
 (Toronto: CAD) at the snapshot date with no FX conversion; listings
 without a published price keep `price` null and are excluded from

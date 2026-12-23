@@ -1,6 +1,6 @@
 # F10.4: business documentation for the neighbourhood dimension,
 # persisted to Unity Catalog table and column comments (persist_docs).
-# Written for a business reader and for Genie: the official-list source
+# Written for a business reader: the official-list source
 # of the rows, the zero-listing guarantee, and units (km2). Tests
 # unchanged from F10.3.
 

@@ -68,15 +68,12 @@ LIVE_TABLES = {
     # per ingestion run); the per-dataset control tables were retired
     # after their history was migrated.
     "ingestion_manifest": "trippilot_dev.ops.ingestion_manifest",
-    # F06.2: separate Bronze data products for the calendar and review
-    # datasets - never conflated with the listings table.
-    "calendar_bronze": "trippilot_dev.bronze.airbnb_calendar_bronze",
+    # F06.2: a separate Bronze data product for the reviews dataset -
+    # never conflated with the listings table.
     "reviews_bronze": "trippilot_dev.bronze.airbnb_reviews_bronze",
-    # F07.2: four more separate Bronze data products - the summary
-    # listings/reviews files and the neighbourhood CSV/GeoJSON assets
-    # are never conflated with the detailed facts tables above.
-    "listings_summary_bronze": "trippilot_dev.bronze.airbnb_listings_summary_bronze",
-    "reviews_summary_bronze": "trippilot_dev.bronze.airbnb_reviews_summary_bronze",
+    # F07.2: two more separate Bronze data products - the neighbourhood
+    # CSV/GeoJSON assets are never conflated with the detailed facts
+    # tables above.
     "neighbourhoods_bronze": "trippilot_dev.bronze.airbnb_neighbourhoods_bronze",
     "neighbourhood_geometry_bronze": (
         "trippilot_dev.bronze.airbnb_neighbourhood_geometry_bronze"

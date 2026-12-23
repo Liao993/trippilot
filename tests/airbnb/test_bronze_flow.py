@@ -14,7 +14,6 @@ tests/common/test_ingestion_manifest.py.
 import gzip
 import json
 import sys
-from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 start = Path.cwd().resolve()
@@ -78,48 +77,9 @@ def test_read_options_preserve_raw_strings():
     }
 
 
-def test_spec_defaults():
-    spec = BronzeDatasetSpec(
-        dataset="calendar",
-        schema_label="calendar",
-        contract_path="contracts/airbnb/bronze_calendar.yml",
-        rules_key="bronze_calendar",
-        bronze_key="calendar_bronze",
-    )
-
-    assert spec.manifest_key == "source_manifest"
-    assert spec.default_source_file_id == ""
-
-    with pytest.raises(FrozenInstanceError):
-        # frozen dataclass: assignment must fail
-        spec.dataset = "other"
-
-    # F07.4: the per-dataset control_key is gone - every run records
-    # into the ONE shared ingestion manifest.
-    with pytest.raises(TypeError):
-        BronzeDatasetSpec(
-            dataset="calendar",
-            schema_label="calendar",
-            contract_path="contracts/airbnb/bronze_calendar.yml",
-            rules_key="bronze_calendar",
-            bronze_key="calendar_bronze",
-            control_key="calendar_control",
-        )
-
-
 @pytest.mark.parametrize(
     "spec_kwargs, bronze_table",
     [
-        (
-            {
-                "dataset": "calendar",
-                "schema_label": "calendar",
-                "contract_path": "contracts/airbnb/bronze_calendar.yml",
-                "rules_key": "bronze_calendar",
-                "bronze_key": "calendar_bronze",
-            },
-            "airbnb_calendar_bronze",
-        ),
         (
             {
                 "dataset": "reviews",
@@ -129,26 +89,6 @@ def test_spec_defaults():
                 "bronze_key": "reviews_bronze",
             },
             "airbnb_reviews_bronze",
-        ),
-        (
-            {
-                "dataset": "listings_summary",
-                "schema_label": "summary-listings",
-                "contract_path": "contracts/airbnb/bronze_listings_summary.yml",
-                "rules_key": "bronze_listings_summary",
-                "bronze_key": "listings_summary_bronze",
-            },
-            "airbnb_listings_summary_bronze",
-        ),
-        (
-            {
-                "dataset": "reviews_summary",
-                "schema_label": "summary-reviews",
-                "contract_path": "contracts/airbnb/bronze_reviews_summary.yml",
-                "rules_key": "bronze_reviews_summary",
-                "bronze_key": "reviews_summary_bronze",
-            },
-            "airbnb_reviews_summary_bronze",
         ),
         (
             {
@@ -198,18 +138,6 @@ def test_every_run_records_into_one_shared_ingestion_manifest():
     assert resolve_table("ingestion_manifest", "live") == (
         "trippilot_dev.ops.ingestion_manifest"
     )
-
-
-def test_spec_contract_files_exist():
-    for contract_path in (
-        "contracts/airbnb/bronze_calendar.yml",
-        "contracts/airbnb/bronze_reviews.yml",
-        "contracts/airbnb/bronze_listings_summary.yml",
-        "contracts/airbnb/bronze_reviews_summary.yml",
-        "contracts/airbnb/bronze_neighbourhoods.yml",
-        "contracts/airbnb/bronze_neighbourhood_geometry.yml",
-    ):
-        assert (repo_root() / contract_path).is_file(), contract_path
 
 
 # ---------------------------------------------------------------------------

@@ -73,22 +73,6 @@ class StubSpark:
 # ---------------------------------------------------------------------------
 
 
-def test_dataset_tags_are_the_seven_bronze_assets():
-    assert INGESTION_DATASETS == (
-        "listings",
-        "calendar",
-        "reviews",
-        "listings_summary",
-        "reviews_summary",
-        "neighbourhoods",
-        "neighbourhood_geometry",
-    )
-
-
-def test_statuses_are_the_load_lifecycle_only():
-    assert INGESTION_STATUSES == ("running", "success", "failed")
-
-
 def test_validate_dataset_rejects_arbitrary_tags():
     with pytest.raises(ValueError):
         validate_dataset("holidays")

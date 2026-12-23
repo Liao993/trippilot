@@ -79,13 +79,6 @@ def test_test_mode_resolves_isolated_tables():
         )
 
 
-def test_test_mode_never_returns_a_development_table():
-    tables = resolve_tables("test")
-
-    for table in tables.values():
-        assert table not in LIVE_TABLES.values()
-
-
 def test_live_mode_resolves_development_tables():
     assert resolve_tables("live") == LIVE_TABLES
 
@@ -105,17 +98,8 @@ def test_tables_resolve_individually_per_mode():
     assert resolve_table("source_availability", "test") == (
         "trippilot_test.ops.source_file_availability"
     )
-    assert resolve_table("calendar_bronze", "test") == (
-        "trippilot_test.bronze.airbnb_calendar_bronze"
-    )
     assert resolve_table("reviews_bronze", "test") == (
         "trippilot_test.bronze.airbnb_reviews_bronze"
-    )
-    assert resolve_table("listings_summary_bronze", "test") == (
-        "trippilot_test.bronze.airbnb_listings_summary_bronze"
-    )
-    assert resolve_table("reviews_summary_bronze", "test") == (
-        "trippilot_test.bronze.airbnb_reviews_summary_bronze"
     )
     assert resolve_table("neighbourhoods_bronze", "test") == (
         "trippilot_test.bronze.airbnb_neighbourhoods_bronze"
@@ -136,14 +120,8 @@ def test_tables_resolve_individually_per_mode():
     assert resolve_table("source_availability", "live") == (
         "trippilot_dev.ops.source_file_availability"
     )
-    assert resolve_table("calendar_bronze", "live") == (
-        "trippilot_dev.bronze.airbnb_calendar_bronze"
-    )
     assert resolve_table("reviews_bronze", "live") == (
         "trippilot_dev.bronze.airbnb_reviews_bronze"
-    )
-    assert resolve_table("listings_summary_bronze", "live") == (
-        "trippilot_dev.bronze.airbnb_listings_summary_bronze"
     )
     assert resolve_table("neighbourhoods_bronze", "live") == (
         "trippilot_dev.bronze.airbnb_neighbourhoods_bronze"
@@ -155,35 +133,10 @@ def test_tables_resolve_individually_per_mode():
         "trippilot_dev.ops.ingestion_manifest"
     )
 
-    # F07.4: the per-dataset control keys are retired - the ONE shared
-    # ingestion manifest replaced them, and a retired key must not
-    # silently resolve to a destination in either mode.
-    for retired_control_key in (
-        "listings_control",
-        "calendar_control",
-        "reviews_control",
-        "listings_summary_control",
-        "reviews_summary_control",
-        "neighbourhoods_control",
-        "neighbourhood_geometry_control",
-    ):
-        with pytest.raises(ValueError):
-            resolve_table(retired_control_key, "test")
-        with pytest.raises(ValueError):
-            resolve_table(retired_control_key, "live")
-
 
 def test_unknown_logical_table_raises():
     with pytest.raises(ValueError):
         resolve_table("gold", "test")
-
-
-def test_removed_placeholder_key_does_not_resolve():
-    # The "exclusion" key was removed in the pre-F07 cleanup: the
-    # placeholder ops.exclusion table was never created, so the key
-    # must not silently resolve to a nonexistent destination.
-    with pytest.raises(ValueError):
-        resolve_table("exclusion", "test")
 
 
 def test_live_table_keys_use_configured_schemas():

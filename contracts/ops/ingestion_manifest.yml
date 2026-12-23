@@ -29,6 +29,8 @@ row_granularity: one row per source file per ingestion run
 # skip / exact-rerun / controlled-replace decisions.
 identity: dataset + city + snapshot_date + source_file_id
 
+# calendar, listings_summary and reviews_summary are no longer loaded
+# (F11). Their tags stay valid because existing rows carry them.
 datasets:
   - listings
   - calendar

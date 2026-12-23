@@ -1,6 +1,6 @@
 # F10.4: business documentation for the neighbourhood profile,
 # persisted to Unity Catalog table and column comments (persist_docs).
-# Written for a business reader and for Genie: units (CAD, km2, 0-5
+# Written for a business reader: units (CAD, km2, 0-5
 # score), priced-listings-only price measures, zero-listing guarantee
 # and share semantics. Tests unchanged from F10.3.
 

@@ -40,8 +40,10 @@ from src.common.table_setup import (
     ensure_operational_table,
 )
 
-# Controlled dataset tags: exactly the seven Airbnb source assets the
-# ingestion code supports (F06/F07). No arbitrary strings.
+# Controlled dataset tags; no arbitrary strings. calendar,
+# listings_summary and reviews_summary are no longer loaded (F11): no
+# city in config/project.yml registers them. Their tags stay valid
+# because existing manifest rows carry them.
 INGESTION_DATASETS: tuple[str, ...] = (
     "listings",
     "calendar",
