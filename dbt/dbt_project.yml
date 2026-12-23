@@ -8,8 +8,7 @@
 # macro - dbt's default would concatenate target.schema and the custom
 # schema name ("gold_staging"), which the macro overrides. F10.4 also
 # persists the Gold layer's relation and column descriptions as Unity
-# Catalog table and column comments (persist_docs) - Genie depends on
-# them.
+# Catalog table and column comments (persist_docs).
 
 name: trippilot
 version: "1.0.0"

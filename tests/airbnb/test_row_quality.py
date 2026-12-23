@@ -2,7 +2,7 @@
 Unit tests for the contract-driven row-quality policy (F06.2-T03).
 
 The pure contract-extraction logic is tested against synthetic
-contracts and the two REAL calendar/review contract files. The Spark
+contracts and the REAL reviews contract file. The Spark
 annotation itself only assembles native expressions (no Python row
 logic) and is exercised by the F06.2 test-mode Databricks run.
 """
@@ -38,13 +38,6 @@ def _contract(policy=None, rules_key="bronze_x"):
     if policy is not None:
         rules["row_validation"] = policy
     return {rules_key: rules}
-
-
-def test_extracts_policy_from_real_calendar_contract():
-    contract = load_contract(ROOT / "contracts/airbnb/bronze_calendar.yml")
-    required, date_fields = extract_row_validation_policy(contract, "bronze_calendar")
-    assert required == ["listing_id", "date"]
-    assert date_fields == ["date"]
 
 
 def test_extracts_policy_from_real_reviews_contract():

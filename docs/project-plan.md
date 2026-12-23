@@ -22,7 +22,7 @@ non-commercial learning project.
 | ID | Feature | Status |
 |---|---|---|
 | F01–F10 | Foundation, CI, source files, Bronze, Silver and Gold layers for Toronto | Done |
-| F11 | Cleanup, local setup and migration | Next |
+| F11 | Cleanup, local setup and migration | In progress |
 | F12 | Automatic data pipeline, from download to production | Planned |
 | F13 | Load all cities | Planned |
 | F14 | Transport data for all cities | Planned |

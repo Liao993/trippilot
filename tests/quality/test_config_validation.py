@@ -94,16 +94,6 @@ BRONZE_CONTRACT = {
     }
 }
 
-CALENDAR_CONTRACT = {
-    "bronze_calendar": {
-        "table": "trippilot_dev.bronze.airbnb_calendar_bronze",
-        "source": "insideairbnb",
-        "required_columns": ["listing_id", "date", "available"],
-        "source_types": "string",
-        "write_policy": "replace_city_snapshot",
-    }
-}
-
 REVIEWS_CONTRACT = {
     "bronze_reviews": {
         "table": "trippilot_dev.bronze.airbnb_reviews_bronze",
@@ -452,17 +442,6 @@ def test_bronze_empty_column_list_is_reported():
     assert any("required_columns" in error for error in errors)
 
 
-def test_valid_calendar_contract_passes():
-    assert (
-        validate_bronze_contract(
-            CALENDAR_CONTRACT,
-            label="contracts/airbnb/bronze_calendar.yml",
-            rules_key="bronze_calendar",
-        )
-        == []
-    )
-
-
 def test_valid_reviews_contract_passes():
     assert (
         validate_bronze_contract(
@@ -474,15 +453,15 @@ def test_valid_reviews_contract_passes():
     )
 
 
-def test_calendar_missing_required_columns_is_reported():
-    broken = {"bronze_calendar": {"table": "a.b.c", "source": "insideairbnb"}}
+def test_reviews_missing_required_columns_is_reported():
+    broken = {"bronze_reviews": {"table": "a.b.c", "source": "insideairbnb"}}
     errors = validate_bronze_contract(
         broken,
-        label="contracts/airbnb/bronze_calendar.yml",
-        rules_key="bronze_calendar",
+        label="contracts/airbnb/bronze_reviews.yml",
+        rules_key="bronze_reviews",
     )
     assert len(errors) == 1
-    assert "bronze_calendar.required_columns" in errors[0]
+    assert "bronze_reviews.required_columns" in errors[0]
 
 
 def test_reviews_missing_table_is_reported():
@@ -504,17 +483,17 @@ def test_reviews_missing_table_is_reported():
 def test_bronze_contract_reports_wrong_rules_key():
     errors = validate_bronze_contract(
         BRONZE_CONTRACT,
-        label="contracts/airbnb/bronze_calendar.yml",
-        rules_key="bronze_calendar",
+        label="contracts/airbnb/bronze_reviews.yml",
+        rules_key="bronze_reviews",
     )
     assert len(errors) == 1
-    assert "Missing rules for table: bronze_calendar" in errors[0]
+    assert "Missing rules for table: bronze_reviews" in errors[0]
 
 
-def test_calendar_valid_row_validation_passes():
+def test_reviews_valid_row_validation_passes():
     contract = {
-        "bronze_calendar": {
-            **CALENDAR_CONTRACT["bronze_calendar"],
+        "bronze_reviews": {
+            **REVIEWS_CONTRACT["bronze_reviews"],
             "row_validation": {
                 "required_fields": ["listing_id", "date"],
                 "date_fields": ["date"],
@@ -525,8 +504,8 @@ def test_calendar_valid_row_validation_passes():
     assert (
         validate_bronze_contract(
             contract,
-            label="contracts/airbnb/bronze_calendar.yml",
-            rules_key="bronze_calendar",
+            label="contracts/airbnb/bronze_reviews.yml",
+            rules_key="bronze_reviews",
         )
         == []
     )
@@ -552,16 +531,16 @@ def test_reviews_row_validation_not_a_mapping_is_reported():
 
 def test_row_validation_empty_required_fields_is_reported():
     contract = {
-        "bronze_calendar": {
-            **CALENDAR_CONTRACT["bronze_calendar"],
+        "bronze_reviews": {
+            **REVIEWS_CONTRACT["bronze_reviews"],
             "row_validation": {"required_fields": [], "date_fields": ["date"]},
         }
     }
 
     errors = validate_bronze_contract(
         contract,
-        label="contracts/airbnb/bronze_calendar.yml",
-        rules_key="bronze_calendar",
+        label="contracts/airbnb/bronze_reviews.yml",
+        rules_key="bronze_reviews",
     )
     assert len(errors) == 1
     assert "row_validation.required_fields" in errors[0]
@@ -589,8 +568,8 @@ def test_row_validation_bad_date_fields_type_is_reported():
 
 def test_row_validation_date_fields_must_be_subset_is_reported():
     contract = {
-        "bronze_calendar": {
-            **CALENDAR_CONTRACT["bronze_calendar"],
+        "bronze_reviews": {
+            **REVIEWS_CONTRACT["bronze_reviews"],
             "row_validation": {
                 "required_fields": ["listing_id"],
                 "date_fields": ["date"],
@@ -600,8 +579,8 @@ def test_row_validation_date_fields_must_be_subset_is_reported():
 
     errors = validate_bronze_contract(
         contract,
-        label="contracts/airbnb/bronze_calendar.yml",
-        rules_key="bronze_calendar",
+        label="contracts/airbnb/bronze_reviews.yml",
+        rules_key="bronze_reviews",
     )
     assert len(errors) == 1
     assert "subset of required_fields" in errors[0]
@@ -705,13 +684,6 @@ def test_validate_config_files_reports_invalid_yaml(tmp_path):
         "  required_columns:\n"
         "    - id\n"
     )
-    valid_calendar_yml = (
-        "bronze_calendar:\n"
-        "  table: a.b.c\n"
-        "  source: insideairbnb\n"
-        "  required_columns:\n"
-        "    - listing_id\n"
-    )
     valid_reviews_yml = (
         "bronze_reviews:\n"
         "  table: a.b.c\n"
@@ -727,15 +699,11 @@ def test_validate_config_files_reports_invalid_yaml(tmp_path):
     )
     for rel in [
         "contracts/airbnb/bronze_listings.yml",
-        "contracts/airbnb/bronze_calendar.yml",
         "contracts/airbnb/bronze_reviews.yml",
     ]:
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / "contracts/airbnb/bronze_listings.yml").write_text(
         valid_bronze_yml, encoding="utf-8"
-    )
-    (tmp_path / "contracts/airbnb/bronze_calendar.yml").write_text(
-        valid_calendar_yml, encoding="utf-8"
     )
     (tmp_path / "contracts/airbnb/bronze_reviews.yml").write_text(
         valid_reviews_yml, encoding="utf-8"
@@ -869,7 +837,6 @@ def test_validate_config_files_reports_missing_file(tmp_path):
         "config/project.yml",
         "config/city_registry.yml",
         "contracts/airbnb/bronze_listings.yml",
-        "contracts/airbnb/bronze_calendar.yml",
         "contracts/airbnb/bronze_reviews.yml",
         "contracts/airbnb/silver_listings.yml",
         "contracts/ops/source_file_manifest.yml",

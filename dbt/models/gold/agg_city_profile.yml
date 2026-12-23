@@ -1,6 +1,6 @@
 # F10.4: business documentation for the city profile, persisted to
 # Unity Catalog table and column comments (persist_docs). Written for
-# a business reader and for Genie: units (CAD, km2, 0-5 score), the
+# a business reader: units (CAD, km2, 0-5 score), the
 # official-list denominators, and the warning semantics of
 # inside_location_share. Tests unchanged from F10.3.
 

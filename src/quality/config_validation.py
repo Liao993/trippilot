@@ -27,10 +27,7 @@ CONFIG_FILES: dict[str, str] = {
     "config/project.yml": "project",
     "config/city_registry.yml": "city_registry",
     "contracts/airbnb/bronze_listings.yml": "bronze_contract",
-    "contracts/airbnb/bronze_calendar.yml": "bronze_contract",
     "contracts/airbnb/bronze_reviews.yml": "bronze_contract",
-    "contracts/airbnb/bronze_listings_summary.yml": "bronze_contract",
-    "contracts/airbnb/bronze_reviews_summary.yml": "bronze_contract",
     "contracts/airbnb/bronze_neighbourhoods.yml": "bronze_contract",
     "contracts/airbnb/bronze_neighbourhood_geometry.yml": "bronze_contract",
     # F09.1: the normalized detailed-listings Silver contract.
@@ -43,14 +40,11 @@ CONFIG_FILES: dict[str, str] = {
 }
 
 # Each Bronze contract file carries exactly one top-level rules key named
-# after its table (bronze_listings, bronze_calendar, bronze_reviews); the
+# after its table (bronze_listings, bronze_reviews); the
 # shared validator needs to know which key to read (F06.1).
 BRONZE_CONTRACT_RULES_KEYS: dict[str, str] = {
     "contracts/airbnb/bronze_listings.yml": "bronze_listings",
-    "contracts/airbnb/bronze_calendar.yml": "bronze_calendar",
     "contracts/airbnb/bronze_reviews.yml": "bronze_reviews",
-    "contracts/airbnb/bronze_listings_summary.yml": "bronze_listings_summary",
-    "contracts/airbnb/bronze_reviews_summary.yml": "bronze_reviews_summary",
     "contracts/airbnb/bronze_neighbourhoods.yml": "bronze_neighbourhoods",
     "contracts/airbnb/bronze_neighbourhood_geometry.yml": (
         "bronze_neighbourhood_geometry"
@@ -298,7 +292,7 @@ def validate_bronze_contract(
     """Check the table, source and column information of a Bronze contract.
 
     rules_key is the contract's single top-level key (bronze_listings,
-    bronze_calendar, bronze_reviews); each file is validated against its
+    bronze_reviews); each file is validated against its
     own key so the error messages name the table that failed.
     """
     try:

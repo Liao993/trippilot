@@ -1,6 +1,6 @@
 # F10.4: business documentation for the listing observation fact. The
 # descriptions below persist to Unity Catalog table and column comments
-# (persist_docs) and are written for a business reader and for Genie:
+# (persist_docs) and are written for a business reader:
 # grain, purpose, units and the project's truthfulness caveats (observed
 # prices, no FX conversion, missing prices never filled, location_status
 # is a warning). Tests unchanged from F10.3.

@@ -14,20 +14,20 @@ built feature by feature with contracts, tests and CI in front.
 ## Status (2026-12)
 
 Milestones M1–M6 are complete (features F02–F10.4): foundation, CI, source acquisition,
-Bronze, Silver and Gold layers. Current data: **Toronto, snapshot 2026-09-16**, from
-[Inside Airbnb](https://insideairbnb.com/).
+Bronze, Silver and Gold layers. F11 (cleanup and local setup) is in progress. Current data:
+**Toronto, snapshot 2026-09-16**, from [Inside Airbnb](https://insideairbnb.com/).
 
 * **Done:** environment separation (test/dev catalogs), CI gates, hash-identified immutable
-  source landing, 7 Bronze products, listings + neighbourhoods Silver with reason-coded
+  source landing, 4 Bronze products, listings + neighbourhoods Silver with reason-coded
   validation, and a dbt-built Gold layer with tests and documented columns.
-* **Next:** cleanup and local setup, then an automatic pipeline, more cities, and an
-  assistant that cites its sources. See the [project plan](docs/project-plan.md).
+* **Next:** local setup, then an automatic pipeline, more cities, and an assistant that
+  cites its sources. See the [project plan](docs/project-plan.md).
 
 ## Architecture
 
 ```text
 Inside Airbnb (Toronto, 2026-09-16)
-  listings · calendar · reviews · neighbourhoods · geometry
+  listings · reviews · neighbourhoods · geometry
         │  acquire_source_file: SHA-256 identity, staged copy verified, then landed
         ▼
 UC Volume immutable landing  ──►  ops.source_file_manifest  (identity, licence, provenance)
@@ -53,15 +53,17 @@ gates run against it.
 
 | Product | Rows | Result |
 |---|---:|---|
-| Bronze: listings (+ summary) | 22,050 | Passed |
-| Bronze: calendar | 8,048,251 | Passed |
-| Bronze: reviews (+ summary) | 729,202 | Passed |
+| Bronze: listings | 22,050 | Passed |
+| Bronze: reviews | 729,202 | Passed |
 | Bronze: neighbourhoods (+ geometry) | 140 | Passed |
 | Silver: listings accepted / rejected | 22,050 / 0 | Passed (test + dev) |
 | Silver: neighbourhood reference | 140 (642.77 km² total) | Passed (test + dev) |
 | Silver: listing location check | 22,050, all INSIDE | Passed (test + dev) |
 | Gold: fct_listing_snapshot / dim_neighbourhood | 22,050 / 140 | 42/42 dbt tests pass |
 | Gold: agg_neighbourhood_profile / agg_city_profile | 140 / 1 | 42/42 dbt tests pass |
+
+The calendar and the two summary files were also loaded once, but nothing used them, so the
+pipeline no longer loads them. Their old tables stay in Databricks until F12.
 
 City profile at this snapshot: median listing price 161.0 CAD, average review score 4.79,
 entire-home share 0.68, missing-price share 0.24 (kept with a warning, never filled).
@@ -77,7 +79,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 | `src/quality/` | Contract loader and config validation (CI + runtime gate) |
 | `notebooks/` | Ops (acquire, setup, coverage) and per-product Bronze/Silver runbooks |
 | `dbt/` | dbt project: staging views, Gold models, tests, docs (see `dbt/README.md`) |
-| `tests/` | pytest suite (537 passing / 68 skipped at F10.4) |
+| `tests/` | pytest suite (Spark tests are skipped without a Spark session) |
 | `docs/` | Architecture, decision records, progress |
 | `.github/workflows/lint-test.yml` | ruff, pytest, config + notebook validation, pip-audit, Gitleaks, dbt parse |
 

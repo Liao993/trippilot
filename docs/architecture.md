@@ -1,6 +1,6 @@
 # Architecture
 
-What is on the `main` branch today, after features F02 to F10. Future work is not described here.
+What is on the `main` branch today, after features F02 to F10 and the F11 cleanup. Future work is not described here.
 
 TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. One city is loaded: Toronto, snapshot 2026-09-16. The assistant itself is not built yet.
 
@@ -13,7 +13,7 @@ Inside Airbnb files, downloaded and uploaded by hand
 LANDING   unchanged files, named by content hash          ADR-003
         |   recorded in ops.source_file_manifest          ADR-007
         v
-BRONZE    7 tables, raw strings, source details           ADR-004
+BRONZE    4 tables, raw strings, source details           ADR-004
         |   PySpark, one city and snapshot at a time      ADR-005
         v
 SILVER    typed and checked, rejected rows kept           ADR-010
@@ -31,12 +31,12 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 | Layer | What is built | Where the code is |
 | --- | --- | --- |
 | Landing | File checks, SHA-256 identity, safe retries | `src/common/source_acquisition.py`, `source_manifest.py` |
-| Bronze | Listings, calendar, reviews, two summary files, neighbourhood list, neighbourhood shapes | `src/airbnb/bronze_flow.py`, `notebooks/bronze/` |
+| Bronze | Listings, reviews, neighbourhood list, neighbourhood shapes | `src/airbnb/bronze_flow.py`, `notebooks/bronze/` |
 | Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
 | Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile` | `dbt/models/` |
 | Tracking | Files received, files published, load results | `src/common/`, `contracts/ops/` |
 
-Calendar, reviews and the two summary files stop at Bronze.
+Reviews stop at Bronze. The calendar and the two summary files are no longer loaded, because nothing used them. Their old tables stay in Databricks until F12.
 
 ## Environments
 
