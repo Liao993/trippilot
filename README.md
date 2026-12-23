@@ -20,8 +20,8 @@ Bronze, Silver and Gold layers. Current data: **Toronto, snapshot 2026-09-16**, 
 * **Done:** environment separation (test/dev catalogs), CI gates, hash-identified immutable
   source landing, 7 Bronze products, listings + neighbourhoods Silver with reason-coded
   validation, and a dbt-built Gold layer with tests and documented columns.
-* **Next:** an updated project plan is under review. The direction is document retrieval
-  over travel guides, then an assistant that cites its sources.
+* **Next:** cleanup and local setup, then an automatic pipeline, more cities, and an
+  assistant that cites its sources. See the [project plan](docs/project-plan.md).
 
 ## Architecture
 
@@ -98,6 +98,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 
 ## Documentation
 
+* [`docs/project-plan.md`](docs/project-plan.md) — goal, features and status
 * [`docs/architecture.md`](docs/architecture.md) — what is built today, and the index of decisions
 * [`docs/decisions/`](docs/decisions/) — one short record (ADR) per architecture decision
 * [`docs/progress.md`](docs/progress.md) — status of each feature and open items

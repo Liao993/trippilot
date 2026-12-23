@@ -1,5 +1,8 @@
 # TripPilot — Project Plan
 
+> **Replaced on 2026-12-23** by [project-plan.md](project-plan.md). This old version will be
+> removed in the F11 cleanup.
+
 **Version:** 35.0
 **Revised:** December 3, 2026
 **Companion:** `trippilot-unified-build-guide.md`
