@@ -711,3 +711,21 @@ def test_normalize_requires_country_name():
     bronze = _bronze_slice(_spark(), [_base_row()])
     with pytest.raises(ValueError, match="country_name"):
         normalize_listings_bronze(bronze, RULES, currency="CAD", country_name="")
+
+
+@pytest.mark.parametrize(
+    "change, message",
+    [
+        ({"name": "city_id"}, "declared twice"),
+        ({"type": "number"}, "unsupported type"),
+        ({"parse": "yen"}, "unknown parse marker"),
+        ({"from": "normalization"}, "exactly one"),
+        ({"nullable": None}, "'nullable' must be boolean"),
+    ],
+)
+def test_column_specs_rejects_a_broken_column(change, message):
+    columns = [dict(spec) for spec in RULES["columns"]]
+    next(c for c in columns if c["name"] == "price").update(change)
+
+    with pytest.raises((TypeError, ValueError), match=message):
+        column_specs({**RULES, "columns": columns})

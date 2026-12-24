@@ -53,6 +53,28 @@ from src.common.environment import (
 )
 from src.quality.contract_loader import get_table_rules, load_contract
 
+# Check types a validation rule may declare (F09.2); the runtime
+# (src/airbnb/listings_validation.py) and this validator share one
+# definition, like the Silver column markers above.
+VALIDATION_CHECK_VALUES = frozenset(
+    {
+        "required",
+        "bronze_status_valid",
+        "not_null",
+        "positive",
+        "range",
+        "all_not_null",
+        "array_empty",
+        "vocabulary",
+    }
+)
+
+
+# Rule severities (F09.2): reject excludes the row to the rejected
+# table with its codes; warning retains it with the codes recorded.
+VALIDATION_SEVERITY_VALUES = frozenset({"reject", "warning"})
+
+
 VALIDATION_CONTRACT_PATH = "contracts/airbnb/silver_listings_validation.yml"
 VALIDATION_RULES_KEY = "silver_listings_validation"
 SILVER_DATASET = "listings"
@@ -100,11 +122,6 @@ def rule_specs(rules: dict[str, Any]) -> list[dict[str, Any]]:
     checks - well-formed params. Fails loudly on a malformed contract
     instead of at Spark time.
     """
-    from src.quality.config_validation import (
-        VALIDATION_CHECK_VALUES,
-        VALIDATION_SEVERITY_VALUES,
-    )
-
     raw_rules = rules.get("rules")
     if not isinstance(raw_rules, list) or not raw_rules:
         raise ValueError("validation contract: 'rules' must be a non-empty list")
