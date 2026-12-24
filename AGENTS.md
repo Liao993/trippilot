@@ -1,0 +1,24 @@
+# TripPilot
+
+A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built by its owner as a public portfolio project.
+
+## Workflow
+- Use the feature-workflow skill for every feature.
+- Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
+- Before building, compare the plan with the code. If they don't match, stop and ask.
+- New branch, tests first, `just check` passes, pull request, merge when CI is green.
+- Say "it works" only after checking the diff and the test results. Link both.
+- Important decisions go in docs/decisions/ as ADRs.
+- If only the owner can do a step, stop and print the exact steps, where to do them, how to check them and how to resume. When the owner says it is done, check it, tick it in the build steps table and continue. The checkboxes under "Your actions" belong to the owner.
+- Read Notion comments when the owner says in chat that a review round is ready. Answer all of them, and repeat until the owner approves. Never tick an approval box on your own, only to record an approval the owner gave in chat.
+- Never use the owner's admin login or a production login. Only the owner approves a release.
+- Never ask for a secret in chat, and never write one in Notion or in code.
+- Feature pages: the owner's Notion feature database ("Epics")
+
+## This project
+- `just setup` creates the venv. `just dbt <args>` runs dbt against the sandbox.
+- `trippilot_test` is the sandbox and the only place to write. `trippilot_dev` holds the official data: no access, no changes.
+- For Databricks use the CLI with `-p trippilot-dev`, the robot account `sp-dev`.
+- The repo is public: no workspace address, IDs or secrets.
+- `.claude/hooks/guard.py` blocks secret files, production commands, table drops and pushes to `main`. Other agents follow the same rules without the hook.
+- Design and decisions: `docs/architecture.md` and `docs/decisions/`.
