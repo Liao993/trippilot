@@ -7,6 +7,8 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 - Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
 - Before building, compare the plan with the code. If they don't match, stop and ask.
 - New branch, tests first, pull request, merge when CI is green. During a step, run only the tests for the changed code. Run `just check` once before each pull request.
+- Keep command output short: quiet flags, only the lines or counts you need, long output to a file. When something fails, show the error, not the whole log.
+- Stop after each merged pull request. Tell the owner to run `/clear` or open a new session and paste the Pre-plan link again. Build the whole feature without stopping only when the owner says so in chat.
 - Say "it works" only after checking the diff and the test results. Link both.
 - Important decisions go in docs/decisions/ as ADRs.
 - If only the owner can do a step, stop and print the exact steps, where to do them, how to check them and how to resume. When the owner says it is done, check it, tick it in the build steps table and continue. The checkboxes under "Your actions" belong to the owner.
