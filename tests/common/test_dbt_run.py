@@ -1,8 +1,10 @@
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from src.common.dbt_run import dbt_environment
+from src.common.environment import repo_root
 
 
 def _config(**overrides):
@@ -26,3 +28,14 @@ def test_builds_dbt_variables_from_the_login():
 def test_stops_on_incomplete_login_or_unclear_warehouse(config, warehouses):
     with pytest.raises(SystemExit):
         dbt_environment(config, warehouses)
+
+
+def test_job_and_local_dbt_point_at_the_dev_sandbox():
+    bundle = yaml.safe_load((repo_root() / "databricks.yml").read_text())
+    profile = yaml.safe_load((repo_root() / "dbt" / "profiles.yml").read_text())
+    outputs = profile["trippilot"]["outputs"]
+
+    assert bundle["targets"]["dev"]["variables"]["catalog"] == "trippilot_dev"
+    assert {name: o["catalog"] for name, o in outputs.items()} == {
+        "dev": "trippilot_dev"
+    }

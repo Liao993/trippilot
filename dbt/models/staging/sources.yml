@@ -1,7 +1,6 @@
 # F10.1: the single dbt source. The catalog is always the active
-# target's catalog (test -> trippilot_test, dev -> trippilot_dev) - it
-# is NEVER hard-coded, so a test-mode run can never read development
-# tables and vice versa (same isolation rule as
+# target's catalog - it is NEVER hard-coded, so a run in one catalog
+# can never read the tables of another (same isolation rule as
 # src/common/environment.py).
 
 version: 2

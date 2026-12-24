@@ -42,8 +42,8 @@ Reviews, the calendar and the two summary files are not loaded, because nothing 
 
 | Catalog | Holds |
 | --- | --- |
-| `trippilot_test` | The sandbox the `dev` target of `databricks.yml` writes to |
-| `trippilot_dev` | The official data, until the first release to `trippilot_prod` |
+| `trippilot_dev` | The sandbox, with a sample of Toronto. The `dev` target of `databricks.yml` and `just dbt` write to it |
+| `trippilot_prod` | The official data |
 
 One job (`databricks.yml`) runs load, Silver, dbt and a final check. A merge to `main` releases it to `trippilot_prod` after the owner approves ([runbook](runbook-release.md)). The catalog is a job setting. See [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md).
 

@@ -78,7 +78,7 @@ targets:
   dev:
     default: true
     variables:
-      catalog: trippilot_test
+      catalog: trippilot_dev
   # Deployed only by .github/workflows/release.yml, as sp-prod.
   prod:
     variables:
