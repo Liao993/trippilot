@@ -6,7 +6,7 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 - Use the feature-workflow skill for every feature. A message that is only a link to a Pre-plan page means: build it, if it is approved.
 - Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
 - Before building, compare the plan with the code. If they don't match, stop and ask.
-- New branch, tests first, `just check` passes, pull request, merge when CI is green.
+- New branch, tests first, pull request, merge when CI is green. During a step, run only the tests for the changed code. Run `just check` once before each pull request.
 - Say "it works" only after checking the diff and the test results. Link both.
 - Important decisions go in docs/decisions/ as ADRs.
 - If only the owner can do a step, stop and print the exact steps, where to do them, how to check them and how to resume. When the owner says it is done, check it, tick it in the build steps table and continue. The checkboxes under "Your actions" belong to the owner.
