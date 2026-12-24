@@ -49,6 +49,8 @@ jobs:
         shell: bash
         run: |
           if ! databricks bundle deploy -t prod > "$RUNNER_TEMP/deploy.log" 2>&1; then
+            # A deploy reads no data rows: show the error, without addresses or IDs.
+            sed -E -f .github/mask.sed "$RUNNER_TEMP/deploy.log" | tail -n 30
             echo "Deploy failed. Run it again only after finding the cause (docs/runbook-release.md)."
             exit 1
           fi

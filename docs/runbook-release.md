@@ -14,7 +14,7 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 At most one full load a day. At a quota message, stop and try again the next day.
 
 ## When a run fails
-The GitHub log hides details on purpose. In Databricks open **Jobs & Pipelines** >
+The GitHub log hides details on purpose. A failed deploy shows its error there, without addresses or IDs. For a failed job, in Databricks open **Jobs & Pipelines** >
 `trippilot-pipeline` > the failed run > the red task.
 
 - **A file is missing or refused:** fix the file in the `raw` volume. A changed file for a loaded date is refused: put it in a new date folder.
