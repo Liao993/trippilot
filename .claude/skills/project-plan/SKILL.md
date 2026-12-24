@@ -58,7 +58,7 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 
 | ID | Feature | Result for the user | Size | Status |
 | --- | --- | --- | --- | --- |
-| F01 | Project setup | The project runs locally, and the checks pass in CI | | Next |
+| F01 | Project setup | The project runs locally, the checks pass in CI, and the template is tailored to this plan: rules in `AGENTS.md`, blocked actions, check command and agent plugins | | Next |
 
 ## 3. Architecture
 
