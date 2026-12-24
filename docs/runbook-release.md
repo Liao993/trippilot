@@ -6,6 +6,12 @@ Only the owner approves a release, on the GitHub website.
 Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 `trippilot_prod` > `raw` > `airbnb` > `toronto/2026-09-16`.
 
+## Files of a new city
+1. Save the Inside Airbnb "Get the Data" page (Cmd + S, format Page Source) into `Desktop/trippilot-source-files`. Another folder: set `TRIPPILOT_SOURCE_FILES`.
+2. `just city-files <city>` prints three links. Click them and save the files into the folder it names.
+3. `just check-files <city>` checks them and makes one zip.
+4. Upload the zip to `trippilot_prod` > `raw` > `inbox`. The job unpacks it and compares the hashes.
+
 ## Release
 1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.
 2. GitHub > Actions > the waiting run > **Review deployments** > `production` > **Approve and deploy**.

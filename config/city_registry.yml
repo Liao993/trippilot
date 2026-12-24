@@ -20,3 +20,15 @@ cities:
     latitude: 43.6532
     longitude: -79.3832
     enabled: true
+  - city_id: vancouver
+    slug: vancouver
+    display_name: Vancouver
+    country_code: CA
+    country_name: Canada
+    region: British Columbia
+    timezone: America/Vancouver
+    currency: CAD
+    latitude: 49.2827
+    longitude: -123.1207
+    # Off until its first load: the files are checked before that (F12.3).
+    enabled: false

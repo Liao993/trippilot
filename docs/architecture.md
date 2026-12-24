@@ -31,6 +31,7 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 | Layer | What is built | Where the code is |
 | --- | --- | --- |
 | Raw files | Published files, unchanged, in `raw/airbnb/<city>/<date>/` | a volume in the `raw` schema |
+| New city files | Links from a saved page, checks, one zip that the job unpacks | `src/airbnb/city_files.py` |
 | Bronze | Listings, neighbourhood list, neighbourhood shapes | `src/airbnb/loader.py` |
 | Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
 | Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile` | `dbt/models/` |
