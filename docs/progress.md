@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** F11, cleanup and local setup. Step 1, the repo cleanup, is done.
-**Next:** F11 review. The project now runs from the owner's Mac with a sandbox login.
+**Now:** F12, the automatic data pipeline, is done. Toronto and Vancouver are in production.
+**Next:** F13, load all cities. It needs the owner's approval first.
 **Blocked:** nothing.
 
 What exists and why: [architecture.md](architecture.md). Row counts are in the [README](../README.md).
@@ -19,13 +19,11 @@ What exists and why: [architecture.md](architecture.md). Row counts are in the [
 | F08 | Multi-city control plane | Done | [#37](https://github.com/Liao993/trippilot/pull/37) |
 | F09 | Listings Silver | Done | [#38](https://github.com/Liao993/trippilot/pull/38), [#39](https://github.com/Liao993/trippilot/pull/39), [#40](https://github.com/Liao993/trippilot/pull/40), [#41](https://github.com/Liao993/trippilot/pull/41), [#42](https://github.com/Liao993/trippilot/pull/42), [#43](https://github.com/Liao993/trippilot/pull/43) |
 | F10 | Gold products (dbt) | Done | [#45](https://github.com/Liao993/trippilot/pull/45), [#47](https://github.com/Liao993/trippilot/pull/47), [#48](https://github.com/Liao993/trippilot/pull/48), [#49](https://github.com/Liao993/trippilot/pull/49) |
-| F11 | Cleanup, local setup and migration | In progress | |
+| F11 | Cleanup, local setup and migration | Done | |
+| F12 | Automatic data pipeline | Done | [#61](https://github.com/Liao993/trippilot/pull/61), [#62](https://github.com/Liao993/trippilot/pull/62), [#63](https://github.com/Liao993/trippilot/pull/63), [#64](https://github.com/Liao993/trippilot/pull/64), [#66](https://github.com/Liao993/trippilot/pull/66), [#67](https://github.com/Liao993/trippilot/pull/67), [#68](https://github.com/Liao993/trippilot/pull/68), [#69](https://github.com/Liao993/trippilot/pull/69) |
 
-F12 to F25 are listed in the [project plan](project-plan.md).
+F13 to F25 are listed in the [project plan](project-plan.md).
 
 ## Open items
 
-- Check the recorded licence (CC BY 4.0) against the current Inside Airbnb policy. Manifest records cannot be edited, so a mismatch needs a new record.
-- The four files registered on 2026-11-23 have a download date but no exact time.
-- File availability can only be recorded from code. The coverage report shows it.
-- Older rows in the dev source manifest have no `dataset` value. This is expected.
+- Check the recorded licence (CC BY 4.0) against the current Inside Airbnb policy.
