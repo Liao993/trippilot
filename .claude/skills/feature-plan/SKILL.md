@@ -62,12 +62,14 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 1. Before asking for approval, check the whole page for conflicts.
 2. The user approves in chat, for example "approve F1.2". A question, silence or a resolved comment is not approval.
 3. Then make the final version without another round: take in the comments that are still open, mark the open recommendations as agreed, remove the highlights, and write the date in the top line. Ask first only if an open comment would change the scope, the cost or a decision.
-4. Stop. Do not start the build in this session. Print: "Approved. Open a new session of the building agent in the repo folder and paste this link:" with the link to the Pre-plan, not to the feature page. That session uses `feature-build`.
+4. Stop. Do not start the build in this session. Print: "Approved. Start a new thread in the project, or a new terminal session in the repo folder, and paste this link:" with the link to the Pre-plan, not to the feature page. That session uses `feature-build`.
 
 ## Shared rules
 - One feature is one row in the feature database, with an index page and two subpages: Pre-plan and Review & Learning. A Research subpage is added only when needed. Notion keeps why, what and what we learned. GitHub keeps the code, the proof, and the architecture and progress docs. Link between them; do not copy.
 - The **planning agent** researches, plans and collects lessons (for example Claude Cowork or ChatGPT). The **building agent** has the repo and writes the code (for example Claude Code or Codex). Only the building agent changes code. Files that only one agent needs belong to the project's own repo and are planned in the feature that needs them.
 - Do one phase per session, reply in chat with one line and a link, then stop. Anything long goes in Notion, not chat.
+- A session is a thread in a Claude project or a terminal session in the repo. Both follow the same skills, and in a project a new thread takes the place of `/clear`. A cloud thread cannot reach the user's computer or a service that only that computer can log in to, so treat such work as a step of the user. The repo's hooks may not run in a thread, so follow the rules in `AGENTS.md` yourself.
+- The user checks and merges every pull request. Merge one yourself only when the user asks for it in chat, and never while a check fails.
 - Never build before approval. The approved Pre-plan is the only spec; do not create a second copy in the repo. Never write an approval that the user did not give in chat.
 - Never report that something works without checking the merged diff and the test results. Link both. If you cannot read them, say so and leave the report to the building agent.
 - The user's newest answer wins. If it is not clear which answer is newer, ask.

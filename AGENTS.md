@@ -7,14 +7,14 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 - A message that is only a link to a Pre-plan page means: use `feature-build`. It checks the approval and the ticks, and says when another skill is next.
 - Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
 - Before building, compare the plan with the code. If they don't match, stop and ask.
-- New branch, tests first, pull request, merge when CI is green. During a step, run only the tests for the changed code. Run `just check` once before each pull request.
+- New branch, tests first, pull request. The owner checks and merges it when CI is green; merge it yourself only when the owner asks in chat. During a step, run only the tests for the changed code. Run `just check` once before each pull request.
 - Keep command output short: quiet flags, only the lines or counts you need, long output to a file. When something fails, show the error, not the whole log.
-- Stop after each merged pull request. Tell the owner to run `/clear` or open a new session and paste the Pre-plan link again. Build the whole feature without stopping only when the owner says so in chat.
+- Stop after each merged pull request. Tell the owner to start a new thread in the project, or run `/clear` in the terminal, and paste the Pre-plan link again. Build the whole feature without stopping only when the owner says so in chat; you then merge when CI is green.
 - Say "it works" only after checking the diff and the test results. Link both.
 - Important decisions go in docs/decisions/ as ADRs.
 - If only the owner can do a step, stop and print the exact steps, where to do them, how to check them and how to resume. When the owner says it is done, check it, tick it in the build steps table and continue. The checkboxes under "Your actions" belong to the owner.
 - Read Notion comments when the owner says in chat that a review round is ready. Answer all of them, and repeat until the owner approves. Never write an approval date on your own, only to record an approval the owner gave in chat.
-- Never use the owner's admin login or a production login. Only the owner approves a release.
+- Never use the owner's admin login or a production login. Only the owner approves a release, so never approve one through the GitHub API or change a release environment.
 - Never ask for a secret in chat, and never write one in Notion or in code.
 - Feature pages: the owner's Notion feature database ("Epics")
 
@@ -23,5 +23,5 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 - `trippilot_dev` is the sandbox and the only place to write. `trippilot_prod` holds the official data: no access, no changes.
 - For Databricks use the CLI with `-p trippilot-dev`, the robot account `sp-dev`.
 - The repo is public: no workspace address, IDs or secrets.
-- `.claude/hooks/guard.py` blocks secret files, production commands, table drops and pushes to `main`. Other agents follow the same rules without the hook.
+- `.claude/hooks/guard.py` blocks secret files, production commands, table drops, Databricks login and token commands, force pushes and pushes to `main`. Other agents, and cloud threads in a project where the hook may not run, follow the same rules without it.
 - Design and decisions: `docs/architecture.md` and `docs/decisions/`.

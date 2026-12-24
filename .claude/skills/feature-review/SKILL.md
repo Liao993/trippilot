@@ -30,7 +30,7 @@ The user learns here how the feature was built, so explain what matters and why,
 - **Files created or changed:** one table with File, Purpose, Skill and GitHub link. Purpose is one sentence: what the file does and why it matters. Skill names the area (DE data engineering, AE analytics engineering, AI AI engineering) and two to four standard terms that the file really shows, such as "DE: data ingestion, idempotency, ACID writes". Do not list functions or paste code. Under the table, one closed toggle may hold up to six questions to ask when building this again with new data.
 - **Test results**, with links, and what was not tested.
 - **Different from the plan:** a short list. Leave the approved Pre-plan as it is. Update another plan only when a later step would be wrong without it.
-- **Review findings:** finding, cause, fix. Make fixes in small pull requests, logged as "found in review, fixed in PR X". For each fix, use a branch, test first, run the full check once, and merge when CI passes.
+- **Review findings:** finding, cause, fix. Make fixes in small pull requests, logged as "found in review, fixed in PR X". For each fix, use a branch, test first, run the full check once, and give the user the link to merge when CI passes.
 - **Learning notes:** one table with Decision, Why, and Be aware next time. Take the decisions from the plan answers, the build and the user's questions.
 - **Lessons and next steps:** up to three one-line lessons, then the next steps.
 
@@ -45,12 +45,14 @@ The user learns here how the feature was built, so explain what matters and why,
 ## Finish, and what comes next
 1. After writing the page, reply with one line and its link, and ask the user to comment and write "check F1.2", or to write "done".
 2. When the user says "done", update the index page and set the row to Done. Silence or a resolved comment is not "done".
-3. Stop, and tell the user to run `/usage`, then `/clear`. The next feature starts with `feature-plan`, or with `feature-build` if its Pre-plan is already approved.
+3. Stop, and tell the user to start a new thread in the project, or to run `/usage` and `/clear` in the terminal. The next feature starts with `feature-plan`, or with `feature-build` if its Pre-plan is already approved.
 
 ## Shared rules
 - One feature is one row in the feature database, with an index page and two subpages: Pre-plan and Review & Learning. A Research subpage is added only when needed. Notion keeps why, what and what we learned. GitHub keeps the code, the proof, and the architecture and progress docs. Link between them; do not copy.
 - The **planning agent** researches, plans and collects lessons (for example Claude Cowork or ChatGPT). The **building agent** has the repo and writes the code (for example Claude Code or Codex). Only the building agent changes code. Files that only one agent needs belong to the project's own repo and are planned in the feature that needs them.
 - Do one phase per session, reply in chat with one line and a link, then stop. Anything long goes in Notion, not chat.
+- A session is a thread in a Claude project or a terminal session in the repo. Both follow the same skills, and in a project a new thread takes the place of `/clear`. A cloud thread cannot reach the user's computer or a service that only that computer can log in to, so treat such work as a step of the user. The repo's hooks may not run in a thread, so follow the rules in `AGENTS.md` yourself.
+- The user checks and merges every pull request. Merge one yourself only when the user asks for it in chat, and never while a check fails.
 - Never build before approval. The approved Pre-plan is the only spec; do not create a second copy in the repo. Never write an approval that the user did not give in chat.
 - Never report that something works without checking the merged diff and the test results. Link both. If you cannot read them, say so and leave the report to the building agent.
 - The user's newest answer wins. If it is not clear which answer is newer, ask.
