@@ -11,8 +11,8 @@ A new project starts with one plan page in Notion, before any feature. This skil
 1. **Learn the goal.** Read what exists: the user's messages, the repo, and earlier plans. Ask only what you cannot find out and what would change the plan.
 2. **Choose the goal before the tools.** For each tool, say why it fits and what we give up. Check limits and prices online, since they change. Mark what is not tested yet, and name the fallback.
 3. **Write the page** from the template below, in Notion. Remove the sections the project does not need. Keep the order, so every plan reads the same way.
-4. **Put the decisions first.** One table at the top holds every open choice, about seven at most: your recommendation, what it gives up, and an empty "Your answer" column.
-5. **Review in rounds.** The user answers in the table and in comments. Then update the table, and list what changed below it, so the user reviews only that part. Start a new round only when a real decision is still open.
+4. **Put the decisions first.** One table at the top holds every open choice, about seven at most: your recommendation and what it gives up. There is no column for the user's answer, because the user comments on the recommendation.
+5. **Review in rounds.** The user comments on the recommendations and says so in chat. Reply in each thread, update the table in the same round, start an agreed recommendation with "Agreed (date)", and list what changed below it, so the user reviews only that part. Start a new round only when a real decision is still open.
 6. **Finish.** When the user says "confirmed", put the date at the top. Record the choices that are expensive to reverse as the first ADRs in the repo. Create feature pages one at a time, only when each feature starts.
 
 ## Rules
@@ -33,11 +33,11 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 
 ## Decisions for you
 
-*Always at the top. Only real choices, at most about seven. The agent recommends one option for each. When a row is answered, keep it as a record and change the plan below to match.*
+*Always at the top. Only real choices, at most about seven. The agent recommends one option for each. When a row is agreed, keep it as a record and change the plan below to match.*
 
-| # | Decision | Recommendation | Why, and what we give up | Your answer |
-| --- | --- | --- | --- | --- |
-| D1 | | | | |
+| # | Decision | Recommendation | Why, and what we give up |
+| --- | --- | --- | --- |
+| D1 | | | |
 
 *From round 2 on, add "What changed since you last read this" here, in a few lines.*
 
