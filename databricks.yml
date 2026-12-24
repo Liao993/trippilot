@@ -1,5 +1,5 @@
 # The pipeline job (Declarative Automation Bundles). No address or ID is kept
-# here: deploy with `databricks bundle deploy -p <profile>`.
+# here: the CLI takes them from your login profile or the environment.
 bundle:
   name: trippilot
 
@@ -79,3 +79,7 @@ targets:
     default: true
     variables:
       catalog: trippilot_test
+  # Deployed only by .github/workflows/release.yml, as sp-prod.
+  prod:
+    variables:
+      catalog: trippilot_prod

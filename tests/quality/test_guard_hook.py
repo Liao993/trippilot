@@ -39,6 +39,10 @@ def _bash(command, cwd):
         "git push origin HEAD:main",
         "git push --force origin feature",
         "git -C repo push -f",
+        "gh api repos/o/r/actions/runs/1/pending_deployments -f state=approved",
+        "gh api repos/o/r/actions/runs/1/deployment_protection_rule --input x.json",
+        "gh api -X PUT repos/o/r/environments/production",
+        "gh api repos/o/r/environments/production --method DELETE",
     ],
 )
 def test_blocks(command, tmp_path):
