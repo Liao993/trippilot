@@ -16,6 +16,12 @@ on:
       - databricks.yml
       - .github/workflows/release.yml
   workflow_dispatch:
+    inputs:
+      cities:
+        description: "new: cities with new files. all: every city, after a rule change"
+        type: choice
+        options: [new, all]
+        default: new
 
 permissions:
   contents: read
@@ -60,13 +66,11 @@ jobs:
         shell: bash
         run: |
           status=0
-          pip install --quiet pyyaml
-          cities=$(python -c 'from src.common.city_registry import get_enabled_cities as e, load_city_registry as r; print(*e(r()))')
-          for city in $cities; do
-            databricks bundle run -t prod pipeline --params "city_id=$city" >> "$RUNNER_TEMP/run.log" 2>&1 || { status=$?; break; }
-          done
+          databricks bundle run -t prod pipeline --params "cities=${{ inputs.cities || 'new' }}" > "$RUNNER_TEMP/run.log" 2>&1 || status=$?
           {
-            grep -E '^[a-z_]+: (loaded [0-9]+ rows|skipped)|^[a-z-]+ [0-9-]{10}: \{' "$RUNNER_TEMP/run.log" || true
+            grep -E '^== [a-z-]+$|^[a-z_-]+: (loaded [0-9]+ rows|skipped)|^[a-z-]+ [0-9-]{10}: \{' "$RUNNER_TEMP/run.log" || true
+            # A failed run prints only the error, so the names are inside it.
+            grep -oE 'FAILED: [a-z][a-z, -]*$' "$RUNNER_TEMP/run.log" | sort -u || true
             echo "Minutes: $((SECONDS / 60))"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then

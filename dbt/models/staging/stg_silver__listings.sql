@@ -48,3 +48,5 @@ select
     end as neighbourhood_key
 
 from {{ source('silver', 'airbnb_listings_silver_validated') }}
+
+{{ only_ready_cities() }}

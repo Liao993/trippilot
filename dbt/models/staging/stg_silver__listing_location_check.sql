@@ -12,3 +12,5 @@ select
     status as location_status
 
 from {{ source('silver', 'airbnb_listing_location_check') }}
+
+{{ only_ready_cities() }}

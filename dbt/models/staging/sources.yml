@@ -30,3 +30,12 @@ sources:
           listing with its point-in-polygon status (INSIDE,
           OUTSIDE_STATED, NO_COORDINATES, UNKNOWN_NEIGHBOURHOOD) vs its
           stated neighbourhood.
+
+  - name: bronze
+    catalog: "{{ target.catalog }}"
+    schema: bronze
+    tables:
+      - name: load_log
+        description: >-
+          The pipeline's load log. A `ready` row with status `success` says
+          that a city and date passed Silver.

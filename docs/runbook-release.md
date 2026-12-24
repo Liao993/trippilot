@@ -15,7 +15,10 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 ## Release
 1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.
 2. GitHub > Actions > the waiting run > **Review deployments** > `production` > **Approve and deploy**.
-3. Green means: deployed, the job ran for every enabled city, and each final count check passed. Upload the zip of a new city before you approve. The run summary shows the counts and minutes.
+3. Green means: deployed, every enabled city with new files ran, and each final count check passed. Upload the zip of a new city before you approve. The run summary shows the counts and minutes.
+4. After a rule change, run it on all cities: Actions > Release to production > **Run workflow** > `cities`: `all`.
+
+A failed city does not stop the others. The summary ends with `FAILED: <cities>`, the run is red, and Gold leaves out a city that did not finish Silver.
 
 At most one full load a day. At a quota message, stop and try again the next day.
 
@@ -24,10 +27,10 @@ The GitHub log hides details on purpose. A failed deploy shows its error there, 
 `trippilot-pipeline` > the failed run > the red task.
 
 - **A file is missing or refused:** fix the file in the `raw` volume. A changed file for a loaded date is refused: put it in a new date folder.
-- **Anything else:** fix it in a pull request. To run the same code again: Actions > Release to production > **Run workflow**, then approve.
+- **Anything else:** fix it in a pull request. To run the same code again: Actions > Release to production > **Run workflow**, then approve. Finished cities are skipped.
 
 ## Go back
 - **Code:** on GitHub open the merged pull request > **Revert** > merge the new pull request > approve its run.
 - **One table:** in the SQL editor, `DESCRIBE HISTORY <table>` shows the versions, then `RESTORE TABLE <table> TO VERSION AS OF <n>`.
 
-Reverting code does not change data until the job runs again. A rerun replaces one city and date, so it is safe to repeat.
+Reverting code does not change data until the job runs again. A rerun replaces one city and date, so it is safe to repeat. Choose `cities`: `all`, or finished cities are skipped.
