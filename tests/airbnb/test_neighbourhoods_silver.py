@@ -396,6 +396,7 @@ def _side_counts(rejected_df):
     return counts
 
 
+@pytest.mark.databricks_only
 def test_clean_pairs_are_accepted_with_keys_groups_and_area():
     accepted_df, rejected_df = _run(
         _spark(),
@@ -432,6 +433,7 @@ def test_clean_pairs_are_accepted_with_keys_groups_and_area():
     assert old_town["neighbourhood_group"] == "Downtown"
 
 
+@pytest.mark.databricks_only
 def test_missing_name_is_rejected_on_both_sides():
     accepted_df, rejected_df = _run(
         _spark(),
@@ -455,6 +457,7 @@ def test_missing_name_is_rejected_on_both_sides():
     assert counts == {LIST_SIDE: 2, GEOMETRY_SIDE: 1}
 
 
+@pytest.mark.databricks_only
 def test_duplicate_list_rows_reject_all_copies_and_ambiguate_the_geometry():
     accepted_df, rejected_df = _run(
         _spark(),
@@ -472,6 +475,7 @@ def test_duplicate_list_rows_reject_all_copies_and_ambiguate_the_geometry():
     assert counts == {LIST_SIDE: 2, GEOMETRY_SIDE: 1}
 
 
+@pytest.mark.databricks_only
 def test_duplicate_geometry_rows_propagate_ambiguity_to_the_list_side():
     accepted_df, rejected_df = _run(
         _spark(),
@@ -487,6 +491,7 @@ def test_duplicate_geometry_rows_propagate_ambiguity_to_the_list_side():
     assert rejects[(GEOMETRY_SIDE, "Riverside")] == ["DUPLICATE_NAME"]
 
 
+@pytest.mark.databricks_only
 def test_unmatched_names_reject_on_both_sides():
     accepted_df, rejected_df = _run(
         _spark(),
@@ -499,6 +504,7 @@ def test_unmatched_names_reject_on_both_sides():
     assert rejects[(GEOMETRY_SIDE, "Eastside")] == ["GEOMETRY_NOT_IN_LIST"]
 
 
+@pytest.mark.databricks_only
 @pytest.mark.parametrize(
     "geometry_json",
     ["not-json{", '{"type":"Polygon"}', ""],
@@ -515,6 +521,7 @@ def test_invalid_geometry_rejects_the_pair(geometry_json):
     assert rejects[(LIST_SIDE, "Riverside")] == ["INVALID_GEOMETRY"]
 
 
+@pytest.mark.databricks_only
 def test_classification_reconciles_per_side_with_unique_keys():
     accepted_df, rejected_df = _run(
         _spark(),
@@ -547,6 +554,7 @@ def test_classification_reconciles_per_side_with_unique_keys():
     assert rejects[(GEOMETRY_SIDE, "Ghost")] == ["GEOMETRY_NOT_IN_LIST"]
 
 
+@pytest.mark.databricks_only
 def test_classification_is_deterministic():
     spark = _spark()
     list_rows = [
@@ -585,6 +593,7 @@ def test_geometry_schema_mismatch_is_rejected():
         classify_neighbourhoods(_list_slice(spark, [_base_list_row()]), frame)
 
 
+@pytest.mark.databricks_only
 def test_area_is_geodesic_km2():
     accepted_df, _ = _run(
         _spark(),
@@ -637,6 +646,7 @@ def _listing(listing_id, latitude, longitude, stated):
     }
 
 
+@pytest.mark.databricks_only
 def test_location_check_statuses_and_containing_neighbourhood():
     spark = _spark()
     accepted_df, rejected_df = _run(
@@ -693,6 +703,7 @@ def test_location_check_statuses_and_containing_neighbourhood():
     ]
 
 
+@pytest.mark.databricks_only
 def test_location_check_containing_pick_is_deterministic():
     spark = _spark()
     accepted_df, _ = _run(
