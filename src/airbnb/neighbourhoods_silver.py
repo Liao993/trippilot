@@ -48,9 +48,8 @@ returns null on malformed JSON - gates every parse: a row whose
 geometry fails the precondition is rejected as INVALID_GEOMETRY,
 never a crashed run.
 
-Both input slices are selected by landed identity exactly like F09
-(the unified ingestion manifest's latest successful Bronze run for
-the city/dataset, or an explicit ``source_file_id``), the two inputs
+Each input slice is the newest successful load in the load log; the
+two inputs
 must come from the same snapshot, and all three outputs are written
 with the same atomic ``replaceWhere`` city/snapshot boundary Bronze
 and Silver use. Rerunning the same slice replaces all three with
@@ -63,26 +62,21 @@ module for the pure helpers without pyspark - the listings pattern.
 from typing import Any
 
 from src.airbnb.ingestion import write_snapshot
-from src.airbnb.listings_silver import resolve_silver_slice_identity
-from src.common.control_plane import (
-    get_city,
-    load_city_registry,
-    load_project_config,
-)
+from src.airbnb.loader import loaded_slice
+from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
     repo_root,
     resolve_table,
     validate_destination,
     validate_run_mode,
 )
-from src.common.ingestion_manifest import IngestionManifestStore
 from src.quality.contract_loader import get_table_rules, load_contract
 
 CONTRACT_PATH = "contracts/airbnb/silver_neighbourhoods.yml"
 CONTRACT_KEY = "silver_neighbourhoods"
 
 # Controlled ingestion tags for the two inputs (verified in
-# config/project.yml and the ingestion manifest).
+# config/project.yml and the load log).
 LIST_DATASET = "neighbourhoods"
 GEOMETRY_DATASET = "neighbourhood_geometry"
 
@@ -792,8 +786,6 @@ def run_neighbourhoods_silver(
     spark,
     run_mode: str = "test",
     city_id: str = "toronto",
-    list_source_file_id: str | None = None,
-    geometry_source_file_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the complete F10.2 flow over one city/snapshot slice.
 
@@ -820,7 +812,6 @@ def run_neighbourhoods_silver(
         resolve_table(LOCATION_CHECK_TABLE_KEY, run_mode), run_mode
     )
     validated_listings_table = resolve_table(VALIDATED_LISTINGS_TABLE_KEY, run_mode)
-    ingestion_manifest_table = resolve_table("ingestion_manifest", run_mode)
 
     root = repo_root()
     # Load and structurally validate the contract before anything else:
@@ -828,30 +819,14 @@ def run_neighbourhoods_silver(
     load_neighbourhoods_rules(root)
 
     registry = load_city_registry(root)
-    project_config = load_project_config(root)
     city = get_city(registry, city_id)
     if city is None or city.get("enabled") is not True:
         raise ValueError(
             f"city {city_id!r} is not registered and enabled in the city registry"
         )
 
-    ingestion_store = IngestionManifestStore(ingestion_manifest_table, spark=spark)
-    list_identity = resolve_silver_slice_identity(
-        project_config,
-        registry,
-        ingestion_store.list_for_city_dataset(city_id, LIST_DATASET),
-        city_id,
-        LIST_DATASET,
-        list_source_file_id,
-    )
-    geometry_identity = resolve_silver_slice_identity(
-        project_config,
-        registry,
-        ingestion_store.list_for_city_dataset(city_id, GEOMETRY_DATASET),
-        city_id,
-        GEOMETRY_DATASET,
-        geometry_source_file_id,
-    )
+    list_identity = loaded_slice(spark, run_mode, city_id, LIST_DATASET)
+    geometry_identity = loaded_slice(spark, run_mode, city_id, GEOMETRY_DATASET)
     if list_identity["snapshot_date"] != geometry_identity["snapshot_date"]:
         raise ValueError(
             "The neighbourhood list and the boundary geometry must come "
@@ -890,8 +865,8 @@ def run_neighbourhoods_silver(
     geometry_rows = geometry_df.count()
     if list_rows == 0 or geometry_rows == 0:
         raise ValueError(
-            "A selected Bronze slice contains no rows; the ingestion "
-            "manifest and the Bronze tables disagree - run the Bronze "
+            "A selected Bronze slice contains no rows; the "
+            "load log and the Bronze tables disagree - run the Bronze "
             "flow for both neighbourhood assets first."
         )
 

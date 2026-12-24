@@ -1,6 +1,6 @@
 # ADR-003: Keep every source file unchanged and identify it by its content
 
-Status: Accepted, 2026-11-13 (recorded 2026-12-22)
+Status: Accepted, 2026-11-13 (recorded 2026-12-22). Folder layout and file names updated by [ADR-014](ADR-014-raw-schema-paths.md)
 Feature: F04 Acquisition and manifest (PRs [#16](https://github.com/Liao993/trippilot/pull/16), [#17](https://github.com/Liao993/trippilot/pull/17), [#18](https://github.com/Liao993/trippilot/pull/18)), first used by Bronze in F05 (PR [#20](https://github.com/Liao993/trippilot/pull/20))
 
 ## Context

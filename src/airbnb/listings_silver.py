@@ -20,39 +20,28 @@ F09.1 scope, enforced here:
   raw value failed conversion, so F09.2 can classify records later;
   the raw values stay queryable in Bronze through the preserved
   lineage columns (source_file_id, listing_id, snapshot_date).
-* The Bronze slice is selected by landed identity - registry bounds
-  plus the latest successful Bronze run recorded in the unified
-  ingestion manifest, or an explicit source_file_id - never a guessed
-  path. Legacy source-manifest rows carry no dataset tag (immutable
-  history), so F08's dataset-based landed resolution cannot see the
-  real slices; the ingestion manifest can and does.
+* The Bronze slice is the newest successful load in the load log
+  (``src.airbnb.loader.loaded_slice``), never a guessed path.
 * The write replaces exactly one city/snapshot slice, the same
   boundary Bronze uses (``write_snapshot`` replaceWhere).
 
 The pyspark imports stay inside the functions so CI can import this
-module for the pure helpers without pyspark - the bronze_flow.py
+module for the pure helpers without pyspark - the loader.py
 pattern.
 """
 
 from typing import Any
 
 from src.airbnb.ingestion import write_snapshot
-from src.common.city_registry import get_city
-from src.common.control_plane import (
-    list_city_datasets,
-    load_city_registry,
-    load_project_config,
-)
+from src.airbnb.loader import loaded_slice
+from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
     repo_root,
     resolve_table,
     validate_destination,
     validate_run_mode,
 )
-from src.common.ingestion_manifest import IngestionManifestStore
 from src.common.provenance import PROVENANCE_COLUMNS
-from src.common.source_acquisition import verify_landed_record
-from src.common.source_manifest_store import ManifestStore
 from src.quality.contract_loader import get_table_rules, load_contract
 
 SILVER_CONTRACT_PATH = "contracts/airbnb/silver_listings.yml"
@@ -66,8 +55,8 @@ BRONZE_TABLE_KEY = "bronze"
 BRONZE_QUALITY_COLUMNS = ("_quality_status", "_quality_reason")
 
 # The observed landed detailed-listings header (90 columns, Toronto
-# 2026-09-16), verified column-by-column against both the source-file
-# manifest fingerprint and the Bronze table schema. A Bronze slice
+# 2026-09-16), verified column-by-column against the Bronze
+# table schema. A Bronze slice
 # must carry exactly these source columns plus the quality and
 # provenance annotations; a future source file that evolves the header
 # fails loudly here instead of being silently projected away - the
@@ -459,83 +448,10 @@ def normalize_listings_bronze(
     return bronze_df.select(*selects)
 
 
-def resolve_silver_slice_identity(
-    project_config: Any,
-    registry: Any,
-    ingestion_rows: list[dict[str, Any]],
-    city_id: str,
-    dataset: str = SILVER_DATASET,
-    source_file_id: str | None = None,
-) -> dict[str, str]:
-    """Return the exact Bronze slice identity for a Silver run (pure).
-
-    Bounds first: the city/dataset slice must be part of the bounded
-    registry grid (enabled city, registered dataset). The identity
-    then comes from the unified ingestion manifest's successful Bronze
-    runs - the latest by completed_at_utc, or the explicit
-    ``source_file_id`` override (the Bronze notebook convention for
-    selecting exact landed bytes). Legacy source-manifest rows carry no
-    dataset tag, so the manifest's run history is the evidence-backed
-    path that can see the real slices (F09.1 design decision).
-    """
-    if not isinstance(city_id, str) or not city_id.strip():
-        raise ValueError("city_id is required to resolve the Silver slice")
-
-    grid = {
-        (row["city_id"], row["dataset"])
-        for row in list_city_datasets(project_config, registry)
-    }
-    if (city_id, dataset) not in grid:
-        raise ValueError(
-            f"{city_id}/{dataset} is not a registered, enabled city/dataset "
-            "slice; register it in the city registry and project.yml first"
-        )
-
-    matching = [
-        row
-        for row in ingestion_rows
-        if row.get("city") == city_id and row.get("dataset") == dataset
-    ]
-    successful = [
-        row
-        for row in matching
-        if row.get("status") == "success"
-        and isinstance(row.get("source_file_id"), str)
-        and row["source_file_id"].strip()
-        and isinstance(row.get("snapshot_date"), str)
-        and row["snapshot_date"].strip()
-    ]
-    if source_file_id is not None:
-        if not isinstance(source_file_id, str) or not source_file_id.strip():
-            raise ValueError("source_file_id must be a non-empty string when given")
-        successful = [
-            row for row in successful if row["source_file_id"] == source_file_id
-        ]
-        if not successful:
-            raise ValueError(
-                f"{city_id}/{dataset}: no successful Bronze run recorded for "
-                f"source_file_id {source_file_id!r}; run the Bronze flow first"
-            )
-    if not successful:
-        raise ValueError(
-            f"{city_id}/{dataset}: no successful Bronze run recorded in the "
-            "ingestion manifest; run the Bronze flow first"
-        )
-
-    latest = max(successful, key=lambda row: row.get("completed_at_utc") or "")
-    return {
-        "city_id": city_id,
-        "dataset": dataset,
-        "snapshot_date": latest["snapshot_date"],
-        "source_file_id": latest["source_file_id"],
-    }
-
-
 def run_listings_silver_transform(
     spark,
     run_mode: str = "test",
     city_id: str = "toronto",
-    source_file_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the complete listings Bronze-to-Silver normalization (F09.1).
 
@@ -554,14 +470,11 @@ def run_listings_silver_transform(
         resolve_table(SILVER_TABLE_KEY, run_mode), run_mode
     )
     bronze_table = resolve_table(BRONZE_TABLE_KEY, run_mode)
-    ingestion_manifest_table = resolve_table("ingestion_manifest", run_mode)
-    source_manifest_table = resolve_table("source_manifest", run_mode)
 
     root = repo_root()
     rules = load_silver_rules(root)
 
     registry = load_city_registry(root)
-    project_config = load_project_config(root)
     city = get_city(registry, city_id)
     if city is None or city.get("enabled") is not True:
         raise ValueError(
@@ -574,22 +487,7 @@ def run_listings_silver_transform(
     if not isinstance(country_name, str) or not country_name.strip():
         raise ValueError(f"city registry entry {city_id!r} has no country_name")
 
-    ingestion_store = IngestionManifestStore(ingestion_manifest_table, spark=spark)
-    ingestion_rows = ingestion_store.list_for_city_dataset(city_id, SILVER_DATASET)
-    identity = resolve_silver_slice_identity(
-        project_config,
-        registry,
-        ingestion_rows,
-        city_id,
-        SILVER_DATASET,
-        source_file_id,
-    )
-
-    # Tie the slice to the immutable landed bytes before reading it.
-    source_record = ManifestStore(source_manifest_table, spark=spark).read_landed(
-        identity["source_file_id"]
-    )
-    verify_landed_record(source_record)
+    identity = loaded_slice(spark, run_mode, city_id, SILVER_DATASET)
 
     print(f"Bronze source:   {bronze_table}")
     print(
@@ -613,8 +511,8 @@ def run_listings_silver_transform(
     bronze_rows = bronze_df.count()
     if bronze_rows == 0:
         raise ValueError(
-            "The selected Bronze slice contains no rows; the ingestion "
-            "manifest and the Bronze table disagree - investigate before "
+            "The selected Bronze slice contains no rows; the "
+            "load log and the Bronze table disagree - investigate before "
             "replacing any Silver slice."
         )
     silver_rows = silver_df.count()

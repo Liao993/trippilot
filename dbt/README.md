@@ -42,10 +42,8 @@ to build Gold models somewhere other than `gold`.
 Targets (in `profiles.yml`): `test` -> catalog `trippilot_test`, `dev` ->
 catalog `trippilot_dev`. The robot account has no access to `trippilot_dev`.
 
-Before the first build in a catalog, reserve its schemas by running
-`notebooks/ops/setup_control_tables.py` in that mode (idempotent
-CREATE SCHEMA IF NOT EXISTS for `silver`, `gold` and, since F10.4,
-`staging`; also used for the dev catalog after approval).
+The loader creates the `bronze` and `silver` schemas; dbt creates `gold` and
+`staging`.
 
 ## Where the descriptions appear
 

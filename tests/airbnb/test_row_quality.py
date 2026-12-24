@@ -30,7 +30,6 @@ print("Repository root:", ROOT)
 import pytest
 
 from src.airbnb.row_quality import extract_row_validation_policy
-from src.quality.contract_loader import load_contract
 
 
 def _contract(policy=None, rules_key="bronze_x"):
@@ -38,13 +37,6 @@ def _contract(policy=None, rules_key="bronze_x"):
     if policy is not None:
         rules["row_validation"] = policy
     return {rules_key: rules}
-
-
-def test_extracts_policy_from_real_reviews_contract():
-    contract = load_contract(ROOT / "contracts/airbnb/bronze_reviews.yml")
-    required, date_fields = extract_row_validation_policy(contract, "bronze_reviews")
-    assert required == ["listing_id", "id", "date"]
-    assert date_fields == ["date"]
 
 
 def test_missing_row_validation_raises():

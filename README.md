@@ -17,8 +17,8 @@ Milestones M1–M6 are complete (features F02–F10.4): foundation, CI, source a
 Bronze, Silver and Gold layers. F11 (cleanup and local setup) is in progress. Current data:
 **Toronto, snapshot 2026-09-16**, from [Inside Airbnb](https://insideairbnb.com/).
 
-* **Done:** environment separation (test/dev catalogs), CI gates, hash-identified immutable
-  source landing, 4 Bronze products, listings + neighbourhoods Silver with reason-coded
+* **Done:** environment separation (test/dev catalogs), CI gates, source files identified
+  by hash, 3 Bronze products, listings + neighbourhoods Silver with reason-coded
   validation, and a dbt-built Gold layer with tests and documented columns.
 * **Next:** local setup, then an automatic pipeline, more cities, and an assistant that
   cites its sources. See the [project plan](docs/project-plan.md).
@@ -27,13 +27,12 @@ Bronze, Silver and Gold layers. F11 (cleanup and local setup) is in progress. Cu
 
 ```text
 Inside Airbnb (Toronto, 2026-09-16)
-  listings · reviews · neighbourhoods · geometry
-        │  acquire_source_file: SHA-256 identity, staged copy verified, then landed
+  listings · neighbourhoods · geometry
+        │  downloaded by hand, never changed
         ▼
-UC Volume immutable landing  ──►  ops.source_file_manifest  (identity, licence, provenance)
-        │                        ops ingestion manifest · run controls · coverage report
+UC Volume raw/airbnb/<city>/<date>  ──►  bronze.load_log  (hash, status, row count)
         ▼
-BRONZE (PySpark, shared per-dataset flow)        ── source-faithful, row-quality tagged
+BRONZE (PySpark, one loader for all files)       ── source-faithful, row-quality tagged
         ▼
 SILVER (PySpark, replaceWhere idempotent slices) ── typed contract, reason-coded
         │                                           validation, geometry, location check
@@ -54,7 +53,6 @@ gates run against it.
 | Product | Rows | Result |
 |---|---:|---|
 | Bronze: listings | 22,050 | Passed |
-| Bronze: reviews | 729,202 | Passed |
 | Bronze: neighbourhoods (+ geometry) | 140 | Passed |
 | Silver: listings accepted / rejected | 22,050 / 0 | Passed (test + dev) |
 | Silver: neighbourhood reference | 140 (642.77 km² total) | Passed (test + dev) |

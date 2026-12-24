@@ -226,3 +226,9 @@ dbt/logs/
 dbt/dbt_packages/
 dbt/user.yml
 dbt/.user.yml
+
+# F12: Airbnb data never goes into the public repo
+*.csv
+*.gz
+*.geojson
+*.zip

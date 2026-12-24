@@ -14,7 +14,10 @@ enablement.
 """
 
 import re
+from pathlib import Path
 from typing import Any
+
+import yaml
 
 REQUIRED_CITY_FIELDS = (
     "city_id",
@@ -214,3 +217,14 @@ def find_registry_problems(registry: Any) -> list[str]:
                 seen_slugs[str(slug)] = index
 
     return problems
+
+
+def load_city_registry(repo_root: Path | str = ".") -> dict[str, Any]:
+    """Parse config/city_registry.yml and refuse a malformed registry."""
+    path = Path(repo_root) / "config" / "city_registry.yml"
+    with path.open() as file:
+        registry = yaml.safe_load(file)
+    problems = find_registry_problems(registry)
+    if problems:
+        raise ValueError(f"{path}: invalid city registry:\n- " + "\n- ".join(problems))
+    return registry
