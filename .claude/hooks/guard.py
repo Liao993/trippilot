@@ -28,6 +28,11 @@ COMMAND_RULES = [
         r"\b(dbt|databricks)\b[^;&|\n]*\s(--target|-t)[=\s]+(dev|prod)\b",
         "production target",
     ),
+    (r"pending_deployments|deployment_protection_rule", "release approval"),
+    (
+        r"\bgh\s+api\b(?=[^;&|\n]*\s(-X|--method|-f|-F|--input)\b)[^;&|\n]*/environments\b",
+        "release environment change",
+    ),
     (
         r"\b(drop\s+(table|schema|catalog|database|view|volume)|truncate\s+table)\b",
         "drop",

@@ -1,0 +1,69 @@
+name: Release to production
+
+# Runs after a merge to main and then waits for the owner's Approve: the
+# production login lives in the GitHub environment and is locked until then.
+# The logs of a public repo are public, so CLI output (it holds the workspace
+# address) goes to a file and only count lines are printed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/**
+      - config/**
+      - contracts/**
+      - dbt/**
+      - databricks.yml
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Deploy and run
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up the Databricks CLI
+        uses: databricks/setup-cli@29d6ef6fff8633171b332ddf59dcf0989cb3c42f # v1.33.0
+        with:
+          version: 1.33.0
+
+      - name: Deploy the job
+        shell: bash
+        run: |
+          if ! databricks bundle deploy -t prod > "$RUNNER_TEMP/deploy.log" 2>&1; then
+            echo "Deploy failed. Run it again only after finding the cause (docs/runbook-release.md)."
+            exit 1
+          fi
+          echo "Deployed."
+
+      - name: Run the job and check the counts
+        shell: bash
+        run: |
+          status=0
+          databricks bundle run -t prod pipeline > "$RUNNER_TEMP/run.log" 2>&1 || status=$?
+          {
+            grep -E '^[a-z_]+: (loaded [0-9]+ rows|skipped)|^[a-z-]+ [0-9-]{10}: \{' "$RUNNER_TEMP/run.log" || true
+            echo "Minutes: $((SECONDS / 60))"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "The job failed. Open Jobs & Pipelines in Databricks to see why."
+            exit 1
+          fi

@@ -1,0 +1,27 @@
+# Runbook: release to production
+
+Only the owner approves a release, on the GitHub website.
+
+## Before the first release
+Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
+`trippilot_prod` > `raw` > `airbnb` > `toronto/2026-09-16`.
+
+## Release
+1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.
+2. GitHub > Actions > the waiting run > **Review deployments** > `production` > **Approve and deploy**.
+3. Green means: deployed, the job ran, and the final count check passed. The run summary shows the counts and minutes.
+
+At most one full load a day. At a quota message, stop and try again the next day.
+
+## When a run fails
+The GitHub log hides details on purpose. In Databricks open **Jobs & Pipelines** >
+`trippilot-pipeline` > the failed run > the red task.
+
+- **A file is missing or refused:** fix the file in the `raw` volume. A changed file for a loaded date is refused: put it in a new date folder.
+- **Anything else:** fix it in a pull request. To run the same code again: Actions > Release to production > **Run workflow**, then approve.
+
+## Go back
+- **Code:** on GitHub open the merged pull request > **Revert** > merge the new pull request > approve its run.
+- **One table:** in the SQL editor, `DESCRIBE HISTORY <table>` shows the versions, then `RESTORE TABLE <table> TO VERSION AS OF <n>`.
+
+Reverting code does not change data until the job runs again. A rerun replaces one city and date, so it is safe to repeat.

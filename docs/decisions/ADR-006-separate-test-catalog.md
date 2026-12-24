@@ -1,6 +1,6 @@
 # ADR-006: Separate test and development data by catalog
 
-Status: Accepted, 2026-11-23 (recorded 2026-12-22). A new dev and prod design is being proposed and would supersede this record.. Since F12 step 9 the job passes the catalog name and the run mode is gone
+Status: Superseded by [ADR-015](ADR-015-dev-and-prod-catalogs.md), 2026-12-23
 Feature: F07.4 Test isolation (PR [#35](https://github.com/Liao993/trippilot/pull/35)), replacing the table suffixes from F02.2 (PR [#11](https://github.com/Liao993/trippilot/pull/11))
 
 ## Context

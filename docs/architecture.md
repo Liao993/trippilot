@@ -45,7 +45,7 @@ Reviews, the calendar and the two summary files are not loaded, because nothing 
 | `trippilot_test` | The sandbox the `dev` target of `databricks.yml` writes to |
 | `trippilot_dev` | The official data, until the first release to `trippilot_prod` |
 
-One job (`databricks.yml`) runs load, Silver, dbt and a final check. The catalog is a job setting. See [ADR-006](decisions/ADR-006-separate-test-catalog.md).
+One job (`databricks.yml`) runs load, Silver, dbt and a final check. A merge to `main` releases it to `trippilot_prod` after the owner approves ([runbook](runbook-release.md)). The catalog is a job setting. See [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md).
 
 ## Checks
 
@@ -69,6 +69,7 @@ One job (`databricks.yml`) runs load, Silver, dbt and a final check. The catalog
 | [ADR-011](decisions/ADR-011-gold-model-design.md) | Build Gold from one fact, one dimension and two summaries |
 | [ADR-012](decisions/ADR-012-robot-account-and-local-runs.md) | Coding agents use a sandbox robot account through the Databricks CLI |
 | [ADR-013](decisions/ADR-013-one-load-log.md) | Remember loads in one load log (replaces ADR-007) |
+| [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md) | Separate dev and prod by catalog and account (replaces ADR-006) |
 | [ADR-014](decisions/ADR-014-raw-schema-paths.md) | Store files in the `raw` schema, one folder per city and date (updates ADR-003) |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).
