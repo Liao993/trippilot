@@ -29,6 +29,8 @@ def find_count_problems(counts: dict[str, int]) -> list[str]:
         "gold listings = accepted": counts["gold_listings"] == counts["accepted"],
         "gold has no duplicate listing": counts["gold_listing_ids"]
         == counts["gold_listings"],
+        "every listed neighbourhood is in silver": counts["neighbourhoods"]
+        == counts["listed_neighbourhoods"],
         "gold neighbourhoods = silver": counts["gold_neighbourhoods"]
         == counts["neighbourhoods"],
     }
@@ -55,6 +57,11 @@ def check(spark, catalog: str, city_id: str) -> None:
         "rejected": rows(resolve_table("listings_silver_rejected", catalog), slice_),
         "location_check": rows(
             resolve_table("listing_location_check", catalog), slice_
+        ),
+        # Counted at the source: a name rejected on the way must fail the job.
+        "listed_neighbourhoods": rows(
+            resolve_table("neighbourhoods_bronze", catalog),
+            f"_city = '{city_id}' AND _snapshot_date = '{snapshot}'",
         ),
         "neighbourhoods": rows(resolve_table("neighbourhoods_silver", catalog), slice_),
         "gold_listings": rows(gold_fct, slice_),

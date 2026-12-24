@@ -1,19 +1,19 @@
 # Architecture
 
-What is on the `main` branch today, after features F02 to F10 and the F11 cleanup. Future work is not described here.
+What is on the `main` branch today, after features F02 to F12. Future work is not described here.
 
 TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. Two cities are set up: Toronto (snapshot 2026-09-16) and Vancouver (2026-09-17). The assistant itself is not built yet.
 
 ## Data flow
 
 ```text
-Inside Airbnb files, downloaded and uploaded by hand
+Inside Airbnb files, downloaded by hand, checked and zipped on the owner's Mac
         |
         v
-LANDING   unchanged files, named by content hash          ADR-003
-        |   recorded in ops.source_file_manifest          ADR-007
+RAW       unchanged files, one folder per city and date   ADR-014
+        |   loads recorded in bronze.load_log             ADR-013
         v
-BRONZE    4 tables, raw strings, source details           ADR-004
+BRONZE    3 tables, raw strings, source details           ADR-004
         |   PySpark, one city and snapshot at a time      ADR-005
         v
 SILVER    typed and checked, rejected rows kept           ADR-010
@@ -23,7 +23,7 @@ STAGING   dbt views, no personal host details
         |
         v
 GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
-            dbt, run from the owner's Mac                 ADR-002, ADR-012
+            dbt, run as a task of the job                 ADR-002
 ```
 
 ## Layers
@@ -37,13 +37,13 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 | Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile` | `dbt/models/` |
 | Tracking | One load log: file, hash, status, row count, time | `bronze.load_log`, `src/airbnb/loader.py` |
 
-Reviews, the calendar and the two summary files are not loaded, because nothing used them. Their old tables stay in Databricks until F12.
+Reviews, the calendar and the two summary files are not loaded, because nothing used them.
 
 ## Environments
 
 | Catalog | Holds |
 | --- | --- |
-| `trippilot_dev` | The sandbox, with a sample of Toronto. The `dev` target of `databricks.yml` and `just dbt` write to it |
+| `trippilot_dev` | The sandbox, with samples of the cities. The `dev` target of `databricks.yml` and `just dbt` write to it |
 | `trippilot_prod` | The official data |
 
 One job (`databricks.yml`) runs load, Silver, dbt and a final check. A merge to `main` releases it to `trippilot_prod` after the owner approves ([runbook](runbook-release.md)). The catalog is a job setting. See [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md).

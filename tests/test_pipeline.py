@@ -9,6 +9,7 @@ COUNTS = {
     "location_check": 500,
     "gold_listings": 500,
     "gold_listing_ids": 500,
+    "listed_neighbourhoods": 140,
     "neighbourhoods": 140,
     "gold_neighbourhoods": 140,
 }
@@ -26,6 +27,7 @@ def test_matching_counts_pass():
         ("gold_listings", 1000),
         ("gold_listing_ids", 499),
         ("gold_neighbourhoods", 0),
+        ("listed_neighbourhoods", 141),
         ("accepted", 0),
     ],
 )
