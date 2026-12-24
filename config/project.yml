@@ -22,6 +22,8 @@ sources:
   airbnb:
     provider: insideairbnb
     source_url: https://insideairbnb.com/get-the-data/
+    # The file commands take each city's date in this quarter, so seasons match.
+    quarter: 2026-Q3
     datasets:
       listings:
         file: listings.csv.gz

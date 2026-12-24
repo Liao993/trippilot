@@ -7,9 +7,9 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 `trippilot_prod` > `raw` > `airbnb` > `toronto/2026-09-16`.
 
 ## Files of a new city
-1. Save the Inside Airbnb "Get the Data" page (Cmd + S, format Page Source) into `Desktop/trippilot-source-files`. Another folder: set `TRIPPILOT_SOURCE_FILES`.
-2. `just city-files <city>` prints three links. Click them and save the files into the folder it names.
-3. `just check-files <city>` checks them and makes one zip.
+1. Save the Inside Airbnb "Get the Data" page (Cmd + S, format Page Source) into `Desktop/trippilot-source-files/airbnb`. Another folder: set `TRIPPILOT_SOURCE_FILES`.
+2. `just city-files <city>` or `just city-files batch-1` makes the folders and prints the links. Click them and save each city's three files into the folder it names. A batch holds only the cities not switched on yet. Another quarter: add it, such as `2026-Q4`.
+3. `just check-files <city or batch>` checks them and makes one zip per city.
 4. Upload the zip to `trippilot_prod` > `raw` > `inbox`. The job unpacks it and compares the hashes.
 
 ## Release

@@ -7,6 +7,7 @@
 # enabled flag may be toggled, and city-level enablement lives ONLY
 # here - config/project.yml carries dataset/provider configuration
 # per registered city, never enablement.
+# batch: the order of loading (F13). The file commands take a whole batch.
 version: 1
 cities:
   - city_id: toronto
@@ -19,6 +20,7 @@ cities:
     currency: CAD
     latitude: 43.6532
     longitude: -79.3832
+    batch: 1
     enabled: true
   - city_id: vancouver
     slug: vancouver
@@ -30,4 +32,341 @@ cities:
     currency: CAD
     latitude: 49.2827
     longitude: -123.1207
+    batch: 1
     enabled: true
+  - city_id: new-york-city
+    slug: new-york-city
+    display_name: New York City
+    country_code: US
+    country_name: United States
+    region: New York
+    timezone: America/New_York
+    currency: USD
+    latitude: 40.7128
+    longitude: -74.006
+    batch: 1
+    enabled: false
+  - city_id: london
+    slug: london
+    display_name: London
+    country_code: GB
+    country_name: United Kingdom
+    region: England
+    timezone: Europe/London
+    currency: GBP
+    latitude: 51.5074
+    longitude: -0.1278
+    batch: 1
+    enabled: false
+  - city_id: dublin
+    slug: dublin
+    display_name: Dublin
+    country_code: IE
+    country_name: Ireland
+    region: Leinster
+    timezone: Europe/Dublin
+    currency: EUR
+    latitude: 53.3498
+    longitude: -6.2603
+    batch: 1
+    enabled: false
+  - city_id: montreal
+    slug: montreal
+    display_name: Montreal
+    country_code: CA
+    country_name: Canada
+    region: Quebec
+    timezone: America/Toronto
+    currency: CAD
+    latitude: 45.5019
+    longitude: -73.5674
+    batch: 2
+    enabled: false
+  - city_id: ottawa
+    slug: ottawa
+    display_name: Ottawa
+    country_code: CA
+    country_name: Canada
+    region: Ontario
+    timezone: America/Toronto
+    currency: CAD
+    latitude: 45.4215
+    longitude: -75.6972
+    batch: 2
+    enabled: false
+  - city_id: quebec-city
+    slug: quebec-city
+    display_name: Quebec City
+    country_code: CA
+    country_name: Canada
+    region: Quebec
+    timezone: America/Toronto
+    currency: CAD
+    latitude: 46.8139
+    longitude: -71.208
+    batch: 2
+    enabled: false
+  - city_id: boston
+    slug: boston
+    display_name: Boston
+    country_code: US
+    country_name: United States
+    region: Massachusetts
+    timezone: America/New_York
+    currency: USD
+    latitude: 42.3601
+    longitude: -71.0589
+    batch: 2
+    enabled: false
+  - city_id: chicago
+    slug: chicago
+    display_name: Chicago
+    country_code: US
+    country_name: United States
+    region: Illinois
+    timezone: America/Chicago
+    currency: USD
+    latitude: 41.8781
+    longitude: -87.6298
+    batch: 2
+    enabled: false
+  - city_id: san-francisco
+    slug: san-francisco
+    display_name: San Francisco
+    country_code: US
+    country_name: United States
+    region: California
+    timezone: America/Los_Angeles
+    currency: USD
+    latitude: 37.7749
+    longitude: -122.4194
+    batch: 2
+    enabled: false
+  - city_id: edinburgh
+    slug: edinburgh
+    display_name: Edinburgh
+    country_code: GB
+    country_name: United Kingdom
+    region: Scotland
+    timezone: Europe/London
+    currency: GBP
+    latitude: 55.9533
+    longitude: -3.1883
+    batch: 2
+    enabled: false
+  - city_id: amsterdam
+    slug: amsterdam
+    display_name: Amsterdam
+    country_code: NL
+    country_name: Netherlands
+    region: North Holland
+    timezone: Europe/Amsterdam
+    currency: EUR
+    latitude: 52.3676
+    longitude: 4.9041
+    batch: 2
+    enabled: false
+  - city_id: singapore
+    slug: singapore
+    display_name: Singapore
+    country_code: SG
+    country_name: Singapore
+    region: Singapore
+    timezone: Asia/Singapore
+    currency: SGD
+    latitude: 1.3521
+    longitude: 103.8198
+    batch: 2
+    enabled: false
+  - city_id: sydney
+    slug: sydney
+    display_name: Sydney
+    country_code: AU
+    country_name: Australia
+    region: New South Wales
+    timezone: Australia/Sydney
+    currency: AUD
+    latitude: -33.8688
+    longitude: 151.2093
+    batch: 2
+    enabled: false
+  - city_id: los-angeles
+    slug: los-angeles
+    display_name: Los Angeles
+    country_code: US
+    country_name: United States
+    region: California
+    timezone: America/Los_Angeles
+    currency: USD
+    latitude: 34.0522
+    longitude: -118.2437
+    batch: 3
+    enabled: false
+  - city_id: san-diego
+    slug: san-diego
+    display_name: San Diego
+    country_code: US
+    country_name: United States
+    region: California
+    timezone: America/Los_Angeles
+    currency: USD
+    latitude: 32.7157
+    longitude: -117.1611
+    batch: 3
+    enabled: false
+  - city_id: seattle
+    slug: seattle
+    display_name: Seattle
+    country_code: US
+    country_name: United States
+    region: Washington
+    timezone: America/Los_Angeles
+    currency: USD
+    latitude: 47.6062
+    longitude: -122.3321
+    batch: 3
+    enabled: false
+  - city_id: washington-dc
+    slug: washington-dc
+    display_name: Washington DC
+    country_code: US
+    country_name: United States
+    region: District of Columbia
+    timezone: America/New_York
+    currency: USD
+    latitude: 38.9072
+    longitude: -77.0369
+    batch: 3
+    enabled: false
+  - city_id: new-orleans
+    slug: new-orleans
+    display_name: New Orleans
+    country_code: US
+    country_name: United States
+    region: Louisiana
+    timezone: America/Chicago
+    currency: USD
+    latitude: 29.9511
+    longitude: -90.0715
+    batch: 3
+    enabled: false
+  - city_id: clark-county-nv
+    slug: clark-county-nv
+    display_name: Las Vegas
+    country_code: US
+    country_name: United States
+    region: Nevada
+    timezone: America/Los_Angeles
+    currency: USD
+    latitude: 36.1699
+    longitude: -115.1398
+    batch: 3
+    enabled: false
+  - city_id: greater-manchester
+    slug: greater-manchester
+    display_name: Greater Manchester
+    country_code: GB
+    country_name: United Kingdom
+    region: England
+    timezone: Europe/London
+    currency: GBP
+    latitude: 53.4808
+    longitude: -2.2426
+    batch: 3
+    enabled: false
+  - city_id: paris
+    slug: paris
+    display_name: Paris
+    country_code: FR
+    country_name: France
+    region: Ile-de-France
+    timezone: Europe/Paris
+    currency: EUR
+    latitude: 48.8566
+    longitude: 2.3522
+    batch: 3
+    enabled: false
+  - city_id: berlin
+    slug: berlin
+    display_name: Berlin
+    country_code: DE
+    country_name: Germany
+    region: Berlin
+    timezone: Europe/Berlin
+    currency: EUR
+    latitude: 52.52
+    longitude: 13.405
+    batch: 3
+    enabled: false
+  - city_id: barcelona
+    slug: barcelona
+    display_name: Barcelona
+    country_code: ES
+    country_name: Spain
+    region: Catalonia
+    timezone: Europe/Madrid
+    currency: EUR
+    latitude: 41.3874
+    longitude: 2.1686
+    batch: 3
+    enabled: false
+  - city_id: rome
+    slug: rome
+    display_name: Rome
+    country_code: IT
+    country_name: Italy
+    region: Lazio
+    timezone: Europe/Rome
+    currency: EUR
+    latitude: 41.9028
+    longitude: 12.4964
+    batch: 3
+    enabled: false
+  - city_id: lisbon
+    slug: lisbon
+    display_name: Lisbon
+    country_code: PT
+    country_name: Portugal
+    region: Lisbon
+    timezone: Europe/Lisbon
+    currency: EUR
+    latitude: 38.7223
+    longitude: -9.1393
+    batch: 3
+    enabled: false
+  - city_id: tokyo
+    slug: tokyo
+    display_name: Tokyo
+    country_code: JP
+    country_name: Japan
+    region: Kanto
+    timezone: Asia/Tokyo
+    currency: JPY
+    latitude: 35.6762
+    longitude: 139.6503
+    batch: 3
+    enabled: false
+  - city_id: hong-kong
+    slug: hong-kong
+    display_name: Hong Kong
+    country_code: HK
+    country_name: Hong Kong
+    region: Hong Kong
+    timezone: Asia/Hong_Kong
+    currency: HKD
+    latitude: 22.3193
+    longitude: 114.1694
+    batch: 3
+    enabled: false
+  - city_id: melbourne
+    slug: melbourne
+    display_name: Melbourne
+    country_code: AU
+    country_name: Australia
+    region: Victoria
+    timezone: Australia/Melbourne
+    currency: AUD
+    latitude: -37.8136
+    longitude: 144.9631
+    batch: 3
+    enabled: false

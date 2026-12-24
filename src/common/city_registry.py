@@ -34,6 +34,7 @@ OPTIONAL_CITY_FIELDS = (
     "latitude",
     "longitude",
     "boundary_reference",
+    "batch",
 )
 
 _SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -193,6 +194,10 @@ def find_registry_problems(registry: Any) -> list[str]:
             problems.append(
                 f"{label} 'longitude' must be a number between -180 and 180"
             )
+
+        batch = entry.get("batch")
+        if batch is not None and (not _is_number(batch) or batch not in (1, 2, 3)):
+            problems.append(f"{label} 'batch' must be 1, 2 or 3")
 
         boundary = entry.get("boundary_reference")
         if boundary is not None and not _is_nonempty_string(boundary):
