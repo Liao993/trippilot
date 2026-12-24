@@ -2,7 +2,7 @@
 
 What is on the `main` branch today, after features F02 to F12. Future work is not described here.
 
-TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. Two cities are set up: Toronto (snapshot 2026-09-16) and Vancouver (2026-09-17). The assistant itself is not built yet.
+TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. Five cities are switched on: Toronto (snapshot 2026-09-16), Vancouver, London and Dublin (2026-09-17) and New York City (2026-09-14). The assistant itself is not built yet.
 
 ## Data flow
 
