@@ -43,11 +43,9 @@ from src.airbnb.listings_silver import (
     normalize_listings_bronze,
 )
 from src.airbnb.listings_validation import (
-    ACCEPTED_TABLE_KEY,
     COMPOSITE_KEY,
     CONFLICT_COLUMN,
     REJECT_COLUMN,
-    REJECTED_TABLE_KEY,
     WARNING_COLUMN,
     classify_silver_slice,
     comparison_columns,
@@ -57,7 +55,6 @@ from src.airbnb.listings_validation import (
     rule_specs,
     validated_primary_key,
 )
-from src.common.environment import resolve_table, resolve_tables
 
 RULES = load_validation_rules()
 SILVER_RULES = load_silver_rules()
@@ -113,18 +110,6 @@ def test_comparison_columns_exclude_key_and_technical_metadata():
     ):
         assert column not in comparison
     assert "price" in comparison
-
-
-def test_resolver_keys_cover_both_outputs_by_run_mode():
-    assert resolve_table(ACCEPTED_TABLE_KEY, "test") == (
-        "trippilot_test.silver.airbnb_listings_silver_validated"
-    )
-    assert resolve_table(REJECTED_TABLE_KEY, "test") == (
-        "trippilot_test.silver.airbnb_listings_silver_rejected"
-    )
-    assert resolve_tables("live")[ACCEPTED_TABLE_KEY] == (
-        "trippilot_dev.silver.airbnb_listings_silver_validated"
-    )
 
 
 def _rules_with(code, **overrides):

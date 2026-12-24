@@ -67,8 +67,6 @@ from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
     repo_root,
     resolve_table,
-    validate_destination,
-    validate_run_mode,
 )
 
 # Controlled ingestion tags for the two inputs (verified in
@@ -549,13 +547,12 @@ def build_location_check(validated_listings_df, accepted_reference_df):
 
 def run_neighbourhoods_silver(
     spark,
-    run_mode: str = "test",
+    catalog: str,
     city_id: str = "toronto",
 ) -> dict[str, Any]:
     """Run the complete F10.2 flow over one city/snapshot slice.
 
-    Resolves every destination through the environment resolver (test
-    mode can only touch ``trippilot_test``), selects both Bronze
+    Resolves every destination through the environment resolver , selects both Bronze
     slices by landed identity, classifies them under the contract,
     asserts the per-side no-silent-loss and unique-key guarantees,
     atomically replaces the accepted, rejected and location-check
@@ -564,19 +561,12 @@ def run_neighbourhoods_silver(
     """
     from pyspark.sql import functions as F
 
-    run_mode = validate_run_mode(run_mode)
-    list_table = resolve_table(LIST_TABLE_KEY, run_mode)
-    geometry_table = resolve_table(GEOMETRY_TABLE_KEY, run_mode)
-    silver_table = validate_destination(
-        resolve_table(SILVER_TABLE_KEY, run_mode), run_mode
-    )
-    rejected_table = validate_destination(
-        resolve_table(REJECTED_TABLE_KEY, run_mode), run_mode
-    )
-    location_table = validate_destination(
-        resolve_table(LOCATION_CHECK_TABLE_KEY, run_mode), run_mode
-    )
-    validated_listings_table = resolve_table(VALIDATED_LISTINGS_TABLE_KEY, run_mode)
+    list_table = resolve_table(LIST_TABLE_KEY, catalog)
+    geometry_table = resolve_table(GEOMETRY_TABLE_KEY, catalog)
+    silver_table = resolve_table(SILVER_TABLE_KEY, catalog)
+    rejected_table = resolve_table(REJECTED_TABLE_KEY, catalog)
+    location_table = resolve_table(LOCATION_CHECK_TABLE_KEY, catalog)
+    validated_listings_table = resolve_table(VALIDATED_LISTINGS_TABLE_KEY, catalog)
 
     registry = load_city_registry(repo_root())
     city = get_city(registry, city_id)
@@ -585,8 +575,8 @@ def run_neighbourhoods_silver(
             f"city {city_id!r} is not registered and enabled in the city registry"
         )
 
-    list_identity = loaded_slice(spark, run_mode, city_id, LIST_DATASET)
-    geometry_identity = loaded_slice(spark, run_mode, city_id, GEOMETRY_DATASET)
+    list_identity = loaded_slice(spark, catalog, city_id, LIST_DATASET)
+    geometry_identity = loaded_slice(spark, catalog, city_id, GEOMETRY_DATASET)
     if list_identity["snapshot_date"] != geometry_identity["snapshot_date"]:
         raise ValueError(
             "The neighbourhood list and the boundary geometry must come "
@@ -756,7 +746,7 @@ def run_neighbourhoods_silver(
     print(f"Location-check statuses: {status_counts}")
 
     return {
-        "run_mode": run_mode,
+        "catalog": catalog,
         "list_table": list_table,
         "geometry_table": geometry_table,
         "silver_table": silver_table,

@@ -75,7 +75,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 | `src/common/` | Environment resolver, manifests, run controls, table setup, city registry |
 | `src/airbnb/` | Acquisition, Bronze flow, Silver transforms, verification, geojson |
 | `src/quality/` | Contract loader and config validation (CI + runtime gate) |
-| `notebooks/` | Ops (acquire, setup, coverage) and per-product Bronze/Silver runbooks |
+| `databricks.yml` | The pipeline job, from files to Gold |
 | `dbt/` | dbt project: staging views, Gold models, tests, docs (see `dbt/README.md`) |
 | `tests/` | pytest suite (Spark tests run locally; a few need Databricks-only functions) |
 | `docs/` | Architecture, decision records, progress |
@@ -91,7 +91,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
   `replaceWhere` slice writes, and dbt rebuilds verified byte-identical via checksums.
 * **Reason-coded quality:** Silver validation never silently drops rows — accepted and
   rejected tables with coded reasons (e.g. `MISSING_PRICE` kept as a warning).
-* **Gated CI:** every PR runs ruff, the full pytest suite, config/notebook validation,
+* **Gated CI:** every PR runs ruff, the full pytest suite, config validation,
   dependency and secret scanning, and `dbt parse` against the pinned adapter.
 * **Pinned tooling:** `dbt-databricks==1.13.1` (dbt Core 1.12.7); Python deps in
   `requirements.txt` / `requirements-dbt.txt`.

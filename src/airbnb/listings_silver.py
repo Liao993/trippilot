@@ -39,8 +39,6 @@ from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
     repo_root,
     resolve_table,
-    validate_destination,
-    validate_run_mode,
 )
 from src.common.provenance import PROVENANCE_COLUMNS
 from src.quality.contract_loader import get_table_rules, load_contract
@@ -479,7 +477,7 @@ def normalize_listings_bronze(
 
 def run_listings_silver_transform(
     spark,
-    run_mode: str = "test",
+    catalog: str,
     city_id: str = "toronto",
 ) -> dict[str, Any]:
     """Run the complete listings Bronze-to-Silver normalization (F09.1).
@@ -494,11 +492,8 @@ def run_listings_silver_transform(
     """
     from pyspark.sql import functions as F
 
-    run_mode = validate_run_mode(run_mode)
-    silver_table = validate_destination(
-        resolve_table(SILVER_TABLE_KEY, run_mode), run_mode
-    )
-    bronze_table = resolve_table(BRONZE_TABLE_KEY, run_mode)
+    silver_table = resolve_table(SILVER_TABLE_KEY, catalog)
+    bronze_table = resolve_table(BRONZE_TABLE_KEY, catalog)
 
     root = repo_root()
     rules = load_silver_rules(root)
@@ -516,7 +511,7 @@ def run_listings_silver_transform(
     if not isinstance(country_name, str) or not country_name.strip():
         raise ValueError(f"city registry entry {city_id!r} has no country_name")
 
-    identity = loaded_slice(spark, run_mode, city_id, SILVER_DATASET)
+    identity = loaded_slice(spark, catalog, city_id, SILVER_DATASET)
 
     print(f"Bronze source:   {bronze_table}")
     print(
@@ -563,7 +558,7 @@ def run_listings_silver_transform(
     print(f"Wrote {silver_rows} rows to {silver_table} (slice replaced atomically).")
 
     return {
-        "run_mode": run_mode,
+        "catalog": catalog,
         "bronze_table": bronze_table,
         "silver_table": silver_table,
         **identity,

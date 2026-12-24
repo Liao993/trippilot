@@ -48,8 +48,6 @@ from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
     repo_root,
     resolve_table,
-    validate_destination,
-    validate_run_mode,
 )
 from src.quality.contract_loader import get_table_rules, load_contract
 
@@ -516,13 +514,12 @@ def classify_silver_slice(
 
 def run_listings_validation(
     spark,
-    run_mode: str = "test",
+    catalog: str,
     city_id: str = "toronto",
 ) -> dict[str, Any]:
     """Run the complete F09.2 classification over one Silver slice.
 
-    Resolves every destination through the environment resolver (test
-    mode can only touch ``trippilot_test``), selects the F09.1 Silver
+    Resolves every destination through the environment resolver , selects the F09.1 Silver
     slice by the same landed identity the normalization used,
     classifies it under the validation contract, asserts the unique-
     accepted-key and no-silent-loss guarantees, and atomically
@@ -532,14 +529,9 @@ def run_listings_validation(
     """
     from pyspark.sql import functions as F
 
-    run_mode = validate_run_mode(run_mode)
-    silver_table = resolve_table(INPUT_TABLE_KEY, run_mode)
-    accepted_table = validate_destination(
-        resolve_table(ACCEPTED_TABLE_KEY, run_mode), run_mode
-    )
-    rejected_table = validate_destination(
-        resolve_table(REJECTED_TABLE_KEY, run_mode), run_mode
-    )
+    silver_table = resolve_table(INPUT_TABLE_KEY, catalog)
+    accepted_table = resolve_table(ACCEPTED_TABLE_KEY, catalog)
+    rejected_table = resolve_table(REJECTED_TABLE_KEY, catalog)
 
     root = repo_root()
     silver_rules = load_silver_rules(root)
@@ -552,7 +544,7 @@ def run_listings_validation(
             f"city {city_id!r} is not registered and enabled in the city registry"
         )
 
-    identity = loaded_slice(spark, run_mode, city_id, SILVER_DATASET)
+    identity = loaded_slice(spark, catalog, city_id, SILVER_DATASET)
 
     print(f"Silver source:   {silver_table}")
     print(
@@ -630,7 +622,7 @@ def run_listings_validation(
         print(f"Reject/disposition codes: {reason_counts}")
 
     return {
-        "run_mode": run_mode,
+        "catalog": catalog,
         "silver_table": silver_table,
         "accepted_table": accepted_table,
         "rejected_table": rejected_table,

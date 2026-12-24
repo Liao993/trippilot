@@ -47,7 +47,6 @@ from src.airbnb.neighbourhoods_silver import (
     build_location_check,
     classify_neighbourhoods,
 )
-from src.common.environment import resolve_table
 from src.common.provenance import PROVENANCE_COLUMNS
 from src.quality.contract_loader import load_contract
 
@@ -131,29 +130,6 @@ def test_contract_matches_the_code():
     assert _names(RULES["columns"]) == EXPECTED_ACCEPTED_COLUMNS
     assert _names(RULES["rejected_columns"]) == EXPECTED_REJECTED_COLUMNS
     assert _names(location["columns"]) == EXPECTED_LOCATION_COLUMNS
-
-
-def test_resolver_keys_cover_outputs_by_run_mode():
-    for mode, catalog in (("test", "trippilot_test"), ("live", "trippilot_dev")):
-        for key in (
-            "neighbourhoods_silver",
-            "neighbourhoods_silver_rejected",
-            "listing_location_check",
-        ):
-            resolved = resolve_table(key, mode)
-            assert resolved.startswith(f"{catalog}.silver.airbnb_")
-    assert (
-        resolve_table("neighbourhoods_silver", "test")
-        == "trippilot_test.silver.airbnb_neighbourhoods_silver"
-    )
-    assert (
-        resolve_table("neighbourhoods_silver_rejected", "test")
-        == "trippilot_test.silver.airbnb_neighbourhoods_silver_rejected"
-    )
-    assert (
-        resolve_table("listing_location_check", "test")
-        == "trippilot_test.silver.airbnb_listing_location_check"
-    )
 
 
 # ---------------------------------------------------------------------

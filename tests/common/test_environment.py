@@ -1,119 +1,21 @@
-"""
-Unit tests for run-mode isolation and table-name resolution.
-
-These tests check exact rules: test mode must never resolve a development
-table, live mode must resolve the development tables.
-"""
-
-import sys
-from pathlib import Path
-
-start = Path.cwd().resolve()
-ROOT = next(
-    (
-        p
-        for p in [start, *start.parents]
-        if (p / "src").is_dir() and (p / "config/project.yml").is_file()
-    ),
-    None,
-)
-if ROOT is None:
-    raise RuntimeError(
-        "Cannot locate repository root. Open this notebook inside the Databricks Git folder."
-    )
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-print("Repository root:", ROOT)
-
 import pytest
 
-from src.common.environment import (
-    LIVE_TABLES,
-    resolve_table,
-    resolve_tables,
-    validate_run_mode,
-)
+from src.common.environment import TABLES, resolve_table, validate_catalog
 
 
-def test_run_mode_accepts_test_and_live():
-    assert validate_run_mode("test") == "test"
-    assert validate_run_mode("live") == "live"
+def test_the_catalog_is_the_only_difference_between_environments():
+    for name, table in TABLES.items():
+        assert resolve_table(name, "trippilot_test") == f"trippilot_test.{table}"
+        assert resolve_table(name, "trippilot_prod") == f"trippilot_prod.{table}"
+        assert table.split(".")[0] in {"bronze", "silver"}
 
 
-def test_listings_silver_resolves_by_run_mode():
-    # F09.1: the normalized listings Silver destination follows the
-    # same isolation rules as every other table - test mode maps into
-    # the trippilot_test catalog, live mode resolves the dev table.
-    assert (
-        resolve_table("listings_silver", "test")
-        == "trippilot_test.silver.airbnb_listings_silver"
-    )
-    assert (
-        resolve_table("listings_silver", "live")
-        == "trippilot_dev.silver.airbnb_listings_silver"
-    )
-    assert "listings_silver" in LIVE_TABLES
-
-
-def test_run_mode_rejects_unknown_values():
+def test_unknown_table_is_refused():
     with pytest.raises(ValueError):
-        validate_run_mode("prod")
+        resolve_table("gold", "trippilot_test")
 
+
+@pytest.mark.parametrize("catalog", ["", "test", "main", "trippilot_x; DROP", None])
+def test_a_foreign_catalog_name_is_refused(catalog):
     with pytest.raises(ValueError):
-        validate_run_mode("")
-
-
-def test_test_mode_resolves_isolated_tables():
-    tables = resolve_tables("test")
-
-    for name, table in tables.items():
-        # F07.4: physical isolation - every test destination lives in
-        # the dedicated trippilot_test catalog, same table names.
-        assert table.startswith("trippilot_test."), f"{name} resolved to {table}"
-        assert table != LIVE_TABLES[name]
-        assert (
-            table.replace("trippilot_test.", "trippilot_dev.", 1) == (LIVE_TABLES[name])
-        )
-
-
-def test_live_mode_resolves_development_tables():
-    assert resolve_tables("live") == LIVE_TABLES
-
-
-def test_tables_resolve_individually_per_mode():
-    # F07.4: test isolation is a separate physical catalog with the
-    # SAME table names - no _test suffixes anywhere.
-    assert resolve_table("bronze", "test") == (
-        "trippilot_test.bronze.airbnb_listings_bronze"
-    )
-    assert resolve_table("load_log", "test") == "trippilot_test.bronze.load_log"
-    assert resolve_table("neighbourhoods_bronze", "test") == (
-        "trippilot_test.bronze.airbnb_neighbourhoods_bronze"
-    )
-    assert resolve_table("neighbourhood_geometry_bronze", "test") == (
-        "trippilot_test.bronze.airbnb_neighbourhood_geometry_bronze"
-    )
-
-    assert resolve_table("bronze", "live") == (
-        "trippilot_dev.bronze.airbnb_listings_bronze"
-    )
-    assert resolve_table("neighbourhoods_bronze", "live") == (
-        "trippilot_dev.bronze.airbnb_neighbourhoods_bronze"
-    )
-    assert resolve_table("neighbourhood_geometry_bronze", "live") == (
-        "trippilot_dev.bronze.airbnb_neighbourhood_geometry_bronze"
-    )
-
-
-def test_unknown_logical_table_raises():
-    with pytest.raises(ValueError):
-        resolve_table("gold", "test")
-
-
-def test_live_table_keys_use_configured_schemas():
-    # Every live table key must be a catalog.schema.table name whose
-    # schema is one of the project's configured schemas.
-    for table in LIVE_TABLES.values():
-        catalog, schema, _table = table.split(".")
-        assert catalog == "trippilot_dev"
-        assert schema in {"bronze", "silver"}
+        validate_catalog(catalog)
