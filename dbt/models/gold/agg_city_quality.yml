@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: agg_city_quality
+    description: >-
+      Data quality of every loaded city: one row per (city_id, snapshot_date).
+      Totals and shares only, never listing rows.
+    columns:
+      - name: city_id
+        description: "The city"
+        tests:
+          - not_null
+      - name: snapshot_date
+        description: "Date of the source files"
+        tests:
+          - not_null
+      - name: listing_count
+        description: "Accepted listings"
+        tests:
+          - not_null
+      - name: neighbourhood_count
+        description: "Official neighbourhoods"
+      - name: rejected_count
+        description: "Listing rows Silver refused, each with a reason"
+      - name: priced_share
+        description: "Share of listings with a price (0-1)"
+      - name: extreme_price_share
+        description: "Share of priced listings above 10 times the city median (0-1); null if no prices"
+      - name: currency
+        description: "Currency in the city settings"
+      - name: currency_match
+        description: "Does the currency named in the file match the settings: yes, no or unknown"
+        tests:
+          - not_null
+      - name: inside_location_share
+        description: "Share of listings inside their stated neighbourhood (0-1)"
+      - name: no_review_score_share
+        description: "Share of listings without a review score (0-1)"
+      - name: in_chosen_quarter
+        description: "Whether the data is from the chosen quarter"

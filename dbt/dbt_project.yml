@@ -23,6 +23,10 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  # Same as sources.airbnb.quarter in config/project.yml (a test compares them).
+  quarter: "2026-Q3"
+
 models:
   trippilot:
     # Staging views project the validated Silver products without
