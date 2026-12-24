@@ -21,7 +21,7 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 ## Start
 1. Open the Pre-plan from the link. Read only this page, then build from it. Never open the project plan during the build.
 2. Look for the approval date in the top line. If this subfeature has none, stop and say so. The user can write "check F1.2" for another review round or "approve F1.2".
-3. Find the first ⬜ in the build steps table and continue there. The ticks show what earlier sessions finished.
+3. Find the first ⬜ in the build steps table and continue there. The ticks show what earlier sessions finished. If the last merged pull request is not ticked yet, tick it first.
 4. Check the plan against the real code and against "Expected from earlier features". If something differs, follow "When the plan and the code differ".
 
 ## Build one pull request
@@ -29,7 +29,7 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 2. During a step, run only the tests for the code you changed. Run the project's full check command once, before you open the pull request, not after every step.
 3. Keep command output short, because it stays in the conversation and costs tokens: use quiet flags, print only the lines or counts you need, and save long output to a file and read the part that matters. When something fails, show the error, not the whole log.
 4. Link the Pre-plan in the pull request, and merge when CI passes. Keep problems, causes and fixes in the pull request until the Review.
-5. When a step is finished, tick it in the build steps and add the pull request link. In the approved Pre-plan, change only the ticks, the links, the change log, and what the user agreed to.
+5. After the merge, tick all steps of that pull request and add its link in one update, without reading the page again. In the approved Pre-plan, change only the ticks, the links, the change log, and what the user agreed to.
 6. **Stop after each pull request.** This is the default. Once it is merged and its steps are ticked, do not start the next one. Print what was merged with its link, then what comes next:
    - Another pull request: name it, then "Run `/usage`, then `/clear` or open a new session, and paste this link:" with the link to the Pre-plan. The new session continues from the ticks.
    - A step of the user: print it as described under "Steps of the user".
@@ -41,7 +41,7 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 Some steps only the user can do: logins, permissions, secrets, uploads and approvals. They have the user under Who, and "Your actions" explains them under the same number.
 - When the build reaches one, stop and print its number, where to do it, how to check it, and how to resume.
 - The checkboxes in "Your actions" are the user's own tracking. They do not start you, and you do not tick them. The user reports in chat, once for several steps if they like: "steps 1 to 3 done".
-- Then check the steps where you can, for example by listing the permissions. Where you have no access, ask for the result, never a secret. Then tick the rows in the build steps table and continue.
+- Then check the steps where you can, for example by listing the permissions. Where you have no access, ask for the result, never a secret. Then tick all rows you checked in one update and continue.
 - If a new one comes up during the build, add it to the table, to "Your actions" and to the change log. Give it a toggle like the others: Purpose, one checkbox per substep that starts with its exact place, and the Check.
 - A step that deletes data comes only after a check that a copy exists somewhere else. Mark it as permanent.
 
@@ -61,4 +61,5 @@ Write one only when a decision affects several features or is expensive to rever
 - Be specific about the problem, its cause, the fix, and why each option was chosen, since this is article material. Never invent a problem or a reason. Keep explanations short; the user learns through questions.
 - An agent never gets the user's admin login or a production login. It works with its own limited account. The user does admin work in the browser and approves every release.
 - Never put secrets in Notion or chat. Say where to paste them, such as GitHub Secrets or a local .env file.
+- Read little from Notion. A long page can cost 20,000 tokens and stays in the conversation. Read a page once per session and work from that copy. Do not read it again to check an update that went through without a warning. Read it again only when the user changed its text, an update failed or gave a warning, or the copy is no longer in the conversation. After rewriting toggles, read it once at the end and check them. Open pages by link instead of searching, and send all changes of one round in one update.
 - To change the workflow itself, follow "Changing this workflow" in `feature-plan`.

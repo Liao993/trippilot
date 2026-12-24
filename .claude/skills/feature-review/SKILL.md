@@ -21,6 +21,7 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 ## Start
 1. Read the Pre-plan, the merged pull requests linked in its build steps, and their test results. Never open the project plan.
 2. Write in the Review & Learning subpage, which sits next to the Pre-plan under the same feature page. Open the feature page only to find that subpage.
+3. For a round of comments on a page that is already written, read only the Review page and its comments. Open the Pre-plan or a pull request only when a comment needs it.
 
 ## The page
 The user learns here how the feature was built, so explain what matters and why, not syntax. Keep the page short: only the sections below, one table per section, one sentence per cell, tables as wide as the page. Put related facts in one table instead of adding a new table or section.
@@ -35,7 +36,7 @@ The user learns here how the feature was built, so explain what matters and why,
 
 ## Comments in rounds
 - The user reviews the whole page at once and comments in Notion, which does not notify the agent. A round starts when the user says so in chat, for example "check F1.2". Do not answer in the middle of a round, while the user is still typing.
-- In each round, read all open comments, answer every one in its thread, and update the page once, in the same round. A reply alone does not change the page. Update every section an answer affects, so the page says one thing.
+- In each round, read all open comments with the comment tool, which quotes the text each one belongs to, answer every one in its thread, and update the page once, in the same round. A reply alone does not change the page. Update every section an answer affects, so the page says one thing.
 - Answer in the same comment thread, in about 6 lines or less, with a small example. Put a longer answer at the bottom of that subpage and leave a pointer in the thread. Send one chat line per round, not per comment.
 - Do not resolve the user's threads unless they ask. The user resolves a thread when satisfied, and replies to keep it open. Resolving is not approval.
 - Edit pages in place; never create a new page per change.
@@ -56,4 +57,5 @@ The user learns here how the feature was built, so explain what matters and why,
 - Be specific about the problem, its cause, the fix, and why each option was chosen, since this is article material. Never invent a problem or a reason. Keep explanations short; the user learns through questions.
 - An agent never gets the user's admin login or a production login. It works with its own limited account. The user does admin work in the browser and approves every release.
 - Never put secrets in Notion or chat. Say where to paste them, such as GitHub Secrets or a local .env file.
+- Read little from Notion. A long page can cost 20,000 tokens and stays in the conversation. Read a page once per session and work from that copy. Do not read it again to check an update that went through without a warning. Read it again only when the user changed its text, an update failed or gave a warning, or the copy is no longer in the conversation. After rewriting toggles, read it once at the end and check them. Open pages by link instead of searching, and send all changes of one round in one update.
 - To change the workflow itself, follow "Changing this workflow" in `feature-plan`.
