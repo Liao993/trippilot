@@ -238,7 +238,7 @@ silver_neighbourhoods:
       rationale: a row without a non-blank name cannot be keyed to the grain; the Bronze row-quality policy already requires it, so 0 rows in the live slice
     - code: DUPLICATE_NAME
       severity: reject
-      rationale: more than one row shares a trimmed name on one side - pairing would need an arbitrary winner, so every copy on the duplicated side is rejected, and a clean row on the other side whose only pairing would be ambiguous carries the same code; all 140 live names are unique on both sides
+      rationale: more than one row shares a trimmed name on one side - pairing would need an arbitrary winner, so every copy on the duplicated side is rejected, and a clean row on the other side whose only pairing would be ambiguous carries the same code; all 140 live names are unique on both sides. Polygon features that share a name are joined into one area before this rule (Vancouver publishes Strathcona in two pieces)
     - code: NAME_NOT_IN_GEOMETRY
       severity: reject
       rationale: an official-list name with no acceptable (unique, parseable) boundary feature; every one of the 140 live CSV names matches a GeoJSON feature

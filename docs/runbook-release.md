@@ -15,7 +15,7 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 ## Release
 1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.
 2. GitHub > Actions > the waiting run > **Review deployments** > `production` > **Approve and deploy**.
-3. Green means: deployed, the job ran, and the final count check passed. The run summary shows the counts and minutes.
+3. Green means: deployed, the job ran for every enabled city, and each final count check passed. Upload the zip of a new city before you approve. The run summary shows the counts and minutes.
 
 At most one full load a day. At a quota message, stop and try again the next day.
 

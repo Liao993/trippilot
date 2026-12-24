@@ -60,7 +60,11 @@ jobs:
         shell: bash
         run: |
           status=0
-          databricks bundle run -t prod pipeline > "$RUNNER_TEMP/run.log" 2>&1 || status=$?
+          pip install --quiet pyyaml
+          cities=$(python -c 'from src.common.city_registry import get_enabled_cities as e, load_city_registry as r; print(*e(r()))')
+          for city in $cities; do
+            databricks bundle run -t prod pipeline --params "city_id=$city" >> "$RUNNER_TEMP/run.log" 2>&1 || { status=$?; break; }
+          done
           {
             grep -E '^[a-z_]+: (loaded [0-9]+ rows|skipped)|^[a-z-]+ [0-9-]{10}: \{' "$RUNNER_TEMP/run.log" || true
             echo "Minutes: $((SECONDS / 60))"
