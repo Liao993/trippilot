@@ -81,7 +81,7 @@ cities:
     latitude: 45.5019
     longitude: -73.5674
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: ottawa
     slug: ottawa
     display_name: Ottawa
@@ -93,7 +93,7 @@ cities:
     latitude: 45.4215
     longitude: -75.6972
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: quebec-city
     slug: quebec-city
     display_name: Quebec City
@@ -105,7 +105,7 @@ cities:
     latitude: 46.8139
     longitude: -71.208
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: boston
     slug: boston
     display_name: Boston
@@ -117,7 +117,7 @@ cities:
     latitude: 42.3601
     longitude: -71.0589
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: chicago
     slug: chicago
     display_name: Chicago
@@ -129,7 +129,7 @@ cities:
     latitude: 41.8781
     longitude: -87.6298
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: san-francisco
     slug: san-francisco
     display_name: San Francisco
@@ -141,7 +141,7 @@ cities:
     latitude: 37.7749
     longitude: -122.4194
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: edinburgh
     slug: edinburgh
     display_name: Edinburgh
@@ -153,7 +153,7 @@ cities:
     latitude: 55.9533
     longitude: -3.1883
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: amsterdam
     slug: amsterdam
     display_name: Amsterdam
@@ -165,7 +165,7 @@ cities:
     latitude: 52.3676
     longitude: 4.9041
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: singapore
     slug: singapore
     display_name: Singapore
@@ -177,7 +177,7 @@ cities:
     latitude: 1.3521
     longitude: 103.8198
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: sydney
     slug: sydney
     display_name: Sydney
@@ -189,7 +189,7 @@ cities:
     latitude: -33.8688
     longitude: 151.2093
     batch: 2
-    enabled: false
+    enabled: true
   - city_id: los-angeles
     slug: los-angeles
     display_name: Los Angeles
