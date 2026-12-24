@@ -10,11 +10,12 @@ from pathlib import Path
 _FILE = globals().get("__file__") or sys.argv[0]
 sys.path.insert(0, str(Path(_FILE).resolve().parents[1]))
 
+from src.airbnb.city_files import unpack
 from src.airbnb.listings_silver import run_listings_silver_transform
 from src.airbnb.listings_validation import run_listings_validation
 from src.airbnb.loader import load_city, loaded_slice
 from src.airbnb.neighbourhoods_silver import run_neighbourhoods_silver
-from src.common.environment import resolve_table
+from src.common.environment import resolve_table, validate_catalog
 
 
 def find_count_problems(counts: dict[str, int]) -> list[str]:
@@ -66,8 +67,15 @@ def check(spark, catalog: str, city_id: str) -> None:
         raise AssertionError(f"Final check failed: {problems}")
 
 
+def load(spark, catalog: str, city_id: str) -> None:
+    """Unpack uploaded zips of the city, then load its newest files into Bronze."""
+    raw = f"/Volumes/{validate_catalog(catalog)}/raw"
+    unpack(f"{raw}/inbox", f"{raw}/airbnb", city_id)
+    load_city(spark, city_id, catalog)
+
+
 STEPS = {
-    "load": lambda spark, catalog, city: load_city(spark, city, catalog),
+    "load": load,
     "listings": run_listings_silver_transform,
     "validate": run_listings_validation,
     "neighbourhoods": run_neighbourhoods_silver,

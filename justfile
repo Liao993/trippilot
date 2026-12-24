@@ -20,3 +20,11 @@ check:
 # Run dbt against the sandbox, e.g. `just dbt run --select dim_neighbourhood`.
 dbt *args:
     python -m src.common.dbt_run {{args}}
+
+# Print the download links of a city from the saved "Get the Data" page.
+city-files city:
+    python -m src.airbnb.city_files links {{city}}
+
+# Check the downloaded files of a city and pack them into one zip.
+check-files city:
+    python -m src.airbnb.city_files check {{city}}
