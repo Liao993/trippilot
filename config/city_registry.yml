@@ -45,7 +45,7 @@ cities:
     latitude: 40.7128
     longitude: -74.006
     batch: 1
-    enabled: false
+    enabled: true
   - city_id: london
     slug: london
     display_name: London
@@ -57,7 +57,7 @@ cities:
     latitude: 51.5074
     longitude: -0.1278
     batch: 1
-    enabled: false
+    enabled: true
   - city_id: dublin
     slug: dublin
     display_name: Dublin
@@ -69,7 +69,7 @@ cities:
     latitude: 53.3498
     longitude: -6.2603
     batch: 1
-    enabled: false
+    enabled: true
   - city_id: montreal
     slug: montreal
     display_name: Montreal
