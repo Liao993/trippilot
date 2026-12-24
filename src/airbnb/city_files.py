@@ -25,7 +25,7 @@ from src.airbnb.loader import check_files, find_snapshot, load_datasets
 from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import repo_root
 
-DEFAULT_FOLDER = "~/Desktop/trippilot-source-files/airbnb"
+DEFAULT_FOLDER = repo_root() / "data" / "airbnb"
 MANIFEST = "manifest.json"
 # The publisher scrapes a city over a few days, starting on the snapshot date.
 SCRAPE_DAYS = 7

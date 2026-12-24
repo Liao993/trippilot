@@ -197,6 +197,11 @@ def test_a_batch_holds_only_the_cities_not_yet_released():
         city_files.targets(registry, "batch-2")
 
 
+def test_the_default_folder_is_the_ignored_data_folder():
+    assert city_files.DEFAULT_FOLDER == repo_root() / "data" / "airbnb"
+    assert "\n/data/\n" in (repo_root() / ".gitignore").read_text()
+
+
 def test_a_batch_check_names_every_bad_city_and_zips_the_good(
     tmp_path, monkeypatch, capsys
 ):
