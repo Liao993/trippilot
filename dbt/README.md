@@ -27,28 +27,25 @@ each under built-in and singular tests. No dbt packages are used.
 
 ## How to run
 
-The proven run path is the Databricks job **"F10.1 dbt build (test)"**
-(job id 407190079291523): a single dbt task on serverless compute with
-commands `dbt deps` and `dbt build --target test`. The task's source is
-this Git folder's working tree, and `profiles.yml` sits in the project
-root (the dbt task's default profiles directory when no SQL warehouse
-is selected on the task). Run it from the Jobs UI (Run now) or the Jobs
-API; each run writes only to the selected target.
+From the repo root:
+
+```bash
+just dbt run --select dim_neighbourhood   # test target (trippilot_test)
+just dbt build                            # models and tests
+```
+
+`just dbt` reads the `trippilot-dev` profile in `~/.databrickscfg` (set
+`DATABRICKS_CONFIG_PROFILE` to use another) and uses the workspace's only SQL
+warehouse. No address, ID or secret is stored in the repo. Set `DBT_SCHEMA`
+to build Gold models somewhere other than `gold`.
 
 Targets (in `profiles.yml`): `test` -> catalog `trippilot_test`, `dev` ->
-catalog `trippilot_dev`; both connect to the workspace's single SQL
-warehouse (Serverless Starter Warehouse). The token is never stored -
-it comes from the `DBT_ACCESS_TOKEN` env var Databricks injects for the
-job's run-as principal.
+catalog `trippilot_dev`. The robot account has no access to `trippilot_dev`.
 
 Before the first build in a catalog, reserve its schemas by running
 `notebooks/ops/setup_control_tables.py` in that mode (idempotent
 CREATE SCHEMA IF NOT EXISTS for `silver`, `gold` and, since F10.4,
 `staging`; also used for the dev catalog after approval).
-
-To run dbt locally from `dbt/`, supply a token in `DBT_ACCESS_TOKEN`
-(e.g. `DBT_ACCESS_TOKEN=... dbt build --target test`); `dbt parse`
-works offline with any placeholder value.
 
 ## Where the descriptions appear
 
@@ -67,33 +64,25 @@ warning, not a correction of the stated neighbourhood.
 
 ## CI check
 
-`.github/workflows/lint-test.yml` has a dedicated `dbt-parse` job
-(F10.4): it installs the pinned adapter from `requirements-dbt.txt`
-(dbt-databricks 1.13.1; separate file so the main job's pip-audit scope
-is unchanged) and runs `dbt parse --target test` with a dummy
-`DBT_ACCESS_TOKEN`. It never connects to the workspace - `dbt parse`
-only compiles profiles, models, macros and tests - and it must pass on
-every PR.
+CI runs `just check`, which includes `dbt parse --target test` with dummy
+values. It never connects to the workspace.
 
 ## Pinned versions
 
-- dbt-databricks: **1.13.1** (pinned in the job's serverless
-  environment, in `requirements-dbt.txt` for CI, and verified locally)
+- dbt-databricks: **1.13.1** (pinned in `requirements-dbt.txt`)
 - dbt Core: **1.12.7** (installed as the pinned adapter's dependency)
 
 ## Evidence
 
-- **F10.1 (2026-12-03, spike)**: first build through job 407190079291523
-  (run 787406097207231) - PASS=3 WARN=0 ERROR=0, staging view with
-  22,050 rows / 22,050 distinct keys; idempotent rerun (run
-  145856696190691) identical.
+- **F10.1 (2026-12-03, spike)**: first build through a Databricks job - PASS=3 WARN=0 ERROR=0, staging view with
+  22,050 rows / 22,050 distinct keys; idempotent rerun identical.
 - **F10.3 (2026-12-03, Gold models with tests)**: build through the
   same job - 42/42 PASS (4 gold tables, 3 staging views, 35 tests),
   WARN=0 ERROR=0; row counts fct 22,050 / dim 140 / neighbourhood
   profile 140 / city profile 1; idempotent second run with identical
   xxhash64 checksums.
-- **F10.4 (2026-12-03, docs & CI)**: dbt build through the same job
-  (runs 915304860657753, 909379726844230, 97435926829919) - each
+- **F10.4 (2026-12-03, docs & CI)**: dbt build through the same job -
+  each
   42/42 PASS WARN=0 ERROR=0; every Gold table shows its table comment
   and every column its comment (29/29, 5/5, 17/17, 12/12 columns;
   DESCRIBE TABLE EXTENDED); staging views moved to

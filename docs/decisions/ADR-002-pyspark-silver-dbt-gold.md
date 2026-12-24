@@ -1,6 +1,6 @@
 # ADR-002: Use PySpark up to Silver and dbt for Gold
 
-Status: Accepted, 2026-12-03 (recorded 2026-12-22)
+Status: Accepted, 2026-12-03 (recorded 2026-12-22). The run path (a Databricks job) is replaced by [ADR-012](ADR-012-robot-account-and-local-runs.md).
 Feature: F09 Listings Silver (PR [#38](https://github.com/Liao993/trippilot/pull/38)) and F10 Gold products (PRs [#45](https://github.com/Liao993/trippilot/pull/45), [#48](https://github.com/Liao993/trippilot/pull/48))
 
 ## Context
