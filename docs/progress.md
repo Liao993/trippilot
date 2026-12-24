@@ -1,7 +1,7 @@
 # Progress
 
 **Now:** F11, cleanup and local setup. Step 1, the repo cleanup, is done.
-**Next:** F11 steps 12 and 13: the coding agent files and hooks, then the Spark tests. The project now runs from the owner's Mac with a sandbox login.
+**Next:** F11 review. The project now runs from the owner's Mac with a sandbox login.
 **Blocked:** nothing.
 
 What exists and why: [architecture.md](architecture.md). Row counts are in the [README](../README.md).

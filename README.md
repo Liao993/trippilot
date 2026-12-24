@@ -79,7 +79,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 | `src/quality/` | Contract loader and config validation (CI + runtime gate) |
 | `notebooks/` | Ops (acquire, setup, coverage) and per-product Bronze/Silver runbooks |
 | `dbt/` | dbt project: staging views, Gold models, tests, docs (see `dbt/README.md`) |
-| `tests/` | pytest suite (Spark tests are skipped without a Spark session) |
+| `tests/` | pytest suite (Spark tests run locally; a few need Databricks-only functions) |
 | `docs/` | Architecture, decision records, progress |
 | `.github/workflows/lint-test.yml` | `just check`, pip-audit, Gitleaks |
 
