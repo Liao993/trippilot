@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.databrickscfg)",
+      "Edit(~/.databrickscfg)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(databricks auth login *)",
+      "Bash(databricks auth token *)",
+      "Bash(databricks auth env *)",
+      "Bash(databricks configure *)",
+      "Bash(git push --force *)",
+      "Bash(git push origin main *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|NotebookEdit|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
