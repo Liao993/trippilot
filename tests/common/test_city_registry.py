@@ -24,7 +24,9 @@ from src.common.city_registry import (
     find_registry_problems,
     get_city,
     get_enabled_cities,
+    load_city_registry,
 )
+from src.common.environment import repo_root
 
 
 def _entry(**overrides):
@@ -177,3 +179,10 @@ def test_registry_problems_reports_duplicate_slugs():
     problems = find_registry_problems(registry)
 
     assert any("duplicate slug" in problem for problem in problems)
+
+
+def test_the_thirty_cities_of_three_batches_are_complete():
+    cities = load_city_registry(repo_root())["cities"]
+    assert [sum(c["batch"] == n for c in cities) for n in (1, 2, 3)] == [5, 10, 15]
+    for city in cities:
+        assert {"currency", "latitude", "longitude", "country_name"} <= city.keys()

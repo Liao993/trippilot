@@ -146,3 +146,66 @@ def test_a_damaged_zip_member_lands_nothing(tmp_path):
     with pytest.raises(ValueError, match="hash"):
         city_files.unpack(inbox, raw, "vancouver")
     assert not raw.exists()
+
+
+def page(tmp_path, city_path, *dates):
+    links = "".join(
+        f'<a href="https://data.insideairbnb.com/{city_path}/{date}/{part}">x</a>'
+        for date in dates
+        for part in (
+            "data/listings.csv.gz",
+            "visualisations/neighbourhoods.csv",
+            "visualisations/neighbourhoods.geojson",
+        )
+    )
+    (tmp_path / "Get the Data.html").write_text(links, encoding="utf-8")
+
+
+def test_a_region_with_accents_is_found_and_printed_clickable(tmp_path):
+    page(tmp_path, "japan/kant\u014d/tokyo", "2026-09-25")
+
+    date, links = city_files.city_links(tmp_path, "tokyo")
+
+    assert date == "2026-09-25"
+    assert all("/japan/kant%C5%8D/tokyo/" in link for link in links)
+
+
+@pytest.mark.parametrize(
+    "dates, expected",
+    [
+        (("2026-09-14", "2026-12-15"), "2026-09-14"),
+        (("2026-03-10", "2026-06-28"), "2026-06-28"),
+        (("2026-06-01", "2026-10-02"), "2026-10-02"),
+    ],
+)
+def test_the_quarter_is_preferred_then_the_closest_date(tmp_path, dates, expected):
+    page(tmp_path, "canada/bc/vancouver", *dates)
+    assert city_files.city_links(tmp_path, "vancouver", "2026-Q3")[0] == expected
+
+
+def test_a_batch_holds_only_the_cities_not_yet_released():
+    registry = {
+        "cities": [
+            {"city_id": "toronto", "batch": 1, "enabled": True},
+            {"city_id": "london", "batch": 1, "enabled": False},
+            {"city_id": "paris", "batch": 3, "enabled": False},
+        ]
+    }
+    assert city_files.targets(registry, "batch-1") == ["london"]
+    assert city_files.targets(registry, "paris") == ["paris"]
+    with pytest.raises(ValueError, match="batch-2"):
+        city_files.targets(registry, "batch-2")
+
+
+def test_a_batch_check_names_every_bad_city_and_zips_the_good(
+    tmp_path, monkeypatch, capsys
+):
+    write_city(tmp_path / "vancouver" / "2026-09-17")
+    monkeypatch.setattr(city_files, "targets", lambda r, t: ["london", "vancouver"])
+    monkeypatch.setenv("TRIPPILOT_SOURCE_FILES", str(tmp_path))
+
+    with pytest.raises(SystemExit, match="london"):
+        city_files.main(["check", "batch-1"])
+
+    assert (tmp_path / "vancouver-2026-09-17.zip").exists()
+    assert "vancouver: 3 files OK" in capsys.readouterr().out
