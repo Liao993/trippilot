@@ -1,6 +1,6 @@
 # ADR-007: Track files, availability and loads in three tables
 
-Status: Accepted, 2026-11-23 (recorded 2026-12-22)
+Status: Superseded by [ADR-013](ADR-013-one-load-log.md), 2026-12-23
 Feature: F04 (PR [#16](https://github.com/Liao993/trippilot/pull/16)), F07.3 (PR [#34](https://github.com/Liao993/trippilot/pull/34)) and F07.4 (PR [#35](https://github.com/Liao993/trippilot/pull/35))
 
 ## Context

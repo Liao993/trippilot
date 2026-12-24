@@ -45,20 +45,17 @@ from src.airbnb.listings_silver import (
     BRONZE_QUALITY_COLUMNS,
     DETAILED_LISTINGS_SOURCE_COLUMNS,
     SILVER_CONTRACT_PATH,
-    SILVER_DATASET,
     column_specs,
     expected_bronze_columns,
     load_silver_rules,
     normalize_listings_bronze,
-    resolve_silver_slice_identity,
 )
-from src.common.control_plane import load_city_registry, load_project_config
+from src.common.city_registry import load_city_registry
 from src.common.provenance import PROVENANCE_COLUMNS
 
 RULES = load_silver_rules(ROOT)
 SPECS = column_specs(RULES)
 REGISTRY = load_city_registry(ROOT)
-PROJECT_CONFIG = load_project_config(ROOT)
 
 
 # ---------------------------------------------------------------------
@@ -322,126 +319,6 @@ def test_column_specs_require_declared_issues_column():
     rules["normalization"]["issues_column"] = "issues"
     with pytest.raises(ValueError, match="issues_column"):
         column_specs(rules)
-
-
-# ---------------------------------------------------------------------
-# Silver slice identity resolution (pure)
-# ---------------------------------------------------------------------
-
-
-def _ingestion_row(**overrides):
-    row = {
-        "city": "toronto",
-        "dataset": SILVER_DATASET,
-        "status": "success",
-        "source_file_id": "sfid-1",
-        "snapshot_date": "2026-09-16",
-        "completed_at_utc": "2026-11-24T01:00:00+00:00",
-    }
-    row.update(overrides)
-    return row
-
-
-def _resolve(rows, **kwargs):
-    return resolve_silver_slice_identity(
-        PROJECT_CONFIG, REGISTRY, rows, kwargs.pop("city_id", "toronto"), **kwargs
-    )
-
-
-def test_identity_picks_latest_successful_run():
-    identity = _resolve(
-        [
-            _ingestion_row(),
-            _ingestion_row(
-                source_file_id="sfid-2",
-                snapshot_date="2026-10-15",
-                completed_at_utc="2026-11-25T02:00:00+00:00",
-            ),
-            _ingestion_row(
-                status="failed",
-                source_file_id="sfid-3",
-                snapshot_date="2026-10-15",
-                completed_at_utc="2026-11-26T03:00:00+00:00",
-            ),
-        ]
-    )
-    assert identity == {
-        "city_id": "toronto",
-        "dataset": "listings",
-        "snapshot_date": "2026-10-15",
-        "source_file_id": "sfid-2",
-    }
-
-
-def test_identity_explicit_source_file_id_overrides_latest():
-    rows = [
-        _ingestion_row(),
-        _ingestion_row(
-            source_file_id="sfid-2",
-            snapshot_date="2026-10-15",
-            completed_at_utc="2026-11-25T02:00:00+00:00",
-        ),
-    ]
-    identity = _resolve(rows, source_file_id="sfid-1")
-    assert identity["source_file_id"] == "sfid-1"
-    assert identity["snapshot_date"] == "2026-09-16"
-
-
-def test_identity_explicit_source_file_id_must_be_a_success():
-    rows = [_ingestion_row(status="failed", source_file_id="sfid-9")]
-    with pytest.raises(ValueError, match="no successful Bronze run"):
-        _resolve(rows, source_file_id="sfid-9")
-
-
-def test_identity_unknown_source_file_id_raises():
-    rows = [_ingestion_row()]
-    with pytest.raises(ValueError, match="no successful Bronze run"):
-        _resolve(rows, source_file_id="sfid-does-not-exist")
-
-
-def test_identity_requires_a_successful_run():
-    with pytest.raises(ValueError, match="no successful Bronze run"):
-        _resolve([])
-    with pytest.raises(ValueError, match="no successful Bronze run"):
-        _resolve([_ingestion_row(status="failed")])
-
-
-def test_identity_ignores_incomplete_success_rows():
-    rows = [
-        _ingestion_row(source_file_id=""),
-        _ingestion_row(snapshot_date=None),
-        _ingestion_row(
-            source_file_id="sfid-2",
-            snapshot_date="2026-10-15",
-            completed_at_utc="2026-11-25T02:00:00+00:00",
-        ),
-    ]
-    assert _resolve(rows)["source_file_id"] == "sfid-2"
-
-
-def test_identity_scopes_rows_to_city_and_dataset():
-    rows = [
-        _ingestion_row(city="montreal", source_file_id="sfid-other"),
-        _ingestion_row(dataset="calendar", source_file_id="sfid-other"),
-        _ingestion_row(
-            source_file_id="sfid-1",
-            snapshot_date="2026-09-16",
-            completed_at_utc="2026-11-24T01:00:00+00:00",
-        ),
-    ]
-    assert _resolve(rows)["source_file_id"] == "sfid-1"
-
-
-def test_identity_rejects_unregistered_slice():
-    with pytest.raises(ValueError, match="not a registered, enabled city/dataset"):
-        _resolve([_ingestion_row()], city_id="nowhere")
-    with pytest.raises(ValueError, match="not a registered, enabled city/dataset"):
-        _resolve([_ingestion_row()], dataset="not_a_dataset_tag")
-
-
-def test_identity_requires_city_id():
-    with pytest.raises(ValueError, match="city_id"):
-        resolve_silver_slice_identity(PROJECT_CONFIG, REGISTRY, [], "")
 
 
 # ---------------------------------------------------------------------

@@ -22,9 +22,6 @@ through ``resolve_table`` / ``resolve_tables``.
 
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
-
-from src.common.run_controls import should_load
 
 
 def repo_root() -> Path:
@@ -53,24 +50,8 @@ TEST_CATALOG = "trippilot_test"
 # every entry into the TEST_CATALOG with the same schema/table names.
 LIVE_TABLES = {
     "bronze": "trippilot_dev.bronze.airbnb_listings_bronze",
-    "quality_results": "trippilot_dev.ops.quality_results",
-    # The former "exclusion" key was removed in the pre-F07 cleanup: it
-    # pointed at a placeholder table (ops.exclusion) that was never
-    # created. A feature that needs it should create the table
-    # populated and re-add the key here.
-    "source_manifest": "trippilot_dev.ops.source_file_manifest",
-    # F07.3: evidence-backed availability ledger for expected assets
-    # that the source did not publish (never a duplicate of the
-    # manifest, which only records acquired files).
-    "source_availability": "trippilot_dev.ops.source_file_availability",
-    # F07.4: ONE shared ingestion manifest per environment. Every
-    # dataset records its run outcomes here (one row per source file
-    # per ingestion run); the per-dataset control tables were retired
-    # after their history was migrated.
-    "ingestion_manifest": "trippilot_dev.ops.ingestion_manifest",
-    # F06.2: a separate Bronze data product for the reviews dataset -
-    # never conflated with the listings table.
-    "reviews_bronze": "trippilot_dev.bronze.airbnb_reviews_bronze",
+    # F12: one row per city, snapshot and dataset (src/airbnb/loader.py).
+    "load_log": "trippilot_dev.bronze.load_log",
     # F07.2: two more separate Bronze data products - the neighbourhood
     # CSV/GeoJSON assets are never conflated with the detailed facts
     # tables above.
@@ -137,7 +118,7 @@ def resolve_table(logical_name: str, run_mode: str) -> str:
     Resolve one logical table name to a fully qualified table name.
 
     Args:
-        logical_name: Key in LIVE_TABLES, such as "bronze" or "quality_results".
+        logical_name: Key in LIVE_TABLES, such as "bronze" or "load_log".
         run_mode: "test" or "live".
 
     Returns:
@@ -233,60 +214,3 @@ def validate_destinations(run_mode: str, tables: Mapping[str, str]) -> dict[str,
         except ValueError as error:
             raise ValueError(f"{key}: {error}") from error
     return dict(tables)
-
-
-def validate_force_reload(force_reload: Any) -> bool:
-    """
-    Coerce the force-reload setting to a boolean.
-
-    Accepts booleans and the widget strings "true" / "false".
-
-    Raises:
-        ValueError: When the value is not a recognized setting.
-    """
-    if isinstance(force_reload, bool):
-        return force_reload
-
-    normalized = str(force_reload).strip().lower()
-
-    if normalized == "true":
-        return True
-    if normalized == "false":
-        return False
-
-    raise ValueError(
-        f"Unknown force-reload value: {force_reload!r}. Expected 'true' or 'false'."
-    )
-
-
-def decide_should_run(
-    force_reload: Any,
-    existing_controls: list[dict[str, Any]],
-    city: str,
-    snapshot_date: str,
-) -> bool:
-    """
-    Combine the force-reload setting with the normal rerun rule.
-
-    Rules:
-    - Always run when force reload is enabled.
-    - Otherwise defer to should_load: run when there is no successful
-      load for this city/snapshot, skip when one exists.
-
-    Args:
-        force_reload: Force-reload setting (bool or "true"/"false").
-        existing_controls: Existing control records from the control table.
-        city: City being ingested, such as "toronto".
-        snapshot_date: Source snapshot date, such as "2026-09-16".
-
-    Returns:
-        True when ingestion should run, False when it should skip.
-    """
-    if validate_force_reload(force_reload):
-        return True
-
-    return should_load(
-        existing_controls=existing_controls,
-        city=city,
-        snapshot_date=snapshot_date,
-    )

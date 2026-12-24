@@ -2,8 +2,7 @@
 Unit tests for run-mode isolation and table-name resolution.
 
 These tests check exact rules: test mode must never resolve a development
-table, live mode must resolve the development tables, and run-control
-decisions must combine force reload with the skip-if-successful rule.
+table, live mode must resolve the development tables.
 """
 
 import sys
@@ -30,10 +29,8 @@ import pytest
 
 from src.common.environment import (
     LIVE_TABLES,
-    decide_should_run,
     resolve_table,
     resolve_tables,
-    validate_force_reload,
     validate_run_mode,
 )
 
@@ -89,48 +86,22 @@ def test_tables_resolve_individually_per_mode():
     assert resolve_table("bronze", "test") == (
         "trippilot_test.bronze.airbnb_listings_bronze"
     )
-    assert resolve_table("quality_results", "test") == (
-        "trippilot_test.ops.quality_results"
-    )
-    assert resolve_table("source_manifest", "test") == (
-        "trippilot_test.ops.source_file_manifest"
-    )
-    assert resolve_table("source_availability", "test") == (
-        "trippilot_test.ops.source_file_availability"
-    )
-    assert resolve_table("reviews_bronze", "test") == (
-        "trippilot_test.bronze.airbnb_reviews_bronze"
-    )
+    assert resolve_table("load_log", "test") == "trippilot_test.bronze.load_log"
     assert resolve_table("neighbourhoods_bronze", "test") == (
         "trippilot_test.bronze.airbnb_neighbourhoods_bronze"
     )
     assert resolve_table("neighbourhood_geometry_bronze", "test") == (
         "trippilot_test.bronze.airbnb_neighbourhood_geometry_bronze"
     )
-    assert resolve_table("ingestion_manifest", "test") == (
-        "trippilot_test.ops.ingestion_manifest"
-    )
 
     assert resolve_table("bronze", "live") == (
         "trippilot_dev.bronze.airbnb_listings_bronze"
-    )
-    assert resolve_table("source_manifest", "live") == (
-        "trippilot_dev.ops.source_file_manifest"
-    )
-    assert resolve_table("source_availability", "live") == (
-        "trippilot_dev.ops.source_file_availability"
-    )
-    assert resolve_table("reviews_bronze", "live") == (
-        "trippilot_dev.bronze.airbnb_reviews_bronze"
     )
     assert resolve_table("neighbourhoods_bronze", "live") == (
         "trippilot_dev.bronze.airbnb_neighbourhoods_bronze"
     )
     assert resolve_table("neighbourhood_geometry_bronze", "live") == (
         "trippilot_dev.bronze.airbnb_neighbourhood_geometry_bronze"
-    )
-    assert resolve_table("ingestion_manifest", "live") == (
-        "trippilot_dev.ops.ingestion_manifest"
     )
 
 
@@ -145,58 +116,4 @@ def test_live_table_keys_use_configured_schemas():
     for table in LIVE_TABLES.values():
         catalog, schema, _table = table.split(".")
         assert catalog == "trippilot_dev"
-        assert schema in {"bronze", "silver", "ops"}
-
-
-def test_force_reload_accepts_bools_and_widget_strings():
-    assert validate_force_reload(True) is True
-    assert validate_force_reload(False) is False
-    assert validate_force_reload("true") is True
-    assert validate_force_reload("false") is False
-
-
-def test_force_reload_rejects_unknown_values():
-    with pytest.raises(ValueError):
-        validate_force_reload("yes")
-
-
-def test_decide_should_run_without_controls():
-    assert decide_should_run(False, [], "toronto", "2026-09-16") is True
-    assert decide_should_run("false", [], "toronto", "2026-09-16") is True
-
-
-def test_decide_should_run_skips_after_successful_load():
-    controls = [
-        {
-            "city": "toronto",
-            "snapshot_date": "2026-09-16",
-            "status": "success",
-        }
-    ]
-
-    assert decide_should_run(False, controls, "toronto", "2026-09-16") is False
-
-
-def test_decide_should_run_force_reload_overrides_success():
-    controls = [
-        {
-            "city": "toronto",
-            "snapshot_date": "2026-09-16",
-            "status": "success",
-        }
-    ]
-
-    assert decide_should_run(True, controls, "toronto", "2026-09-16") is True
-    assert decide_should_run("true", controls, "toronto", "2026-09-16") is True
-
-
-def test_decide_should_run_runs_again_after_failure():
-    controls = [
-        {
-            "city": "toronto",
-            "snapshot_date": "2026-09-16",
-            "status": "failed",
-        }
-    ]
-
-    assert decide_should_run(False, controls, "toronto", "2026-09-16") is True
+        assert schema in {"bronze", "silver"}

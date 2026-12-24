@@ -10,55 +10,25 @@ databricks:
     # the F07.4 cleanup; F09 rebuilds the stage from scratch here, and
     # F10.2 adds the neighbourhood reference & geometry products.
     silver: silver
-    # Reserved (F10.1) for dbt Gold models: the reserved-schema setup in
-    # notebooks/ops/setup_control_tables.py creates {catalog}.gold; dbt
-    # models write there. No Gold tables exist until F10.3.
+    # dbt creates the gold and staging schemas.
     gold: gold
-    # Reserved (F10.4) for the dbt staging views: models configured
-    # with +schema: staging materialize in {catalog}.staging through
-    # the project's generate_schema_name macro (never "gold_staging");
-    # reserved alongside silver and gold by
-    # notebooks/ops/setup_control_tables.py.
     staging: staging
-  volumes:
-    source_files: /Volumes/trippilot_dev/bronze/source_files
 
 sources:
-  # City/dataset source registry (F08.2). City keys are immutable
-  # city_ids registered in config/city_registry.yml, which is also
-  # the ONLY place city enablement lives - an 'enabled' flag here is
-  # a configuration error. Dataset keys are the controlled ingestion
-  # tags from src/common/ingestion_manifest.py. Each dataset's exact
-  # landed object is resolved from the source manifest
-  # (ops.source_file_manifest) by identity + dataset tag, never from a
-  # path here: snapshot dates and file identities are per-file
-  # registration state, not project configuration. The
-  # required_identifier values mirror the Bronze contracts' key
-  # fields.
+  # The files every city has. A new city needs only its entry in
+  # config/city_registry.yml. Files live at
+  # /Volumes/<catalog>/raw/airbnb/<city>/<date>/<file>, and each dataset
+  # has its rules in contracts/airbnb/bronze_<dataset>.yml.
   airbnb:
     provider: insideairbnb
     source_url: https://insideairbnb.com/get-the-data/
-    cities:
-      toronto:
-        datasets:
-          listings:
-            file: listings.csv.gz
-            file_type: csv.gz
-            required_identifier: id
-          reviews:
-            file: reviews.csv.gz
-            file_type: csv.gz
-            required_identifier: id
-          # F07.1/F07.2: the neighbourhood reference files are
-          # registered per-file in the source manifest (distinct
-          # file_type + content hash); these entries record their
-          # dataset identity and key fields only. The calendar and the
-          # two summary files are not loaded (removed in F11).
-          neighbourhoods:
-            file: neighbourhoods.csv
-            file_type: csv
-            required_identifier: neighbourhood
-          neighbourhood_geometry:
-            file: neighbourhoods.geojson
-            file_type: geojson
-            required_identifier: neighbourhood
+    datasets:
+      listings:
+        file: listings.csv.gz
+        table_key: bronze
+      neighbourhoods:
+        file: neighbourhoods.csv
+        table_key: neighbourhoods_bronze
+      neighbourhood_geometry:
+        file: neighbourhoods.geojson
+        table_key: neighbourhood_geometry_bronze

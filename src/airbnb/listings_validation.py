@@ -26,14 +26,13 @@ copies rejected as ``DUPLICATE_EXACT``; a group with differing
 * The classification is deterministic - rerunning the same slice
   replaces both outputs with identical data.
 
-The slice is selected by landed identity exactly like F09.1 (the
-unified ingestion manifest's latest successful Bronze run for the
-city/dataset, or an explicit ``source_file_id``), and both outputs
+The slice is the newest successful load in the load log, as in F09.1,
+and both outputs
 are written with the same atomic ``replaceWhere`` city/snapshot
 boundary Bronze and Silver use.
 
 The pyspark imports stay inside the functions so CI can import this
-module for the pure helpers without pyspark - the bronze_flow.py /
+module for the pure helpers without pyspark - the loader.py /
 listings_silver.py pattern.
 """
 
@@ -43,20 +42,15 @@ from src.airbnb.ingestion import write_snapshot
 from src.airbnb.listings_silver import (
     column_specs,
     load_silver_rules,
-    resolve_silver_slice_identity,
 )
-from src.common.control_plane import (
-    get_city,
-    load_city_registry,
-    load_project_config,
-)
+from src.airbnb.loader import loaded_slice
+from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
     repo_root,
     resolve_table,
     validate_destination,
     validate_run_mode,
 )
-from src.common.ingestion_manifest import IngestionManifestStore
 from src.quality.contract_loader import get_table_rules, load_contract
 
 VALIDATION_CONTRACT_PATH = "contracts/airbnb/silver_listings_validation.yml"
@@ -507,7 +501,6 @@ def run_listings_validation(
     spark,
     run_mode: str = "test",
     city_id: str = "toronto",
-    source_file_id: str | None = None,
 ) -> dict[str, Any]:
     """Run the complete F09.2 classification over one Silver slice.
 
@@ -530,30 +523,19 @@ def run_listings_validation(
     rejected_table = validate_destination(
         resolve_table(REJECTED_TABLE_KEY, run_mode), run_mode
     )
-    ingestion_manifest_table = resolve_table("ingestion_manifest", run_mode)
 
     root = repo_root()
     silver_rules = load_silver_rules(root)
     rules = load_validation_rules(root)
 
     registry = load_city_registry(root)
-    project_config = load_project_config(root)
     city = get_city(registry, city_id)
     if city is None or city.get("enabled") is not True:
         raise ValueError(
             f"city {city_id!r} is not registered and enabled in the city registry"
         )
 
-    ingestion_store = IngestionManifestStore(ingestion_manifest_table, spark=spark)
-    ingestion_rows = ingestion_store.list_for_city_dataset(city_id, SILVER_DATASET)
-    identity = resolve_silver_slice_identity(
-        project_config,
-        registry,
-        ingestion_rows,
-        city_id,
-        SILVER_DATASET,
-        source_file_id,
-    )
+    identity = loaded_slice(spark, run_mode, city_id, SILVER_DATASET)
 
     print(f"Silver source:   {silver_table}")
     print(
@@ -573,8 +555,8 @@ def run_listings_validation(
     silver_rows = silver_df.count()
     if silver_rows == 0:
         raise ValueError(
-            "The selected Silver slice contains no rows; the ingestion "
-            "manifest and the Silver table disagree - run the F09.1 "
+            "The selected Silver slice contains no rows; the "
+            "load log and the Silver table disagree - run the F09.1 "
             "normalization for this slice first."
         )
 

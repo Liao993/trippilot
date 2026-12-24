@@ -14,7 +14,6 @@ from typing import Any
 import yaml
 
 from src.common.city_registry import find_registry_problems
-from src.common.source_manifest import SUPPORTED_FILE_TYPES
 from src.quality.contract_loader import get_table_rules, load_contract
 
 # The populated files this validation covers, mapped to their validators.
@@ -27,7 +26,6 @@ CONFIG_FILES: dict[str, str] = {
     "config/project.yml": "project",
     "config/city_registry.yml": "city_registry",
     "contracts/airbnb/bronze_listings.yml": "bronze_contract",
-    "contracts/airbnb/bronze_reviews.yml": "bronze_contract",
     "contracts/airbnb/bronze_neighbourhoods.yml": "bronze_contract",
     "contracts/airbnb/bronze_neighbourhood_geometry.yml": "bronze_contract",
     # F09.1: the normalized detailed-listings Silver contract.
@@ -36,15 +34,13 @@ CONFIG_FILES: dict[str, str] = {
     "contracts/airbnb/silver_listings_validation.yml": "silver_validation_contract",
     # F10.2: the neighbourhood reference & geometry Silver contract.
     "contracts/airbnb/silver_neighbourhoods.yml": "silver_neighbourhood_contract",
-    "contracts/ops/source_file_manifest.yml": "source_manifest_contract",
 }
 
 # Each Bronze contract file carries exactly one top-level rules key named
-# after its table (bronze_listings, bronze_reviews); the
+# after its table (bronze_listings); the
 # shared validator needs to know which key to read (F06.1).
 BRONZE_CONTRACT_RULES_KEYS: dict[str, str] = {
     "contracts/airbnb/bronze_listings.yml": "bronze_listings",
-    "contracts/airbnb/bronze_reviews.yml": "bronze_reviews",
     "contracts/airbnb/bronze_neighbourhoods.yml": "bronze_neighbourhoods",
     "contracts/airbnb/bronze_neighbourhood_geometry.yml": (
         "bronze_neighbourhood_geometry"
@@ -123,13 +119,7 @@ def _is_nonempty_string_list(value: Any) -> bool:
 
 
 def _validate_sources_section(sources: dict[str, Any], label: str) -> list[str]:
-    """Check the per-family city/dataset source registry (F08.2).
-
-    City keys are immutable city_ids registered in
-    config/city_registry.yml (cross-checked separately in
-    validate_config_files, which sees both files). City enablement is
-    owned by the registry, so an 'enabled' flag here is an error.
-    """
+    """Check each source family and the files every city has."""
     errors: list[str] = []
     for family_name, family in sources.items():
         family_label = f"{label}: sources.{family_name}"
@@ -145,61 +135,16 @@ def _validate_sources_section(sources: dict[str, Any], label: str) -> list[str]:
             errors.append(
                 f"{family_label}.source_url must be an official https:// or http:// URL"
             )
-        cities = family.get("cities")
-        if not isinstance(cities, dict) or len(cities) == 0:
-            errors.append(
-                f"{family_label}.cities must be a non-empty mapping keyed by "
-                "registered city_id"
-            )
+        datasets = family.get("datasets")
+        if not isinstance(datasets, dict) or len(datasets) == 0:
+            errors.append(f"{family_label}.datasets must be a non-empty mapping")
             continue
-        for city_id, city in cities.items():
-            city_label = f"{family_label}.cities.{city_id}"
-            if not isinstance(city, dict):
-                errors.append(f"{city_label} must be a mapping")
-                continue
-            if "enabled" in city:
-                errors.append(
-                    f"{city_label}: city enablement lives ONLY in "
-                    "config/city_registry.yml; remove the 'enabled' flag "
-                    "from project.yml"
-                )
-            datasets = city.get("datasets")
-            if not isinstance(datasets, dict) or len(datasets) == 0:
-                errors.append(
-                    f"{city_label}.datasets must be a non-empty mapping of "
-                    "controlled dataset tags"
-                )
-                continue
-            for dataset, spec in datasets.items():
-                dataset_label = f"{city_label}.datasets.{dataset}"
-                if not isinstance(spec, dict):
-                    errors.append(f"{dataset_label} must be a mapping")
-                    continue
-                if not _is_nonempty_string(spec.get("file")):
-                    errors.append(f"{dataset_label}.file must be a non-empty string")
-                file_type = spec.get("file_type")
-                if (
-                    not _is_nonempty_string(file_type)
-                    or str(file_type) not in SUPPORTED_FILE_TYPES
-                ):
+        for dataset, spec in datasets.items():
+            for key in ("file", "table_key"):
+                if not isinstance(spec, dict) or not _is_nonempty_string(spec.get(key)):
                     errors.append(
-                        f"{dataset_label}.file_type must be one of the "
-                        f"supported file types {SUPPORTED_FILE_TYPES}"
-                    )
-                if not _is_nonempty_string(spec.get("required_identifier")):
-                    errors.append(
-                        f"{dataset_label}.required_identifier must be a "
+                        f"{family_label}.datasets.{dataset}.{key} must be a "
                         "non-empty string"
-                    )
-                if (
-                    _is_nonempty_string(spec.get("file"))
-                    and _is_nonempty_string(file_type)
-                    and str(file_type) in SUPPORTED_FILE_TYPES
-                    and not str(spec["file"]).endswith(f".{file_type}")
-                ):
-                    errors.append(
-                        f"{dataset_label}.file {spec['file']!r} does not end "
-                        f"with the declared file_type {file_type!r}"
                     )
     return errors
 
@@ -236,41 +181,6 @@ def validate_project_config(
     return errors
 
 
-def validate_source_city_registration(
-    project_content: dict[str, Any],
-    registry_content: dict[str, Any],
-    label: str = "config/project.yml",
-    registry_label: str = "config/city_registry.yml",
-) -> list[str]:
-    """Cross-check project.yml source cities against the registry (F08.2).
-
-    Every sources.<family>.cities key must be an immutable city_id
-    registered in config/city_registry.yml; a city that is only in
-    project.yml can never be ingested, and its datasets would silently
-    detach from the registry's enablement and metadata.
-    """
-    errors: list[str] = []
-    cities = registry_content.get("cities")
-    registered = {
-        entry.get("city_id")
-        for entry in (cities or [])
-        if isinstance(entry, dict) and _is_nonempty_string(entry.get("city_id"))
-    }
-    sources = project_content.get("sources")
-    if not isinstance(sources, dict):
-        return errors
-    for family_name, family in sources.items():
-        if not isinstance(family, dict) or not isinstance(family.get("cities"), dict):
-            continue
-        for city_id in family["cities"]:
-            if city_id not in registered:
-                errors.append(
-                    f"{label}: sources.{family_name}.cities.{city_id} is not a "
-                    f"city_id registered in {registry_label}"
-                )
-    return errors
-
-
 def validate_city_registry(
     content: dict[str, Any],
     label: str = "config/city_registry.yml",
@@ -291,8 +201,7 @@ def validate_bronze_contract(
 ) -> list[str]:
     """Check the table, source and column information of a Bronze contract.
 
-    rules_key is the contract's single top-level key (bronze_listings,
-    bronze_reviews); each file is validated against its
+    rules_key is the contract's single top-level key (bronze_listings); each file is validated against its
     own key so the error messages name the table that failed.
     """
     try:
@@ -691,35 +600,6 @@ def validate_silver_validation_contract(
     return errors
 
 
-MANIFEST_REQUIRED_FIELDS = (
-    "source_file_id",
-    "source_family",
-    "source_entity_id",
-    "source_version",
-    "file_type",
-    "source_url",
-    "retrieved_at_utc",
-    "file_hash_sha256",
-    "byte_size",
-    "schema_version",
-    "license",
-    "attribution",
-    "source_path",
-    "run_id",
-    "processing_state",
-)
-# Optional manifest fields, cross-checked against the contract: the
-# dataset tag (F08.4) and the classified failure reason (F07.3-T01)
-# join the optional operational fields; all must stay required: false.
-MANIFEST_OPTIONAL_FIELDS = (
-    "dataset",
-    "landing_path",
-    "error_message",
-    "error_type",
-)
-MANIFEST_CONTROLLED_STATES = ("registered", "validated", "landed", "failed")
-
-
 # F10.2: the neighbourhood reference & geometry Silver contract. The
 # joint product pairs two named inputs on the trimmed name, so its
 # columns declare BOTH 'from' (the side or stage) and, when the value
@@ -956,86 +836,6 @@ def validate_silver_neighbourhood_contract(
     return errors
 
 
-def validate_source_manifest_contract(
-    content: dict[str, Any],
-    label: str = "contracts/ops/source_file_manifest.yml",
-) -> list[str]:
-    """Check the states, transitions, file types and fields of the manifest contract."""
-    errors: list[str] = []
-
-    states = content.get("states")
-    if not _is_nonempty_string_list(states):
-        errors.append(f"{label}: 'states' must be a non-empty list of strings")
-        states = []
-    else:
-        for state in MANIFEST_CONTROLLED_STATES:
-            if state not in states:
-                errors.append(
-                    f"{label}: 'states' must contain the controlled state {state!r}"
-                )
-
-    transitions = content.get("valid_transitions")
-    if not isinstance(transitions, dict) or len(transitions) == 0:
-        errors.append(f"{label}: 'valid_transitions' must be a non-empty mapping")
-    else:
-        for from_state, to_states in transitions.items():
-            if from_state not in states:
-                errors.append(
-                    f"{label}: 'valid_transitions' key {from_state!r} is not a known state"
-                )
-            if not isinstance(to_states, list):
-                errors.append(
-                    f"{label}: 'valid_transitions.{from_state}' must be a list of states"
-                )
-                continue
-            for to_state in to_states:
-                if to_state not in states:
-                    errors.append(
-                        f"{label}: 'valid_transitions.{from_state}' names unknown "
-                        f"state {to_state!r}"
-                    )
-
-    if not _is_nonempty_string_list(content.get("supported_file_types")):
-        errors.append(
-            f"{label}: 'supported_file_types' must be a non-empty list of strings"
-        )
-
-    max_byte_size = content.get("max_byte_size")
-    if (
-        isinstance(max_byte_size, bool)
-        or not isinstance(max_byte_size, int)
-        or max_byte_size <= 0
-    ):
-        errors.append(f"{label}: 'max_byte_size' must be a positive integer")
-
-    fields = content.get("fields")
-    if not isinstance(fields, dict) or len(fields) == 0:
-        errors.append(f"{label}: 'fields' must be a non-empty mapping")
-        return errors
-
-    for field in MANIFEST_REQUIRED_FIELDS:
-        entry = fields.get(field)
-        if not isinstance(entry, dict):
-            errors.append(f"{label}: 'fields.{field}' must be a mapping")
-            continue
-        if entry.get("required") is not True:
-            errors.append(f"{label}: 'fields.{field}.required' must be true")
-        if not _is_nonempty_string(entry.get("type")):
-            errors.append(f"{label}: 'fields.{field}.type' must be a non-empty string")
-
-    for field in MANIFEST_OPTIONAL_FIELDS:
-        entry = fields.get(field)
-        if not isinstance(entry, dict):
-            errors.append(f"{label}: 'fields.{field}' must be a mapping")
-            continue
-        if entry.get("required") is not False:
-            errors.append(f"{label}: 'fields.{field}.required' must be false")
-        if not _is_nonempty_string(entry.get("type")):
-            errors.append(f"{label}: 'fields.{field}.type' must be a non-empty string")
-
-    return errors
-
-
 VALIDATORS = {
     "project": validate_project_config,
     "city_registry": validate_city_registry,
@@ -1043,7 +843,6 @@ VALIDATORS = {
     "silver_contract": validate_silver_contract,
     "silver_validation_contract": validate_silver_validation_contract,
     "silver_neighbourhood_contract": validate_silver_neighbourhood_contract,
-    "source_manifest_contract": validate_source_manifest_contract,
 }
 
 
@@ -1056,7 +855,6 @@ def validate_config_files(repo_root: str | Path | None = None) -> None:
     """
     root = Path(repo_root) if repo_root is not None else Path.cwd()
     errors: list[str] = []
-    parsed_by_kind: dict[str, dict[str, Any]] = {}
 
     for rel_path, kind in CONFIG_FILES.items():
         label = rel_path
@@ -1078,9 +876,6 @@ def validate_config_files(repo_root: str | Path | None = None) -> None:
             errors.append(f"{label}: file is empty; a populated mapping is required")
             continue
 
-        if kind in ("project", "city_registry"):
-            parsed_by_kind[kind] = content
-
         if kind == "bronze_contract":
             errors.extend(
                 validate_bronze_contract(
@@ -1095,13 +890,6 @@ def validate_config_files(repo_root: str | Path | None = None) -> None:
             )
         else:
             errors.extend(VALIDATORS[kind](content, label))
-
-    if "project" in parsed_by_kind and "city_registry" in parsed_by_kind:
-        errors.extend(
-            validate_source_city_registration(
-                parsed_by_kind["project"], parsed_by_kind["city_registry"]
-            )
-        )
 
     if errors:
         raise ValueError(

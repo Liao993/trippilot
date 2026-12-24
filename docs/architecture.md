@@ -30,13 +30,13 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 
 | Layer | What is built | Where the code is |
 | --- | --- | --- |
-| Landing | File checks, SHA-256 identity, safe retries | `src/common/source_acquisition.py`, `source_manifest.py` |
-| Bronze | Listings, reviews, neighbourhood list, neighbourhood shapes | `src/airbnb/bronze_flow.py`, `notebooks/bronze/` |
+| Raw files | Published files, unchanged, in `raw/airbnb/<city>/<date>/` | a volume in the `raw` schema |
+| Bronze | Listings, neighbourhood list, neighbourhood shapes | `src/airbnb/loader.py`, `notebooks/bronze/` |
 | Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
 | Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile` | `dbt/models/` |
-| Tracking | Files received, files published, load results | `src/common/`, `contracts/ops/` |
+| Tracking | One load log: file, hash, status, row count, time | `bronze.load_log`, `src/airbnb/loader.py` |
 
-Reviews stop at Bronze. The calendar and the two summary files are no longer loaded, because nothing used them. Their old tables stay in Databricks until F12.
+Reviews, the calendar and the two summary files are not loaded, because nothing used them. Their old tables stay in Databricks until F12.
 
 ## Environments
 
@@ -68,5 +68,7 @@ The recorded Gold builds all ran in the test catalog. There is no production cat
 | [ADR-010](decisions/ADR-010-no-silent-row-loss.md) | Accept or reject every Silver row with a reason |
 | [ADR-011](decisions/ADR-011-gold-model-design.md) | Build Gold from one fact, one dimension and two summaries |
 | [ADR-012](decisions/ADR-012-robot-account-and-local-runs.md) | Coding agents use a sandbox robot account through the Databricks CLI |
+| [ADR-013](decisions/ADR-013-one-load-log.md) | Remember loads in one load log (replaces ADR-007) |
+| [ADR-014](decisions/ADR-014-raw-schema-paths.md) | Store files in the `raw` schema, one folder per city and date (updates ADR-003) |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).
