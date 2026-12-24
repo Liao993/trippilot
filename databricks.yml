@@ -21,9 +21,11 @@ resources:
     pipeline:
       name: trippilot-pipeline
       max_concurrent_runs: 1
+      # new: only cities whose files changed. all: every enabled city, for when
+      # a rule changed.
       parameters:
-        - name: city_id
-          default: toronto
+        - name: cities
+          default: new
       environments:
         - environment_key: python
           spec:
@@ -35,31 +37,13 @@ resources:
               # Same version as requirements-dbt.txt.
               - dbt-databricks==1.13.1
       tasks:
-        - task_key: load
+        - task_key: silver
           environment_key: python
           spark_python_task:
             python_file: src/pipeline.py
-            parameters: [load, "${var.catalog}", "{{job.parameters.city_id}}"]
-        - task_key: listings
-          depends_on: [{task_key: load}]
-          environment_key: python
-          spark_python_task:
-            python_file: src/pipeline.py
-            parameters: [listings, "${var.catalog}", "{{job.parameters.city_id}}"]
-        - task_key: validate
-          depends_on: [{task_key: listings}]
-          environment_key: python
-          spark_python_task:
-            python_file: src/pipeline.py
-            parameters: [validate, "${var.catalog}", "{{job.parameters.city_id}}"]
-        - task_key: neighbourhoods
-          depends_on: [{task_key: validate}]
-          environment_key: python
-          spark_python_task:
-            python_file: src/pipeline.py
-            parameters: [neighbourhoods, "${var.catalog}", "{{job.parameters.city_id}}"]
+            parameters: [silver, "${var.catalog}", "{{job.parameters.cities}}"]
         - task_key: gold
-          depends_on: [{task_key: neighbourhoods}]
+          depends_on: [{task_key: silver}]
           environment_key: dbt
           dbt_task:
             project_directory: dbt
@@ -72,7 +56,7 @@ resources:
           environment_key: python
           spark_python_task:
             python_file: src/pipeline.py
-            parameters: [check, "${var.catalog}", "{{job.parameters.city_id}}"]
+            parameters: [check, "${var.catalog}"]
 
 targets:
   dev:

@@ -15,3 +15,5 @@ select
     area_sq_km
 
 from {{ source('silver', 'airbnb_neighbourhoods_silver') }}
+
+{{ only_ready_cities() }}

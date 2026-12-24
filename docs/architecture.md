@@ -46,7 +46,7 @@ Reviews, the calendar and the two summary files are not loaded, because nothing 
 | `trippilot_dev` | The sandbox, with samples of the cities. The `dev` target of `databricks.yml` and `just dbt` write to it |
 | `trippilot_prod` | The official data |
 
-One job (`databricks.yml`) runs load, Silver, dbt and a final check. A merge to `main` releases it to `trippilot_prod` after the owner approves ([runbook](runbook-release.md)). The catalog is a job setting. See [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md).
+One job (`databricks.yml`) runs load and Silver for each city with new files, then dbt once, then a final check. Gold reads only cities that finished Silver. See [ADR-016](decisions/ADR-016-one-run-ready-cities.md). A merge to `main` releases it to `trippilot_prod` after the owner approves ([runbook](runbook-release.md)). The catalog is a job setting. See [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md).
 
 ## Checks
 
@@ -72,5 +72,6 @@ One job (`databricks.yml`) runs load, Silver, dbt and a final check. A merge to 
 | [ADR-013](decisions/ADR-013-one-load-log.md) | Remember loads in one load log (replaces ADR-007) |
 | [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md) | Separate dev and prod by catalog and account (replaces ADR-006) |
 | [ADR-014](decisions/ADR-014-raw-schema-paths.md) | Store files in the `raw` schema, one folder per city and date (updates ADR-003) |
+| [ADR-016](decisions/ADR-016-one-run-ready-cities.md) | One job run for all cities, and Gold reads only ready cities |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).
