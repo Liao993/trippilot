@@ -232,3 +232,6 @@ dbt/.user.yml
 *.gz
 *.geojson
 *.zip
+
+# Downloaded source data: data/airbnb, data/transport. Local only.
+/data/
