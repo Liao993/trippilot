@@ -5,30 +5,31 @@
 #   test -> trippilot_test.gold  (every first run; Free Edition spike)
 #   dev  -> trippilot_dev.gold   (only with explicit HN approval)
 #
-# The token is NEVER stored in this file: dbt renders it from the
-# DBT_ACCESS_TOKEN environment variable, which Databricks injects for
-# the run-as principal when the dbt task runs inside a job. The host
-# and http_path are the workspace's single Free Edition SQL warehouse
-# (Serverless Starter Warehouse) - they are not secrets.
+# No address, ID or secret is stored here. Run dbt through
+# `just dbt ...` (src/common/dbt_run.py), which fills these variables
+# from your Databricks CLI login profile. DBT_SCHEMA overrides the
+# schema the Gold models are built in.
 
 trippilot:
   target: test
   outputs:
     test:
       type: databricks
-      auth_type: http
+      auth_type: oauth
       catalog: trippilot_test
-      schema: gold
-      host: dbc-7522e0fe-d32d.cloud.databricks.com
-      http_path: /sql/1.0/warehouses/2f02354989a58568
-      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      schema: "{{ env_var('DBT_SCHEMA', 'gold') }}"
+      host: "{{ env_var('DBT_HOST') }}"
+      http_path: "{{ env_var('DBT_HTTP_PATH') }}"
+      client_id: "{{ env_var('DBT_CLIENT_ID') }}"
+      client_secret: "{{ env_var('DBT_ENV_SECRET_CLIENT_SECRET') }}"
       threads: 1
     dev:
       type: databricks
-      auth_type: http
+      auth_type: oauth
       catalog: trippilot_dev
-      schema: gold
-      host: dbc-7522e0fe-d32d.cloud.databricks.com
-      http_path: /sql/1.0/warehouses/2f02354989a58568
-      token: "{{ env_var('DBT_ACCESS_TOKEN') }}"
+      schema: "{{ env_var('DBT_SCHEMA', 'gold') }}"
+      host: "{{ env_var('DBT_HOST') }}"
+      http_path: "{{ env_var('DBT_HTTP_PATH') }}"
+      client_id: "{{ env_var('DBT_CLIENT_ID') }}"
+      client_secret: "{{ env_var('DBT_ENV_SECRET_CLIENT_SECRET') }}"
       threads: 1

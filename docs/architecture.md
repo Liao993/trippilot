@@ -23,7 +23,7 @@ STAGING   dbt views, no personal host details
         |
         v
 GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
-            dbt, run as a Databricks job                  ADR-002
+            dbt, run from the owner's Mac                 ADR-002, ADR-012
 ```
 
 ## Layers
@@ -67,5 +67,6 @@ The recorded Gold builds all ran in the test catalog. There is no production cat
 | [ADR-009](decisions/ADR-009-yaml-contracts.md) | Describe tables and quality rules in YAML contracts |
 | [ADR-010](decisions/ADR-010-no-silent-row-loss.md) | Accept or reject every Silver row with a reason |
 | [ADR-011](decisions/ADR-011-gold-model-design.md) | Build Gold from one fact, one dimension and two summaries |
+| [ADR-012](decisions/ADR-012-robot-account-and-local-runs.md) | Coding agents use a sandbox robot account through the Databricks CLI |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).

@@ -81,7 +81,7 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 | `dbt/` | dbt project: staging views, Gold models, tests, docs (see `dbt/README.md`) |
 | `tests/` | pytest suite (Spark tests are skipped without a Spark session) |
 | `docs/` | Architecture, decision records, progress |
-| `.github/workflows/lint-test.yml` | ruff, pytest, config + notebook validation, pip-audit, Gitleaks, dbt parse |
+| `.github/workflows/lint-test.yml` | `just check`, pip-audit, Gitleaks |
 
 ## Engineering practices
 
