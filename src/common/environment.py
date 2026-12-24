@@ -1,216 +1,62 @@
-"""
-Resolve the pipeline run mode and every table name the pipeline may touch.
+"""Table names.
 
-The run mode is the single source of truth for environment isolation
-(F07.4: physical catalog separation):
-
-- ``test`` (the default) maps every logical table into the dedicated
-  ``trippilot_test`` catalog. Code running in test mode cannot write
-  the development tables, because ``trippilot_dev`` names are never
-  returned in test mode.
-- ``live`` resolves the development tables in ``trippilot_dev``.
-
-Both catalogs use the same schema and table names, so shapes stay
-aligned while data and write destinations stay isolated. Every
-resolved mapping is guarded by ``validate_destinations``: a test-mode
-run can never receive a ``trippilot_dev`` destination and vice versa.
-
-The notebook dropdown is only a convenience. This module, not the
-widget, enforces isolation: all target and audit table names must flow
-through ``resolve_table`` / ``resolve_tables``.
+The job passes the catalog as a setting. Which account may write to which
+catalog is decided by Databricks permissions.
 """
 
-from collections.abc import Mapping
+import re
 from pathlib import Path
 
 
 def repo_root() -> Path:
-    """Locate the repository root from this module's own location.
-
-    Shared by every stage and validator that must find ``contracts/``
-    or ``config/`` from wherever the code executes (notebook or CI).
-    Moved here from the Bronze flow in the F09.1 follow-up so no stage
-    imports another stage's module for a generic locator.
-    """
+    """Locate the repository root from this module's own location."""
     for parent in Path(__file__).resolve().parents:
         if (parent / "src").is_dir() and (parent / "config").is_dir():
             return parent
     raise RuntimeError("Cannot locate the TripPilot repository root.")
 
 
-VALID_RUN_MODES = ("test", "live")
-
-# F07.4: physical catalog separation. Test execution writes only the
-# dedicated test catalog; development/canonical execution writes only
-# the development catalog.
-DEV_CATALOG = "trippilot_dev"
-TEST_CATALOG = "trippilot_test"
-
-# Canonical development table names (run mode "live"). Test mode maps
-# every entry into the TEST_CATALOG with the same schema/table names.
-LIVE_TABLES = {
-    "bronze": "trippilot_dev.bronze.airbnb_listings_bronze",
+# schema.table per logical name; the same in every catalog.
+TABLES = {
+    "bronze": "bronze.airbnb_listings_bronze",
     # F12: one row per city, snapshot and dataset (src/airbnb/loader.py).
-    "load_log": "trippilot_dev.bronze.load_log",
+    "load_log": "bronze.load_log",
     # F07.2: two more separate Bronze data products - the neighbourhood
     # CSV/GeoJSON assets are never conflated with the detailed facts
     # tables above.
-    "neighbourhoods_bronze": "trippilot_dev.bronze.airbnb_neighbourhoods_bronze",
-    "neighbourhood_geometry_bronze": (
-        "trippilot_dev.bronze.airbnb_neighbourhood_geometry_bronze"
-    ),
+    "neighbourhoods_bronze": "bronze.airbnb_neighbourhoods_bronze",
+    "neighbourhood_geometry_bronze": ("bronze.airbnb_neighbourhood_geometry_bronze"),
     # F09.1: normalized detailed-listings Silver - the contract-driven
     # Bronze projection (standardized names, explicit types, retained
-    # lineage). Test mode maps it into trippilot_test like every other
-    # destination.
-    "listings_silver": "trippilot_dev.silver.airbnb_listings_silver",
+    # lineage).
+    "listings_silver": "silver.airbnb_listings_silver",
     # F09.2: the business-validated accepted product (unique composite
     # keys, rules passed) and the rejected dispositions (rule failures
-    # and duplicate outcomes) with their reason codes. Test mode maps
-    # them into trippilot_test like every other destination.
-    "listings_silver_validated": "trippilot_dev.silver.airbnb_listings_silver_validated",
-    "listings_silver_rejected": "trippilot_dev.silver.airbnb_listings_silver_rejected",
+    # and duplicate outcomes) with their reason codes.
+    "listings_silver_validated": "silver.airbnb_listings_silver_validated",
+    "listings_silver_rejected": "silver.airbnb_listings_silver_rejected",
     # F10.2: the neighbourhood reference & geometry Silver product - the
     # official list and boundary shapes combined into ONE validated
     # reference with lineage to both Bronzes; its rejected dispositions;
     # and the read-only listing location check (a warning product that
-    # never modifies the F09 tables). Test mode maps them into
-    # trippilot_test like every other destination.
-    "neighbourhoods_silver": "trippilot_dev.silver.airbnb_neighbourhoods_silver",
-    "neighbourhoods_silver_rejected": (
-        "trippilot_dev.silver.airbnb_neighbourhoods_silver_rejected"
-    ),
-    "listing_location_check": "trippilot_dev.silver.airbnb_listing_location_check",
+    # never modifies the F09 tables).
+    "neighbourhoods_silver": "silver.airbnb_neighbourhoods_silver",
+    "neighbourhoods_silver_rejected": ("silver.airbnb_neighbourhoods_silver_rejected"),
+    "listing_location_check": "silver.airbnb_listing_location_check",
 }
 
 
-def catalog_for(run_mode: str) -> str:
-    """Return the physical catalog that belongs to the run mode (F07.4)."""
-    mode = validate_run_mode(run_mode)
-    return TEST_CATALOG if mode == "test" else DEV_CATALOG
+def validate_catalog(catalog: str) -> str:
+    """The catalog name goes into SQL, so only a project catalog is accepted."""
+    if not re.fullmatch(r"trippilot_[a-z]+", str(catalog)):
+        raise ValueError(f"Not a TripPilot catalog: {catalog!r}")
+    return catalog
 
 
-def validate_run_mode(run_mode: str) -> str:
-    """
-    Return the normalized run mode.
-
-    Args:
-        run_mode: Widget value, such as "test" or "live".
-
-    Returns:
-        "test" or "live".
-
-    Raises:
-        ValueError: When the value is not a known run mode.
-    """
-    normalized = str(run_mode).strip().lower()
-
-    if normalized not in VALID_RUN_MODES:
+def resolve_table(logical_name: str, catalog: str) -> str:
+    """The full table name of one logical table in one catalog."""
+    if logical_name not in TABLES:
         raise ValueError(
-            f"Unknown run mode: {run_mode!r}. Expected one of {VALID_RUN_MODES}."
+            f"Unknown table name: {logical_name!r}. Expected one of {sorted(TABLES)}."
         )
-
-    return normalized
-
-
-def resolve_table(logical_name: str, run_mode: str) -> str:
-    """
-    Resolve one logical table name to a fully qualified table name.
-
-    Args:
-        logical_name: Key in LIVE_TABLES, such as "bronze" or "load_log".
-        run_mode: "test" or "live".
-
-    Returns:
-        The table in the dedicated ``trippilot_test`` catalog in test
-        mode, the development table in ``trippilot_dev`` in live mode.
-    """
-    mode = validate_run_mode(run_mode)
-
-    if logical_name not in LIVE_TABLES:
-        raise ValueError(
-            f"Unknown table name: {logical_name!r}. "
-            f"Expected one of {sorted(LIVE_TABLES)}."
-        )
-
-    live_name = LIVE_TABLES[logical_name]
-
-    if mode == "test":
-        _catalog, schema, table = live_name.split(".")
-        return f"{TEST_CATALOG}.{schema}.{table}"
-
-    return live_name
-
-
-def resolve_tables(run_mode: str) -> dict[str, str]:
-    """
-    Resolve every pipeline table for the validated run mode.
-
-    Returns:
-        A mapping of logical name to fully qualified table name, guarded
-        by ``validate_destinations`` for the run mode.
-    """
-    mode = validate_run_mode(run_mode)
-
-    resolved = {name: resolve_table(name, mode) for name in LIVE_TABLES}
-    return validate_destinations(mode, resolved)
-
-
-def validate_destination(table_name: str, run_mode: str) -> str:
-    """
-    Guard one resolved destination against the wrong catalog (F07.4).
-
-    Every table a run may write must live in the catalog that belongs
-    to the validated run mode: a test-mode run can never receive a
-    ``trippilot_dev`` destination, and a live/dev run can never receive
-    a ``trippilot_test`` one. Call this before any write to a table
-    name that did not come straight from ``resolve_table``.
-
-    Raises:
-        ValueError: When the destination is not inside the mode's
-        catalog (or points at the other catalog).
-    """
-    mode = validate_run_mode(run_mode)
-    expected_catalog = catalog_for(mode)
-    forbidden_catalog = DEV_CATALOG if mode == "test" else TEST_CATALOG
-
-    if not isinstance(table_name, str) or not table_name.startswith(
-        f"{expected_catalog}."
-    ):
-        raise ValueError(
-            f"Destination {table_name!r} is outside the {mode!r} catalog "
-            f"{expected_catalog!r}; refusing to touch it. Resolve the table "
-            "through src.common.environment for the selected run mode."
-        )
-    if table_name.startswith(f"{forbidden_catalog}."):
-        raise ValueError(
-            f"Destination {table_name!r} belongs to the {forbidden_catalog!r} "
-            f"catalog but the run mode is {mode!r}; refusing a cross-environment "
-            "write."
-        )
-    return table_name
-
-
-def validate_destinations(run_mode: str, tables: Mapping[str, str]) -> dict[str, str]:
-    """
-    Validate every resolved destination against the run mode.
-
-    Args:
-        run_mode: "test" or "live".
-        tables: Mapping of logical name to fully qualified table name,
-        such as the result of ``resolve_tables``.
-
-    Returns:
-        The same mapping as a plain dict, once every destination has
-        been validated for the run mode.
-
-    Raises:
-        ValueError: Naming the first offending table.
-    """
-    mode = validate_run_mode(run_mode)
-    for key, table_name in tables.items():
-        try:
-            validate_destination(table_name, mode)
-        except ValueError as error:
-            raise ValueError(f"{key}: {error}") from error
-    return dict(tables)
+    return f"{validate_catalog(catalog)}.{TABLES[logical_name]}"

@@ -25,10 +25,9 @@ from src.airbnb.source_inspection import (
 )
 from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import (
-    catalog_for,
     repo_root,
     resolve_table,
-    validate_destination,
+    validate_catalog,
 )
 from src.common.file_hash import file_sha256
 from src.common.provenance import (
@@ -106,10 +105,10 @@ def pick_latest(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def loaded_slice(
-    spark: Any, run_mode: str, city_id: str, dataset: str
+    spark: Any, catalog: str, city_id: str, dataset: str
 ) -> dict[str, str]:
     """The city/snapshot/file that the later steps read from Bronze."""
-    log = LoadLog(spark, resolve_table("load_log", run_mode))
+    log = LoadLog(spark, resolve_table("load_log", catalog))
     row = pick_latest(log.rows(city_id, dataset))
     return {
         "city_id": city_id,
@@ -213,7 +212,7 @@ def _slice_count(spark: Any, table: str, city_id: str, snapshot_date: str) -> in
 def load_city(
     spark: Any,
     city_id: str,
-    run_mode: str = "test",
+    catalog: str,
     snapshot_date: str | None = None,
     raw_root: str | Path | None = None,
     log: Any = None,
@@ -225,7 +224,7 @@ def load_city(
     if city is None or city.get("enabled") is not True:
         raise ValueError(f"city {city_id!r} is not registered and enabled")
 
-    catalog = catalog_for(run_mode)
+    validate_catalog(catalog)
     raw_root = raw_root or f"/Volumes/{catalog}/raw/airbnb"
     snapshot_date = find_snapshot(raw_root, city_id, snapshot_date)
     datasets = load_datasets()
@@ -234,7 +233,7 @@ def load_city(
     if log is None:
         for schema in ("bronze", "silver"):
             spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog}.{schema}")
-        log = LoadLog(spark, resolve_table("load_log", run_mode))
+        log = LoadLog(spark, resolve_table("load_log", catalog))
         log.ensure()
 
     # Refuse a changed file before any table is touched.
@@ -245,9 +244,7 @@ def load_city(
     result = {}
     for dataset, settings in datasets.items():
         file = files[dataset]
-        table = validate_destination(
-            resolve_table(settings["table_key"], run_mode), run_mode
-        )
+        table = resolve_table(settings["table_key"], catalog)
         # The log alone is not enough: the table may have been rebuilt since.
         if actions[dataset] == "skip" and (
             _slice_count(spark, table, city_id, snapshot_date)

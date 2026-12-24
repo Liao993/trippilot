@@ -31,7 +31,7 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 | Layer | What is built | Where the code is |
 | --- | --- | --- |
 | Raw files | Published files, unchanged, in `raw/airbnb/<city>/<date>/` | a volume in the `raw` schema |
-| Bronze | Listings, neighbourhood list, neighbourhood shapes | `src/airbnb/loader.py`, `notebooks/bronze/` |
+| Bronze | Listings, neighbourhood list, neighbourhood shapes | `src/airbnb/loader.py` |
 | Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
 | Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile` | `dbt/models/` |
 | Tracking | One load log: file, hash, status, row count, time | `bronze.load_log`, `src/airbnb/loader.py` |
@@ -40,16 +40,16 @@ Reviews, the calendar and the two summary files are not loaded, because nothing 
 
 ## Environments
 
-| Catalog | Holds | Name in the code |
-| --- | --- | --- |
-| `trippilot_test` | Test data, the default for every run | `test` |
-| `trippilot_dev` | The official data | `live`, or `dev` in dbt |
+| Catalog | Holds |
+| --- | --- |
+| `trippilot_test` | The sandbox the `dev` target of `databricks.yml` writes to |
+| `trippilot_dev` | The official data, until the first release to `trippilot_prod` |
 
-The recorded Gold builds all ran in the test catalog. There is no production catalog and no automatic deployment. See [ADR-006](decisions/ADR-006-separate-test-catalog.md).
+One job (`databricks.yml`) runs load, Silver, dbt and a final check. The catalog is a job setting. See [ADR-006](decisions/ADR-006-separate-test-catalog.md).
 
 ## Checks
 
-- **Every pull request:** ruff, pytest, contract and notebook checks, dependency and secret scans, and `dbt parse`.
+- **Every pull request:** ruff, pytest, contract checks, dependency and secret scans, and `dbt parse`.
 - **In Databricks only:** the tests that need Spark, and the dbt tests on real tables. CI skips them.
 
 ## Decisions

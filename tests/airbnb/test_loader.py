@@ -11,6 +11,8 @@ import pytest
 
 from src.airbnb import loader
 
+CATALOG = "trippilot_test"
+
 LISTING_COLUMNS = [
     "id",
     "listing_url",
@@ -129,8 +131,8 @@ def test_load_then_rerun(tmp_path, spark, monkeypatch):
     )
     log = FakeLog()
 
-    first = loader.load_city(spark, "toronto", raw_root=tmp_path, log=log)
-    second = loader.load_city(spark, "toronto", raw_root=tmp_path, log=log)
+    first = loader.load_city(spark, "toronto", CATALOG, raw_root=tmp_path, log=log)
+    second = loader.load_city(spark, "toronto", CATALOG, raw_root=tmp_path, log=log)
 
     assert first == {
         "listings": "loaded",
@@ -157,7 +159,7 @@ def test_a_failed_write_is_logged(tmp_path, spark, monkeypatch):
     log = FakeLog()
 
     with pytest.raises(RuntimeError):
-        loader.load_city(spark, "toronto", raw_root=tmp_path, log=log)
+        loader.load_city(spark, "toronto", CATALOG, raw_root=tmp_path, log=log)
 
     entry = log.read("toronto", "2026-09-16", "listings")
     assert entry["status"] == "failed"
@@ -166,7 +168,7 @@ def test_a_failed_write_is_logged(tmp_path, spark, monkeypatch):
 
 def test_unregistered_city_is_refused(tmp_path, spark):
     with pytest.raises(ValueError, match="registered"):
-        loader.load_city(spark, "nowhere", raw_root=tmp_path, log=FakeLog())
+        loader.load_city(spark, "nowhere", CATALOG, raw_root=tmp_path, log=FakeLog())
 
 
 def test_latest_loaded_slice():

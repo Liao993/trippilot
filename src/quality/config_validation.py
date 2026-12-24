@@ -163,7 +163,7 @@ def validate_bronze_contract(
 
     # Optional row-level quality policy (F06.2-T03): when a Bronze
     # contract declares one, its shape is enforced here so the
-    # ingestion notebooks can consume it without hard-coded fields.
+    # loader can consume it without hard-coded fields.
     row_validation = rules.get("row_validation")
     if row_validation is not None:
         if not isinstance(row_validation, dict):
