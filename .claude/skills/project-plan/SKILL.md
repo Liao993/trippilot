@@ -82,7 +82,7 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 | Tools | Which commands does every agent use? | *Command line tools with fixed versions, and one name for each task, for example `just check`* |
 | Verification | How do we know a change is good? | *Style checks, tests, CI on every pull request* |
 | Runtime | Where does the agent run, and as whom? | *Local or cloud, which account, which sandbox* |
-| Experience | Where do lessons go? | Post-plan pages in Notion, ADRs, and changes to the workflow skill |
+| Experience | Where do lessons go? | Review & Learning pages in Notion, ADRs, and changes to the workflow skill |
 
 *Files for one agent only, such as `.claude/settings.json`, should be thin. They point to the shared rules or enforce them.*
 
