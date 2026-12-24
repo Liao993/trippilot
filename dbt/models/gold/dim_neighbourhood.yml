@@ -23,7 +23,7 @@ models:
         tests:
           - not_null
       - name: neighbourhood_key
-        description: stable neighbourhood identity used across Gold - city_id plus the lowercased trimmed official name; join listings and aggregates on this key
+        description: stable neighbourhood identity used across Gold - city_id plus the lowercased trimmed official name, with the group in between only when several groups use that name; join listings and aggregates on this key
         tests:
           - unique
           - not_null

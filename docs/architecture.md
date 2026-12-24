@@ -74,5 +74,6 @@ One job (`databricks.yml`) runs load and Silver for each city with new files, th
 | [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md) | Separate dev and prod by catalog and account (replaces ADR-006) |
 | [ADR-014](decisions/ADR-014-raw-schema-paths.md) | Store files in the `raw` schema, one folder per city and date (updates ADR-003) |
 | [ADR-016](decisions/ADR-016-one-run-ready-cities.md) | One job run for all cities, and Gold reads only ready cities |
+| [ADR-017](decisions/ADR-017-neighbourhood-is-group-and-name.md) | A neighbourhood is its group and name |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).

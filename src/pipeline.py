@@ -65,6 +65,13 @@ def _rows(spark, table: str, where: str, column: str = "*") -> int:
     return spark.sql(query).collect()[0][0]
 
 
+# A fully blank line in neighbourhoods.csv names no neighbourhood (Berlin has one).
+NAMED = (
+    "NOT (coalesce(trim(neighbourhood), '') = '' "
+    "AND coalesce(trim(neighbourhood_group), '') = '')"
+)
+
+
 def silver_counts(spark, catalog: str, city_id: str, snapshot: str) -> dict[str, int]:
     silver = f"city_id = '{city_id}' AND snapshot_date = '{snapshot}'"
     bronze = f"_city = '{city_id}' AND _snapshot_date = '{snapshot}'"
@@ -78,7 +85,7 @@ def silver_counts(spark, catalog: str, city_id: str, snapshot: str) -> dict[str,
         "rejected": rows("listings_silver_rejected"),
         "location_check": rows("listing_location_check"),
         # Counted at the source: a name rejected on the way must fail the city.
-        "listed_neighbourhoods": rows("neighbourhoods_bronze", bronze),
+        "listed_neighbourhoods": rows("neighbourhoods_bronze", f"{bronze} AND {NAMED}"),
         "neighbourhoods": rows("neighbourhoods_silver"),
     }
 

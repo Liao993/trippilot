@@ -101,7 +101,7 @@ def test_duplicate_policy_codes_and_tie_break():
 
 def test_comparison_columns_exclude_key_and_technical_metadata():
     comparison = comparison_columns(SILVER_RULES, RULES)
-    assert len(comparison) == 88
+    assert len(comparison) == 89
     for column in (
         "city_id",
         "snapshot_date",

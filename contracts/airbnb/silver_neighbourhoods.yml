@@ -1,5 +1,5 @@
 silver_neighbourhoods:
-  version: 1
+  version: 2
   # F10.2: versioned contract for the neighbourhood reference &
   # geometry Silver product. Two Bronze representations of the same
   # official snapshot - the neighbourhood list (neighbourhoods.csv,
@@ -26,14 +26,16 @@ silver_neighbourhoods:
   inputs:
     # The two Bronze assets are never conflated into one raw product
     # (F07.2); this Silver product is where they are deliberately
-    # joined, on the trimmed official name within the same
+    # joined, on the trimmed (group, name) within the same
     # city/snapshot slice.
     neighbourhoods_csv: bronze_neighbourhoods
     neighbourhood_geometry: bronze_neighbourhood_geometry
-  grain: one row per (city_id, snapshot_date, neighbourhood)
+  grain: one row per (city_id, snapshot_date, neighbourhood_group, neighbourhood)
+  # No group (null) counts as a value of its own.
   primary_key:
     - city_id
     - snapshot_date
+    - neighbourhood_group
     - neighbourhood
   write_policy: replace_city_snapshot
   columns:
@@ -60,7 +62,7 @@ silver_neighbourhoods:
       from: composite_key
       type: string
       nullable: false
-      note: concat_ws('|', city_id, lower(trim(neighbourhood))) - stable across snapshots and casing drift; Gold dim_neighbourhood joins on it
+      note: concat_ws('|', city_id, lower(name)); only a name listed in several groups also carries the group, as city|group|name (ADR-017). Gold dim_neighbourhood joins on it
     # --- reference attributes ---------------------------------------------
     - name: neighbourhood_group
       source: neighbourhood_group
@@ -235,10 +237,10 @@ silver_neighbourhoods:
     # codes. No warning severities exist in this product.
     - code: MISSING_NAME
       severity: reject
-      rationale: a row without a non-blank name cannot be keyed to the grain; the Bronze row-quality policy already requires it, so 0 rows in the live slice
+      rationale: a row without a non-blank name cannot be keyed to the grain (a fully blank row is not a listed neighbourhood, but stays in the rejected table); the Bronze row-quality policy already requires it, so 0 rows in the live slice
     - code: DUPLICATE_NAME
       severity: reject
-      rationale: more than one row shares a trimmed name on one side - pairing would need an arbitrary winner, so every copy on the duplicated side is rejected, and a clean row on the other side whose only pairing would be ambiguous carries the same code; all 140 live names are unique on both sides. Polygon features that share a name are joined into one area before this rule (Vancouver publishes Strathcona in two pieces)
+      rationale: more than one row shares a trimmed (group, name) on one side - pairing would need an arbitrary winner, so every copy on the duplicated side is rejected, and a clean row on the other side whose only pairing would be ambiguous carries the same code; all 140 live names are unique on both sides. Polygon features that share a group and name are joined into one area before this rule (Vancouver publishes Strathcona in two pieces)
     - code: NAME_NOT_IN_GEOMETRY
       severity: reject
       rationale: an official-list name with no acceptable (unique, parseable) boundary feature; every one of the 140 live CSV names matches a GeoJSON feature

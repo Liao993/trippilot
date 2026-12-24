@@ -553,6 +553,7 @@ def run_listings_silver_transform(
         identity["snapshot_date"],
         "city_id",
         "snapshot_date",
+        merge_schema=True,
     )
 
     print(f"Wrote {silver_rows} rows to {silver_table} (slice replaced atomically).")

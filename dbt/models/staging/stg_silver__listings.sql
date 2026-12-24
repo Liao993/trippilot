@@ -6,20 +6,23 @@
 -- key is materialized as listing_snapshot_key so the uniqueness of the
 -- validated product can be asserted with built-in dbt tests.
 --
--- neighbourhood_key uses the F10.2 rule
--- concat_ws('|', city_id, lower(trim(neighbourhood_cleansed))), guarded
--- so a missing/blank cleansed name yields null rather than a malformed
--- key (the Gold relationships test then surfaces any such listing).
+-- neighbourhood_key is concat_ws('|', city_id, lower(name)). A name listed in
+-- several groups takes the group's key from the reference (ADR-017). A
+-- missing/blank name yields null rather than a malformed key (the Gold
+-- relationships test then surfaces any such listing).
 --
 -- Deliberately excludes personal fields (host_name, host_about,
 -- host_picture_url and every other host column): Gold keeps only the
 -- analysis fields, per the build guide's data guardrails (4.3).
+
+with listings as (
 
 select
     city_id,
     snapshot_date,
     listing_id,
     neighbourhood_cleansed,
+    neighbourhood_group_cleansed,
     room_type,
     property_type,
     accommodates,
@@ -44,13 +47,39 @@ select
     nullif(
         regexp_extract(price_quote_raw, '"currency": *"([A-Z]{3})"', 1), ''
     ) as currency_in_file,
-    concat_ws('|', city_id, snapshot_date, listing_id) as listing_snapshot_key,
-    case
-        when neighbourhood_cleansed is null or trim(neighbourhood_cleansed) = ''
-            then null
-        else concat_ws('|', city_id, lower(trim(neighbourhood_cleansed)))
-    end as neighbourhood_key
-
+    concat_ws('|', city_id, snapshot_date, listing_id) as listing_snapshot_key
 from {{ source('silver', 'airbnb_listings_silver_validated') }}
 
 {{ only_ready_cities() }}
+
+),
+
+-- Names listed in more than one group: only their key carries the group.
+namesakes as (
+
+    select city_id, snapshot_date, neighbourhood, neighbourhood_group,
+        neighbourhood_key
+    from {{ ref('stg_silver__neighbourhoods') }}
+    where neighbourhood_key <> concat_ws('|', city_id, lower(neighbourhood))
+
+)
+
+select
+    l.*,
+    case
+        when l.neighbourhood_cleansed is null or trim(l.neighbourhood_cleansed) = ''
+            then null
+        else coalesce(
+            n.neighbourhood_key,
+            concat_ws('|', l.city_id, lower(trim(l.neighbourhood_cleansed)))
+        )
+    end as neighbourhood_key
+
+from listings l
+
+left join namesakes n
+    on l.city_id = n.city_id
+    and l.snapshot_date = n.snapshot_date
+    and lower(trim(l.neighbourhood_cleansed)) = lower(n.neighbourhood)
+    and lower(coalesce(trim(l.neighbourhood_group_cleansed), ''))
+        = lower(coalesce(n.neighbourhood_group, ''))

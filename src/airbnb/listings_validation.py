@@ -84,7 +84,7 @@ REJECTED_TABLE_KEY = "listings_silver_rejected"
 COMPOSITE_KEY = ("city_id", "snapshot_date", "listing_id")
 
 # Output disposition columns (declared in the contract's output
-# section; appended to the 96 Silver contract columns).
+# section; appended to the 97 Silver contract columns).
 WARNING_COLUMN = "validation_warning_reasons"
 REJECT_COLUMN = "reject_reasons"
 CONFLICT_COLUMN = "duplicate_conflict_columns"
@@ -474,7 +474,7 @@ def classify_silver_slice(
     """Split one F09.1 Silver slice into accepted and rejected products.
 
     Returns ``(accepted_df, rejected_df)``: the accepted frame carries
-    the 96 Silver contract columns plus ``validation_warning_reasons``;
+    the 97 Silver contract columns plus ``validation_warning_reasons``;
     the rejected frame carries them plus ``reject_reasons`` and
     ``duplicate_conflict_columns``. Classification is complete (the
     two frames partition the input) and deterministic.
@@ -594,6 +594,7 @@ def run_listings_validation(
         identity["snapshot_date"],
         "city_id",
         "snapshot_date",
+        merge_schema=True,
     )
     write_snapshot(
         rejected_df,
@@ -602,6 +603,7 @@ def run_listings_validation(
         identity["snapshot_date"],
         "city_id",
         "snapshot_date",
+        merge_schema=True,
     )
 
     reason_counts: dict[str, int] = {}
