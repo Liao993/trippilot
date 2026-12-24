@@ -1,11 +1,11 @@
 ---
 name: "project-plan"
-description: "Write or review the plan for a whole project in Notion, with the user's decisions at the top. Use when starting a project, choosing its tools and trade-offs, answering comments on its plan, or changing its scope, stack, cost or feature list. For one feature, use feature-workflow."
+description: "Write or review the plan for a whole project in Notion, with the user's decisions at the top. Use when starting a project, choosing its tools and trade-offs, answering comments on its plan, or changing its scope, stack, cost or feature list. For one feature, use feature-plan."
 ---
 
 # Project plan
 
-A new project starts with one plan page in Notion, before any feature. This skill ends when the user says "confirmed". After that, each feature follows the `feature-workflow` skill.
+A new project starts with one plan page in Notion, before any feature. This skill ends when the user says "confirmed". After that, each feature goes through three skills: `feature-plan`, `feature-build` and `feature-review`.
 
 ## Steps
 1. **Learn the goal.** Read what exists: the user's messages, the repo, and earlier plans. Ask only what you cannot find out and what would change the plan.
