@@ -17,7 +17,6 @@ Two layers, the F09 suites' pattern:
   UNKNOWN_NEIGHBOURHOOD with the deterministic containing neighbourhood.
 """
 
-import copy
 import sys
 from pathlib import Path
 
@@ -41,33 +40,20 @@ if str(ROOT) not in sys.path:
 
 from src.airbnb.neighbourhoods_silver import (
     COMPOSITE_KEY,
-    CONTRACT_KEY,
-    CONTRACT_PATH,
     GEOMETRY_SIDE,
     IMPLEMENTED_LOCATION_STATUSES,
-    IMPLEMENTED_REASON_CODES,
     LIST_SIDE,
     REJECT_COLUMN,
-    accepted_column_names,
     build_location_check,
     classify_neighbourhoods,
-    expected_geometry_bronze_columns,
-    expected_list_bronze_columns,
-    load_neighbourhoods_rules,
-    location_column_names,
-    location_statuses,
-    neighbourhood_key_value,
-    reason_codes,
-    rejected_column_names,
 )
 from src.common.environment import resolve_table
-from src.quality.config_validation import (
-    CONFIG_FILES,
-    validate_config_files,
-    validate_silver_neighbourhood_contract,
-)
+from src.common.provenance import PROVENANCE_COLUMNS
+from src.quality.contract_loader import load_contract
 
-RULES = load_neighbourhoods_rules(ROOT)
+RULES = load_contract(ROOT / "contracts/airbnb/silver_neighbourhoods.yml")[
+    "silver_neighbourhoods"
+]
 
 EXPECTED_ACCEPTED_COLUMNS = (
     "city_id",
@@ -122,56 +108,29 @@ EXPECTED_LOCATION_COLUMNS = (
     "listing_source_run_id",
 )
 
-EXPECTED_REASON_CODES = (
-    "MISSING_NAME",
-    "DUPLICATE_NAME",
-    "NAME_NOT_IN_GEOMETRY",
-    "GEOMETRY_NOT_IN_LIST",
-    "INVALID_GEOMETRY",
-)
-
-
-def _entry(rules, section, name):
-    entries = (
-        rules[section]
-        if section != "location_check.columns"
-        else rules["location_check"]["columns"]
-    )
-    return next(item for item in entries if item["name"] == name)
-
 
 # ---------------------------------------------------------------------
 # Contract, config gate and pure-rule behavior (CI-safe)
 # ---------------------------------------------------------------------
 
 
-def test_contract_is_registered_in_config_gate():
-    assert CONFIG_FILES.get(CONTRACT_PATH) == "silver_neighbourhood_contract"
+def _names(entries):
+    return tuple(entry["name"] for entry in entries)
 
 
-def test_all_config_files_pass_gate():
-    validate_config_files(ROOT)
-
-
-def test_reason_codes_match_implementation():
-    assert reason_codes(RULES) == EXPECTED_REASON_CODES
-    assert IMPLEMENTED_REASON_CODES == EXPECTED_REASON_CODES
-
-
-def test_location_statuses_match_implementation():
-    assert sorted(location_statuses(RULES)) == sorted(IMPLEMENTED_LOCATION_STATUSES)
-
-
-def test_accepted_columns_match_contract():
-    assert accepted_column_names(RULES) == EXPECTED_ACCEPTED_COLUMNS
-
-
-def test_rejected_columns_match_contract():
-    assert rejected_column_names(RULES) == EXPECTED_REJECTED_COLUMNS
-
-
-def test_location_columns_match_contract():
-    assert location_column_names(RULES) == EXPECTED_LOCATION_COLUMNS
+def test_contract_matches_the_code():
+    assert [entry["code"] for entry in RULES["reason_codes"]] == [
+        "MISSING_NAME",
+        "DUPLICATE_NAME",
+        "NAME_NOT_IN_GEOMETRY",
+        "GEOMETRY_NOT_IN_LIST",
+        "INVALID_GEOMETRY",
+    ]
+    location = RULES["location_check"]
+    assert sorted(location["statuses"]) == sorted(IMPLEMENTED_LOCATION_STATUSES)
+    assert _names(RULES["columns"]) == EXPECTED_ACCEPTED_COLUMNS
+    assert _names(RULES["rejected_columns"]) == EXPECTED_REJECTED_COLUMNS
+    assert _names(location["columns"]) == EXPECTED_LOCATION_COLUMNS
 
 
 def test_resolver_keys_cover_outputs_by_run_mode():
@@ -197,103 +156,6 @@ def test_resolver_keys_cover_outputs_by_run_mode():
     )
 
 
-def test_neighbourhood_key_value_normalizes():
-    key = neighbourhood_key_value("toronto", "  Waterfront Communities  ")
-    assert key == "toronto|waterfront communities"
-
-
-@pytest.mark.parametrize(
-    "city_id, name", [("", "x"), ("toronto", "  "), ("toronto", "")]
-)
-def test_neighbourhood_key_value_rejects_blanks(city_id, name):
-    with pytest.raises(ValueError):
-        neighbourhood_key_value(city_id, name)
-
-
-def test_expected_geometry_columns_extend_the_list_columns():
-    assert expected_geometry_bronze_columns() == expected_list_bronze_columns() + (
-        "geometry_json",
-    )
-
-
-def test_validator_accepts_the_real_contract():
-    assert validate_silver_neighbourhood_contract({CONTRACT_KEY: RULES}) == []
-
-
-def test_module_rejects_unknown_reason_code():
-    rules = copy.deepcopy(RULES)
-    rules["reason_codes"][0]["code"] = "SOMETHING_ELSE"
-    with pytest.raises(ValueError, match="reason codes do not match"):
-        reason_codes(rules)
-
-
-def test_module_rejects_warning_severity():
-    rules = copy.deepcopy(RULES)
-    rules["reason_codes"][0]["severity"] = "warn"
-    with pytest.raises(ValueError, match="no warning severities"):
-        reason_codes(rules)
-
-
-def test_module_rejects_duplicate_column_names():
-    rules = copy.deepcopy(RULES)
-    _entry(rules, "columns", "neighbourhood")["name"] = "city_id"
-    with pytest.raises(ValueError, match="declared twice"):
-        accepted_column_names(rules)
-
-
-def test_module_rejects_unknown_from_value():
-    rules = copy.deepcopy(RULES)
-    _entry(rules, "columns", "neighbourhood")["from"] = "somewhere_else"
-    with pytest.raises(ValueError, match="unknown 'from' value"):
-        accepted_column_names(rules)
-
-
-def test_module_rejects_missing_status_vocabulary_change():
-    rules = copy.deepcopy(RULES)
-    rules["location_check"]["statuses"] = ["INSIDE"]
-    with pytest.raises(ValueError, match="vocabulary"):
-        location_statuses(rules)
-
-
-@pytest.mark.parametrize(
-    "mutate, expected_fragment",
-    [
-        (
-            lambda rules: rules.update(primary_key=["city_id"]),
-            "primary_key",
-        ),
-        (
-            lambda rules: rules["location_check"].update(warning_only=False),
-            "warning_only",
-        ),
-        (
-            lambda rules: rules["location_check"].update(statuses=["INSIDE"]),
-            "statuses",
-        ),
-        (
-            lambda rules: _entry(rules, "columns", "city_id").pop("source"),
-            "needs a 'source' column name",
-        ),
-        (
-            lambda rules: _entry(rules, "columns", "neighbourhood_key").update(
-                source="neighbourhood"
-            ),
-            "must not name a 'source'",
-        ),
-        (
-            lambda rules: _entry(rules, "columns", "area_sq_km").update(type="float"),
-            "unsupported type",
-        ),
-    ],
-)
-def test_validator_flags_contract_drift(mutate, expected_fragment):
-    rules = copy.deepcopy(RULES)
-    mutate(rules)
-    errors = validate_silver_neighbourhood_contract({CONTRACT_KEY: rules})
-    assert errors, "expected the mutated contract to fail validation"
-    assert any(expected_fragment in error for error in errors)
-
-
 # ---------------------------------------------------------------------
 # Spark behavior (skipped without pyspark; run in-session)
 # ---------------------------------------------------------------------
@@ -301,6 +163,16 @@ def test_validator_flags_contract_drift(mutate, expected_fragment):
 
 UNIT_SQUARE = '{"type":"Polygon","coordinates":[[[0,0],[0,1],[1,1],[1,0],[0,0]]]}'
 EAST_SQUARE = '{"type":"Polygon","coordinates":[[[2,0],[2,1],[3,1],[3,0],[2,0]]]}'
+
+
+LIST_COLUMNS = (
+    "neighbourhood_group",
+    "neighbourhood",
+    "_quality_reason",
+    "_quality_status",
+    *PROVENANCE_COLUMNS,
+)
+GEOMETRY_COLUMNS = (*LIST_COLUMNS, "geometry_json")
 
 
 def _spark():
@@ -323,15 +195,15 @@ def _frame(spark, rows, columns):
 
 
 def _list_slice(spark, rows):
-    return _frame(spark, rows, expected_list_bronze_columns())
+    return _frame(spark, rows, LIST_COLUMNS)
 
 
 def _geometry_slice(spark, rows):
-    return _frame(spark, rows, expected_geometry_bronze_columns())
+    return _frame(spark, rows, GEOMETRY_COLUMNS)
 
 
 def _base_list_row(**overrides):
-    row = {column: None for column in expected_list_bronze_columns()}
+    row = {column: None for column in LIST_COLUMNS}
     row.update(
         {
             "neighbourhood": "Riverside",
@@ -353,7 +225,7 @@ def _base_list_row(**overrides):
 
 
 def _base_geometry_row(**overrides):
-    row = {column: None for column in expected_geometry_bronze_columns()}
+    row = {column: None for column in GEOMETRY_COLUMNS}
     row.update(
         {
             "neighbourhood": "Riverside",

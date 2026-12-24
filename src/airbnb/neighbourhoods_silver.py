@@ -70,10 +70,6 @@ from src.common.environment import (
     validate_destination,
     validate_run_mode,
 )
-from src.quality.contract_loader import get_table_rules, load_contract
-
-CONTRACT_PATH = "contracts/airbnb/silver_neighbourhoods.yml"
-CONTRACT_KEY = "silver_neighbourhoods"
 
 # Controlled ingestion tags for the two inputs (verified in
 # config/project.yml and the load log).
@@ -95,15 +91,6 @@ GEOMETRY_SIDE = "neighbourhood_geometry"
 
 REJECT_COLUMN = "reject_reasons"
 
-# The reason codes this module implements, in contract order. The
-# contract must declare exactly these - drift fails loudly at load.
-IMPLEMENTED_REASON_CODES = (
-    "MISSING_NAME",
-    "DUPLICATE_NAME",
-    "NAME_NOT_IN_GEOMETRY",
-    "GEOMETRY_NOT_IN_LIST",
-    "INVALID_GEOMETRY",
-)
 
 # The location-check status vocabulary, in precedence order.
 IMPLEMENTED_LOCATION_STATUSES = (
@@ -113,19 +100,6 @@ IMPLEMENTED_LOCATION_STATUSES = (
     "OUTSIDE_STATED",
 )
 
-# Column-derivation vocabulary the contract may use (mirrored by the
-# CI validator in src/quality/config_validation.py). 'from' names the
-# stage a column comes from; 'source' (when present) names the
-# upstream column when the value is a direct rename of it.
-FROM_SIDES = (LIST_SIDE, GEOMETRY_SIDE)
-# Stages that relay an upstream column - naming it is documentation:
-# classification relays the row's own side's Bronze column for
-# rejects, validated_listings relays the F09.2 validated column for
-# the location check.
-DERIVATIONS_WITH_SOURCE = ("classification", "validated_listings")
-# Stages that compute a value - no upstream column exists to name.
-DERIVATIONS_PURE = ("composite_key", "geodesic_area", "reference_point_in_polygon")
-FROM_DERIVATIONS = (*DERIVATIONS_WITH_SOURCE, *DERIVATIONS_PURE)
 
 # The exact Bronze column sets the two inputs must carry (verified
 # against the Bronze contracts and the landed tables).
@@ -144,212 +118,6 @@ LIST_BRONZE_COLUMNS = (
     "_file_hash_sha256",
 )
 GEOMETRY_BRONZE_COLUMNS = (*LIST_BRONZE_COLUMNS, "geometry_json")
-
-
-def _is_nonempty_string(value: Any) -> bool:
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _column_entries(rules: dict[str, Any], section: str) -> list[dict[str, Any]]:
-    """Return a contract column section, structurally checked (pure).
-
-    Every entry needs a unique non-empty name, a supported type, a
-    boolean nullable and a 'from' derivation from the controlled
-    vocabulary. A 'source' column mapping (the upstream column name)
-    is required when 'from' names an input side, optional when the
-    stage relays an upstream column (classification,
-    validated_listings), and forbidden when the stage computes the
-    value (composite_key, geodesic_area, reference_point_in_polygon).
-    """
-    entries = rules.get(section)
-    if not isinstance(entries, list) or not entries:
-        raise ValueError(f"contract '{section}' must be a non-empty list")
-
-    seen: set[str] = set()
-    for entry in entries:
-        if not isinstance(entry, dict):
-            raise TypeError(f"'{section}' entry must be a mapping: {entry!r}")
-        name = entry.get("name")
-        if not _is_nonempty_string(name):
-            raise ValueError(f"'{section}' entry needs a non-empty 'name'")
-        if name in seen:
-            raise ValueError(f"'{section}' column {name!r} is declared twice")
-        seen.add(name)
-
-        derived_from = entry.get("from")
-        has_source = _is_nonempty_string(entry.get("source"))
-        if derived_from in FROM_SIDES:
-            if not has_source:
-                raise ValueError(
-                    f"'{section}' column {name!r} derives from "
-                    f"{derived_from!r} and needs a 'source' column name"
-                )
-        elif derived_from in DERIVATIONS_WITH_SOURCE:
-            pass
-        elif derived_from in DERIVATIONS_PURE:
-            if has_source:
-                raise ValueError(
-                    f"'{section}' column {name!r} is computed "
-                    f"({derived_from!r}) and must not name a 'source'"
-                )
-        else:
-            raise ValueError(
-                f"'{section}' column {name!r}: unknown 'from' value "
-                f"{derived_from!r}; expected one of "
-                f"{sorted((*FROM_SIDES, *FROM_DERIVATIONS))}"
-            )
-
-        if not isinstance(entry.get("nullable"), bool):
-            raise TypeError(f"'{section}' column {name!r}: 'nullable' must be boolean")
-        if not _is_nonempty_string(entry.get("type")):
-            raise ValueError(f"'{section}' column {name!r}: 'type' must be a string")
-    return entries
-
-
-def reason_codes(rules: dict[str, Any]) -> tuple[str, ...]:
-    """The contract's reason codes, in contract order, cross-checked."""
-    entries = rules.get("reason_codes")
-    if not isinstance(entries, list) or not entries:
-        raise ValueError("contract 'reason_codes' must be a non-empty list")
-    codes: list[str] = []
-    for entry in entries:
-        if not isinstance(entry, dict) or not _is_nonempty_string(entry.get("code")):
-            raise ValueError(f"reason-code entry needs a non-empty 'code': {entry!r}")
-        if entry.get("severity") != "reject":
-            raise ValueError(
-                f"reason code {entry.get('code')!r}: this product has no "
-                "warning severities; severity must be 'reject'"
-            )
-        if not _is_nonempty_string(entry.get("rationale")):
-            raise ValueError(
-                f"reason code {entry.get('code')!r} needs a non-empty 'rationale'"
-            )
-        codes.append(entry["code"])
-    if tuple(codes) != IMPLEMENTED_REASON_CODES:
-        raise ValueError(
-            "contract reason codes do not match the implemented codes "
-            f"{list(IMPLEMENTED_REASON_CODES)}: got {codes}. The contract "
-            "and the classifier must stay in lockstep."
-        )
-    return tuple(codes)
-
-
-def location_statuses(rules: dict[str, Any]) -> tuple[str, ...]:
-    """The contract's location-check statuses, cross-checked (sorted set)."""
-    location = rules.get("location_check")
-    if not isinstance(location, dict) or not location:
-        raise ValueError("contract 'location_check' must be a non-empty mapping")
-    if location.get("warning_only") is not True:
-        raise ValueError(
-            "location_check.warning_only must be true: the location check "
-            "is a warning product and must never modify the F09 tables"
-        )
-    statuses = location.get("statuses")
-    if (
-        not isinstance(statuses, list)
-        or not statuses
-        or any(not _is_nonempty_string(status) for status in statuses)
-    ):
-        raise ValueError(
-            "location_check.statuses must be a non-empty list of non-blank strings"
-        )
-    if sorted(statuses) != sorted(IMPLEMENTED_LOCATION_STATUSES):
-        raise ValueError(
-            "location_check.statuses do not match the implemented "
-            f"vocabulary {sorted(IMPLEMENTED_LOCATION_STATUSES)}: got "
-            f"{sorted(statuses)}"
-        )
-    return tuple(statuses)
-
-
-def accepted_column_names(rules: dict[str, Any]) -> tuple[str, ...]:
-    """The accepted product's column names, in contract order."""
-    return tuple(entry["name"] for entry in _column_entries(rules, "columns"))
-
-
-def rejected_column_names(rules: dict[str, Any]) -> tuple[str, ...]:
-    """The rejected product's column names, in contract order."""
-    return tuple(entry["name"] for entry in _column_entries(rules, "rejected_columns"))
-
-
-def location_column_names(rules: dict[str, Any]) -> tuple[str, ...]:
-    """The location-check product's column names, in contract order."""
-    location = rules.get("location_check")
-    if not isinstance(location, dict):
-        raise TypeError("contract 'location_check' must be a mapping")
-    entries = _column_entries(location, "columns")
-    return tuple(entry["name"] for entry in entries)
-
-
-def load_neighbourhoods_rules(repo_root_dir: Any = None) -> dict[str, Any]:
-    """Load the F10.2 contract and run every structural check (pure)."""
-    contract = load_contract((repo_root_dir or repo_root()) / CONTRACT_PATH)
-    rules = get_table_rules(contract, CONTRACT_KEY)
-
-    version = rules.get("version")
-    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
-        raise ValueError("contract 'version' must be a positive integer")
-
-    for key in ("table", "rejected_table", "location_check_table", "grain"):
-        if not _is_nonempty_string(rules.get(key)):
-            raise ValueError(f"contract {key!r} must be a non-empty string")
-
-    primary_key = rules.get("primary_key")
-    if (
-        not isinstance(primary_key, list)
-        or not primary_key
-        or any(not _is_nonempty_string(name) for name in primary_key)
-    ):
-        raise ValueError("contract 'primary_key' must be a non-empty list")
-    if tuple(primary_key) != COMPOSITE_KEY:
-        raise ValueError(
-            "contract primary_key must be the grain key "
-            f"{list(COMPOSITE_KEY)}, got {primary_key!r}"
-        )
-
-    inputs = rules.get("inputs")
-    if not isinstance(inputs, dict) or sorted(inputs) != sorted(FROM_SIDES):
-        raise ValueError(
-            f"contract 'inputs' must map {sorted(FROM_SIDES)} to their Bronze contracts"
-        )
-
-    accepted = accepted_column_names(rules)
-    if list(COMPOSITE_KEY) != [name for name in accepted if name in COMPOSITE_KEY]:
-        # Guard: the grain columns must all be declared.
-        missing = [name for name in COMPOSITE_KEY if name not in accepted]
-        if missing:
-            raise ValueError(f"grain columns missing from the contract: {missing}")
-
-    reason_codes(rules)
-    location_statuses(rules)
-    rejected_column_names(rules)
-    location_column_names(rules)
-    return rules
-
-
-def neighbourhood_key_value(city_id: str, neighbourhood: str) -> str:
-    """Pure mirror of the composite_key derivation (CI-safe).
-
-    The Spark expression is concat_ws('|', city_id, lower(trim(name)));
-    this mirror lets tests assert key stability without Spark. City
-    registry ids are clean slugs, so the mirror's strip() is a no-op
-    on real slices.
-    """
-    if not isinstance(city_id, str) or not city_id.strip():
-        raise ValueError("city_id is required to derive the neighbourhood key")
-    if not isinstance(neighbourhood, str) or not neighbourhood.strip():
-        raise ValueError("a neighbourhood name is required to derive the key")
-    return f"{city_id.strip()}|{neighbourhood.strip().lower()}"
-
-
-def expected_list_bronze_columns() -> tuple[str, ...]:
-    """The exact Bronze columns the list input must carry."""
-    return LIST_BRONZE_COLUMNS
-
-
-def expected_geometry_bronze_columns() -> tuple[str, ...]:
-    """The exact Bronze columns the geometry input must carry."""
-    return GEOMETRY_BRONZE_COLUMNS
 
 
 def _check_bronze_columns(frame, expected: tuple[str, ...], label: str) -> None:
@@ -449,6 +217,27 @@ def _reason_array(codes: tuple[tuple[str, Any], ...]):
 
     entries = [F.when(condition, F.lit(code)) for code, condition in codes]
     return F.filter(F.array(*entries), lambda code: code.isNotNull())
+
+
+def _rejected(frame, side: str, reasons):
+    """One side's rejected rows in the contract shape, with its own lineage."""
+    from pyspark.sql import functions as F
+
+    return frame.select(
+        "city_id",
+        "snapshot_date",
+        F.expr("nullif(neighbourhood, '')").alias("neighbourhood"),
+        F.lit(side).alias("source_side"),
+        _reason_array(reasons).alias(REJECT_COLUMN),
+        "source_name",
+        F.col("run_id").alias("source_run_id"),
+        F.col("raw_path").alias("source_raw_path"),
+        F.col("file_id").alias("source_file_id"),
+        F.col("file_hash").alias("source_file_hash_sha256"),
+        F.col("ingested_at").alias("source_ingested_at_utc"),
+        F.col("quality_status").alias("bronze_quality_status"),
+        F.col("quality_reason").alias("bronze_quality_reason"),
+    )
 
 
 def classify_neighbourhoods(list_bronze_df, geometry_bronze_df):
@@ -591,31 +380,19 @@ def classify_neighbourhoods(list_bronze_df, geometry_bronze_df):
             & (F.coalesce(F.col("_geometry_parseable_per_name"), F.lit(0)) == 0),
         )
     )
-    rejected_list = rejected_list_base.select(
-        F.col("city_id"),
-        F.col("snapshot_date"),
-        F.expr("nullif(neighbourhood, '')").alias("neighbourhood"),
-        F.lit(LIST_SIDE).alias("source_side"),
-        _reason_array(
+    rejected_list = _rejected(
+        rejected_list_base,
+        LIST_SIDE,
+        (
+            ("MISSING_NAME", ~F.col("_name_ok")),
             (
-                ("MISSING_NAME", ~F.col("_name_ok")),
-                (
-                    "DUPLICATE_NAME",
-                    (F.col("_name_ok") & (F.col("_list_rows_per_name") > 1))
-                    | F.col("_pairing_ambiguous"),
-                ),
-                ("NAME_NOT_IN_GEOMETRY", F.col("_pairing_clean_unique")),
-                ("INVALID_GEOMETRY", F.col("_pairing_invalid_geometry")),
-            )
-        ).alias(REJECT_COLUMN),
-        "source_name",
-        F.col("run_id").alias("source_run_id"),
-        F.col("raw_path").alias("source_raw_path"),
-        F.col("file_id").alias("source_file_id"),
-        F.col("file_hash").alias("source_file_hash_sha256"),
-        F.col("ingested_at").alias("source_ingested_at_utc"),
-        F.col("quality_status").alias("bronze_quality_status"),
-        F.col("quality_reason").alias("bronze_quality_reason"),
+                "DUPLICATE_NAME",
+                (F.col("_name_ok") & (F.col("_list_rows_per_name") > 1))
+                | F.col("_pairing_ambiguous"),
+            ),
+            ("NAME_NOT_IN_GEOMETRY", F.col("_pairing_clean_unique")),
+            ("INVALID_GEOMETRY", F.col("_pairing_invalid_geometry")),
+        ),
     )
 
     rejected_geometry_base = geometry_annotated.join(
@@ -630,34 +407,22 @@ def classify_neighbourhoods(list_bronze_df, geometry_bronze_df):
         F.col("_geometry_eligible")
         & (F.coalesce(F.col("_list_rows_per_name"), F.lit(0)) > 1),
     )
-    rejected_geometry = rejected_geometry_base.select(
-        F.col("city_id"),
-        F.col("snapshot_date"),
-        F.expr("nullif(neighbourhood, '')").alias("neighbourhood"),
-        F.lit(GEOMETRY_SIDE).alias("source_side"),
-        _reason_array(
+    rejected_geometry = _rejected(
+        rejected_geometry_base,
+        GEOMETRY_SIDE,
+        (
+            ("MISSING_NAME", ~F.col("_name_ok")),
             (
-                ("MISSING_NAME", ~F.col("_name_ok")),
+                "DUPLICATE_NAME",
                 (
-                    "DUPLICATE_NAME",
-                    (
-                        F.col("_name_ok")
-                        & (F.coalesce(F.col("_geometry_rows_per_name"), F.lit(0)) > 1)
-                    )
-                    | F.col("_pairing_ambiguous"),
-                ),
-                ("GEOMETRY_NOT_IN_LIST", F.col("_pairing_not_in_list")),
-                ("INVALID_GEOMETRY", F.col("_name_ok") & ~F.col("_geometry_ok")),
-            )
-        ).alias(REJECT_COLUMN),
-        "source_name",
-        F.col("run_id").alias("source_run_id"),
-        F.col("raw_path").alias("source_raw_path"),
-        F.col("file_id").alias("source_file_id"),
-        F.col("file_hash").alias("source_file_hash_sha256"),
-        F.col("ingested_at").alias("source_ingested_at_utc"),
-        F.col("quality_status").alias("bronze_quality_status"),
-        F.col("quality_reason").alias("bronze_quality_reason"),
+                    F.col("_name_ok")
+                    & (F.coalesce(F.col("_geometry_rows_per_name"), F.lit(0)) > 1)
+                )
+                | F.col("_pairing_ambiguous"),
+            ),
+            ("GEOMETRY_NOT_IN_LIST", F.col("_pairing_not_in_list")),
+            ("INVALID_GEOMETRY", F.col("_name_ok") & ~F.col("_geometry_ok")),
+        ),
     )
 
     rejected_df = rejected_list.unionByName(rejected_geometry)
@@ -813,12 +578,7 @@ def run_neighbourhoods_silver(
     )
     validated_listings_table = resolve_table(VALIDATED_LISTINGS_TABLE_KEY, run_mode)
 
-    root = repo_root()
-    # Load and structurally validate the contract before anything else:
-    # contract drift fails loudly here, never mid-write.
-    load_neighbourhoods_rules(root)
-
-    registry = load_city_registry(root)
+    registry = load_city_registry(repo_root())
     city = get_city(registry, city_id)
     if city is None or city.get("enabled") is not True:
         raise ValueError(

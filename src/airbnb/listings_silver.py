@@ -30,6 +30,7 @@ module for the pure helpers without pyspark - the loader.py
 pattern.
 """
 
+import re
 from typing import Any
 
 from src.airbnb.ingestion import write_snapshot
@@ -43,6 +44,43 @@ from src.common.environment import (
 )
 from src.common.provenance import PROVENANCE_COLUMNS
 from src.quality.contract_loader import get_table_rules, load_contract
+
+# Column types a Silver contract may declare. decimal(p, s) carries its
+# precision/scale explicitly; identifiers stay strings and counts stay
+# ints by design - the types are a contract, never an inference.
+_SIMPLE_COLUMN_TYPES = frozenset(
+    {"string", "boolean", "date", "timestamp", "int", "long", "array<string>"}
+)
+_DECIMAL_TYPE_PATTERN = re.compile(r"^decimal\(([0-9]+),([0-9]+)\)$")
+
+
+def is_supported_column_type(column_type: Any) -> bool:
+    """Return whether a Silver contract column type is supported."""
+    if not isinstance(column_type, str):
+        return False
+    if column_type in _SIMPLE_COLUMN_TYPES:
+        return True
+    match = _DECIMAL_TYPE_PATTERN.match(column_type)
+    return bool(match) and int(match.group(1)) > 0 and int(match.group(2)) >= 0
+
+
+# Parse markers a Silver contract column may carry beyond its type
+# (F09.1: money strips currency symbol and thousands separators,
+# percent strips the '%' sign).
+SILVER_COLUMN_PARSE_VALUES = frozenset({"money", "percent"})
+
+
+# Derivation markers for columns with no Bronze source (registry
+# currency, the normalization-issues outcome).
+SILVER_COLUMN_FROM_VALUES = frozenset(
+    {"city_registry", "normalization", "amenity_search"}
+)
+
+
+# Registry-derived Silver columns declare which city-registry field
+# they take their value from.
+SILVER_REGISTRY_KEY_VALUES = frozenset({"currency", "country_name"})
+
 
 SILVER_CONTRACT_PATH = "contracts/airbnb/silver_listings.yml"
 SILVER_RULES_KEY = "silver_listings"
@@ -156,9 +194,7 @@ DETAILED_LISTINGS_SOURCE_COLUMNS = (
 
 # Contract keys a column entry may use to name its input: `source`
 # names a Bronze column; `from` marks a transformation-derived column
-# (registry currency, the normalization-issues outcome). The shared
-# value sets live in src.quality.config_validation so the validator
-# and this module enforce one definition.
+# (registry currency, the normalization-issues outcome).
 
 
 def load_silver_rules(repo_root_dir: Any = None) -> dict[str, Any]:
@@ -177,13 +213,6 @@ def column_specs(rules: dict[str, Any]) -> list[dict[str, Any]]:
     supported type and a nullable flag. Fails loudly on a malformed
     contract instead of at Spark time.
     """
-    from src.quality.config_validation import (
-        SILVER_COLUMN_FROM_VALUES,
-        SILVER_COLUMN_PARSE_VALUES,
-        SILVER_REGISTRY_KEY_VALUES,
-        is_supported_column_type,
-    )
-
     raw_columns = rules.get("columns")
     if not isinstance(raw_columns, list) or not raw_columns:
         raise ValueError("silver contract: 'columns' must be a non-empty list")

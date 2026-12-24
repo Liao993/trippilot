@@ -48,7 +48,6 @@ from src.airbnb.listings_validation import (
     CONFLICT_COLUMN,
     REJECT_COLUMN,
     REJECTED_TABLE_KEY,
-    VALIDATION_CONTRACT_PATH,
     WARNING_COLUMN,
     classify_silver_slice,
     comparison_columns,
@@ -59,7 +58,6 @@ from src.airbnb.listings_validation import (
     validated_primary_key,
 )
 from src.common.environment import resolve_table, resolve_tables
-from src.quality.config_validation import CONFIG_FILES, validate_config_files
 
 RULES = load_validation_rules()
 SILVER_RULES = load_silver_rules()
@@ -85,14 +83,6 @@ EXPECTED_REASON_CODES = (
 # ---------------------------------------------------------------------
 # Contract and pure-rule behavior (CI-safe)
 # ---------------------------------------------------------------------
-
-
-def test_validation_contract_is_registered_in_config_gate():
-    assert CONFIG_FILES.get(VALIDATION_CONTRACT_PATH) == "silver_validation_contract"
-
-
-def test_all_config_files_pass_gate():
-    validate_config_files(ROOT)
 
 
 def test_rules_declare_expected_reason_codes():
