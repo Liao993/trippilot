@@ -40,6 +40,10 @@ select
     host_is_superhost,
     calculated_host_listings_count,
     validation_warning_reasons,
+    -- Null when the file names no currency in its price details.
+    nullif(
+        regexp_extract(price_quote_raw, '"currency": *"([A-Z]{3})"', 1), ''
+    ) as currency_in_file,
     concat_ws('|', city_id, snapshot_date, listing_id) as listing_snapshot_key,
     case
         when neighbourhood_cleansed is null or trim(neighbourhood_cleansed) = ''

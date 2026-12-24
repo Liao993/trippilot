@@ -17,6 +17,15 @@ variables:
       warehouse: Serverless Starter Warehouse
 
 resources:
+  dashboards:
+    city_quality:
+      display_name: TripPilot city quality
+      file_path: dashboards/city_quality.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold
+      # Each viewer reads with their own rights.
+      embed_credentials: false
   jobs:
     pipeline:
       name: trippilot-pipeline

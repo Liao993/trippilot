@@ -1,0 +1,151 @@
+{
+  "datasets": [
+    {
+      "name": "quality",
+      "displayName": "City quality",
+      "queryLines": [
+        "SELECT * FROM agg_city_quality\n",
+        "ORDER BY city_id, snapshot_date"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "cities",
+      "displayName": "City quality",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "city-quality",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "quality",
+                  "fields": [
+                    {
+                      "name": "city_id",
+                      "expression": "`city_id`"
+                    },
+                    {
+                      "name": "snapshot_date",
+                      "expression": "`snapshot_date`"
+                    },
+                    {
+                      "name": "listing_count",
+                      "expression": "`listing_count`"
+                    },
+                    {
+                      "name": "neighbourhood_count",
+                      "expression": "`neighbourhood_count`"
+                    },
+                    {
+                      "name": "rejected_count",
+                      "expression": "`rejected_count`"
+                    },
+                    {
+                      "name": "priced_share",
+                      "expression": "`priced_share`"
+                    },
+                    {
+                      "name": "extreme_price_share",
+                      "expression": "`extreme_price_share`"
+                    },
+                    {
+                      "name": "currency",
+                      "expression": "`currency`"
+                    },
+                    {
+                      "name": "currency_match",
+                      "expression": "`currency_match`"
+                    },
+                    {
+                      "name": "inside_location_share",
+                      "expression": "`inside_location_share`"
+                    },
+                    {
+                      "name": "no_review_score_share",
+                      "expression": "`no_review_score_share`"
+                    },
+                    {
+                      "name": "in_chosen_quarter",
+                      "expression": "`in_chosen_quarter`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "city_id",
+                    "displayName": "City"
+                  },
+                  {
+                    "fieldName": "snapshot_date",
+                    "displayName": "Data date"
+                  },
+                  {
+                    "fieldName": "listing_count",
+                    "displayName": "Listings"
+                  },
+                  {
+                    "fieldName": "neighbourhood_count",
+                    "displayName": "Neighbourhoods"
+                  },
+                  {
+                    "fieldName": "rejected_count",
+                    "displayName": "Rejected rows"
+                  },
+                  {
+                    "fieldName": "priced_share",
+                    "displayName": "With a price"
+                  },
+                  {
+                    "fieldName": "extreme_price_share",
+                    "displayName": "Extreme prices"
+                  },
+                  {
+                    "fieldName": "currency",
+                    "displayName": "Currency"
+                  },
+                  {
+                    "fieldName": "currency_match",
+                    "displayName": "Currency matches"
+                  },
+                  {
+                    "fieldName": "inside_location_share",
+                    "displayName": "Inside neighbourhood"
+                  },
+                  {
+                    "fieldName": "no_review_score_share",
+                    "displayName": "No review score"
+                  },
+                  {
+                    "fieldName": "in_chosen_quarter",
+                    "displayName": "Chosen quarter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Data quality per city"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 14
+          }
+        }
+      ]
+    }
+  ]
+}

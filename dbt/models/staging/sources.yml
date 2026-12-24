@@ -18,6 +18,9 @@ sources:
           F09.2 accepted listings product: one row per
           (city_id, snapshot_date, listing_id) with reason-coded rejects
           removed and duplicate groups resolved deterministically.
+      - name: airbnb_listings_silver_rejected
+        description: >-
+          F09.2 rejected listing rows, each with its reason codes.
       - name: airbnb_neighbourhoods_silver
         description: >-
           F10.2 accepted neighbourhood reference: one row per
