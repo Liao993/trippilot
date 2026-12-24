@@ -44,9 +44,8 @@ Next: document retrieval · agent (planned)
 ```
 
 Every layer is driven by YAML **contracts** in `contracts/` (validated in CI and at runtime)
-and every table row carries provenance back to the exact landed file. Writes to test and dev
-catalogs are controlled by an environment resolver; `trippilot_test` is the default and all
-gates run against it.
+and every table row carries provenance back to the exact landed file. The catalog is a job setting:
+`trippilot_dev` is the sandbox, and only an approved release writes to `trippilot_prod`.
 
 ## Verified data state (Toronto, snapshot 2026-09-16)
 

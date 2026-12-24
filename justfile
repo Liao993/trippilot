@@ -15,7 +15,7 @@ check:
     ruff format --check src tests
     python -m src.quality.config_validation
     python -m pytest tests -q -m "not databricks_only"
-    cd dbt && DBT_HOST=example.invalid DBT_HTTP_PATH=/dummy DBT_CLIENT_ID=dummy DBT_ENV_SECRET_CLIENT_SECRET=dummy dbt parse --target test
+    cd dbt && DBT_HOST=example.invalid DBT_HTTP_PATH=/dummy DBT_CLIENT_ID=dummy DBT_ENV_SECRET_CLIENT_SECRET=dummy dbt parse
 
 # Run dbt against the sandbox, e.g. `just dbt run --select dim_neighbourhood`.
 dbt *args:

@@ -10,7 +10,7 @@ each under built-in and singular tests. No dbt packages are used.
   `staging` in the target's catalog): projections of the validated
   Silver products (listings, neighbourhood reference, listing
   location check) with no personal host fields. F10.4 gives staging
-  its own schema - `trippilot_test.staging` / `trippilot_dev.staging` -
+  its own schema - `trippilot_dev.staging` -
   so the `gold` schema holds only Gold tables. The
   `generate_schema_name` macro in `macros/` keeps the schema exactly
   `staging` (dbt's default would produce `gold_staging`).
@@ -21,7 +21,7 @@ each under built-in and singular tests. No dbt packages are used.
   (supply and price profiles per grain).
 - `models/staging/sources.yml` resolves the Silver tables in the
   active target's catalog (`{{ target.catalog }}`, never hard-coded),
-  so the same project builds into test or dev.
+  so the same project builds into dev or prod.
 - `tests/` holds the singular tests (reconciliation, share bounds,
   area positivity, price nullability, composite-key uniqueness).
 
@@ -30,7 +30,7 @@ each under built-in and singular tests. No dbt packages are used.
 From the repo root:
 
 ```bash
-just dbt run --select dim_neighbourhood   # test target (trippilot_test)
+just dbt run --select dim_neighbourhood   # dev sandbox (trippilot_dev)
 just dbt build                            # models and tests
 ```
 
@@ -39,8 +39,8 @@ just dbt build                            # models and tests
 warehouse. No address, ID or secret is stored in the repo. Set `DBT_SCHEMA`
 to build Gold models somewhere other than `gold`.
 
-Targets (in `profiles.yml`): `test` -> catalog `trippilot_test`, `dev` ->
-catalog `trippilot_dev`. The robot account has no access to `trippilot_dev`.
+The only target in `profiles.yml` is `dev` -> catalog `trippilot_dev`, the
+sandbox. The robot account has no access to `trippilot_prod`.
 
 The loader creates the `bronze` and `silver` schemas; dbt creates `gold` and
 `staging`.
@@ -62,7 +62,7 @@ warning, not a correction of the stated neighbourhood.
 
 ## CI check
 
-CI runs `just check`, which includes `dbt parse --target test` with dummy
+CI runs `just check`, which includes `dbt parse` with dummy
 values. It never connects to the workspace.
 
 ## Pinned versions

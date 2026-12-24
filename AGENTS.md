@@ -19,7 +19,7 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 
 ## This project
 - `just setup` creates the venv. `just dbt <args>` runs dbt against the sandbox.
-- `trippilot_test` is the sandbox and the only place to write. `trippilot_dev` holds the official data: no access, no changes.
+- `trippilot_dev` is the sandbox and the only place to write. `trippilot_prod` holds the official data: no access, no changes.
 - For Databricks use the CLI with `-p trippilot-dev`, the robot account `sp-dev`.
 - The repo is public: no workspace address, IDs or secrets.
 - `.claude/hooks/guard.py` blocks secret files, production commands, table drops and pushes to `main`. Other agents follow the same rules without the hook.

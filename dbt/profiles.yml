@@ -1,9 +1,7 @@
 # TripPilot dbt connection profile (F10.1).
 #
-# Two targets, one per environment catalog - models write to the gold
-# schema of the target's catalog:
-#   test -> trippilot_test.gold  (every first run; Free Edition spike)
-#   dev  -> trippilot_dev.gold   (only with explicit HN approval)
+# One target, the dev sandbox. Production is built only by the job, which
+# gets its catalog from databricks.yml.
 #
 # No address, ID or secret is stored here. Run dbt through
 # `just dbt ...` (src/common/dbt_run.py), which fills these variables
@@ -11,18 +9,8 @@
 # schema the Gold models are built in.
 
 trippilot:
-  target: test
+  target: dev
   outputs:
-    test:
-      type: databricks
-      auth_type: oauth
-      catalog: trippilot_test
-      schema: "{{ env_var('DBT_SCHEMA', 'gold') }}"
-      host: "{{ env_var('DBT_HOST') }}"
-      http_path: "{{ env_var('DBT_HTTP_PATH') }}"
-      client_id: "{{ env_var('DBT_CLIENT_ID') }}"
-      client_secret: "{{ env_var('DBT_ENV_SECRET_CLIENT_SECRET') }}"
-      threads: 1
     dev:
       type: databricks
       auth_type: oauth

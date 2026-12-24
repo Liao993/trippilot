@@ -483,7 +483,7 @@ def run_listings_silver_transform(
     """Run the complete listings Bronze-to-Silver normalization (F09.1).
 
     Resolves every destination through the environment resolver
-    (test mode can only touch ``trippilot_test``), selects the Bronze
+    (only the given catalog is touched), selects the Bronze
     slice by landed identity, normalizes it under the Silver contract
     and atomically replaces the matching city/snapshot Silver slice.
     Returns a summary dict with the resolved identity, destinations,
