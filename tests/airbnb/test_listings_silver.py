@@ -68,13 +68,13 @@ def test_silver_contract_file_is_the_expected_one():
     assert (ROOT / SILVER_CONTRACT_PATH).is_file()
 
 
-def test_contract_declares_96_unique_columns():
+def test_contract_declares_97_unique_columns():
     # v2 slimming (2026-11-27): 11 all-null source columns moved to the
     # documented exclusions (100 - 11 = 89); the v2 follow-up added the
-    # registry-derived country and six amenity flags (89 + 7 = 96).
+    # registry-derived country and six amenity flags (89 + 7 = 96). v3 brought the group back (97).
     names = [spec["name"] for spec in SPECS]
-    assert len(names) == 96
-    assert len(set(names)) == 96
+    assert len(names) == 97
+    assert len(set(names)) == 97
 
 
 def test_expected_bronze_columns_are_the_documented_100():
@@ -123,13 +123,12 @@ def test_exclusions_are_the_documented_dead_columns():
         "host_neighbourhood",
         "host_total_listings_count",
         "neighbourhood",
-        "neighbourhood_group_cleansed",
         "instant_bookable",
     }
 
 
 def test_grain_primary_key_and_table():
-    assert RULES["version"] == 2
+    assert RULES["version"] == 3
     assert RULES["table"] == "trippilot_dev.silver.airbnb_listings_silver"
     assert RULES["input"] == "bronze_listings"
     assert RULES["write_policy"] == "replace_city_snapshot"

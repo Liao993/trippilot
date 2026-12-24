@@ -1,5 +1,5 @@
 silver_listings:
-  version: 2
+  version: 3
   # F09.1: versioned contract for the normalized detailed-listings Silver
   # product. Bronze stays source-faithful (raw strings, row-quality
   # annotations, landed provenance); this contract is the analytical
@@ -170,6 +170,11 @@ silver_listings:
       source: neighbourhood_cleansed
       type: string
       nullable: true
+    - name: neighbourhood_group_cleansed
+      source: neighbourhood_group_cleansed
+      type: string
+      nullable: true
+      note: needed to tell apart neighbourhoods that share a name (ADR-017); null in cities without groups, and in cities last loaded before version 3
     - name: latitude
       source: latitude
       type: decimal(9,6)
@@ -523,8 +528,6 @@ silver_listings:
       reason: 100% null in the live slice
     - column: neighbourhood
       reason: 100% null-or-empty in the live slice
-    - column: neighbourhood_group_cleansed
-      reason: 100% null-or-empty in the live slice (formerly retained as populated in other cities; removed by operator decision)
     - column: instant_bookable
       reason: 100% null in the live slice
   normalization:

@@ -9,7 +9,7 @@ reference driven by the versioned contract
 ``contracts/airbnb/silver_neighbourhoods.yml``:
 
 * The accepted product carries one row per (city_id, snapshot_date,
-  neighbourhood): the trimmed official name, a stable
+  neighbourhood_group, neighbourhood): the trimmed official name, a stable
   ``neighbourhood_key``, the group (null when blank), the boundary
   kept whole as GeoJSON, the geodesic area in km2 from Databricks
   spatial SQL (``st_area(st_geogfromgeojson(...))``), and lineage to
@@ -29,12 +29,12 @@ reference driven by the versioned contract
   UNKNOWN_NEIGHBOURHOOD). It is a warning product: it reads the F09.2
   validated listings and never modifies or filters them.
 
-Features that share one name are one area published in pieces, so they are
+Features that share one group and name are one area published in pieces, so they are
 joined before pairing (``merge_split_shapes``).
 
 Pairing policy (deterministic, no arbitrary winners): only rows that
 pass name presence and per-side uniqueness can pair, on the trimmed
-name within the same city/snapshot slice. A duplicated name rejects
+(group, name) within the same city/snapshot slice. A duplicated pair rejects
 every copy on the duplicated side, and a clean row whose only pairing
 would be ambiguous (the name is duplicated on the OTHER side) or
 unusable (the single matching feature cannot be parsed) is rejected
@@ -86,7 +86,8 @@ LOCATION_CHECK_TABLE_KEY = "listing_location_check"
 VALIDATED_LISTINGS_TABLE_KEY = "listings_silver_validated"
 
 # The composite grain key shared with the contract's primary_key.
-COMPOSITE_KEY = ("city_id", "snapshot_date", "neighbourhood")
+# A neighbourhood is (group, name): Lisbon has two "Ventosa" (ADR-017).
+COMPOSITE_KEY = ("city_id", "snapshot_date", "neighbourhood_group", "neighbourhood")
 
 LIST_SIDE = "neighbourhoods_csv"
 GEOMETRY_SIDE = "neighbourhood_geometry"
@@ -135,6 +136,15 @@ def _check_bronze_columns(frame, expected: tuple[str, ...], label: str) -> None:
         )
 
 
+def _group():
+    """The trimmed group, '' when there is none, so that it can be joined on."""
+    from pyspark.sql import functions as F
+
+    return F.coalesce(F.trim(F.col("neighbourhood_group")), F.lit("")).alias(
+        "neighbourhood_group"
+    )
+
+
 def _normalize_list(list_bronze_df):
     """Project the list input to the working shape (names trimmed)."""
     from pyspark.sql import functions as F
@@ -144,9 +154,7 @@ def _normalize_list(list_bronze_df):
         F.col("_city").alias("city_id"),
         F.col("_snapshot_date").alias("snapshot_date"),
         F.trim(F.col("neighbourhood")).alias("neighbourhood"),
-        F.when(F.trim(F.col("neighbourhood_group")) == "", F.lit(None))
-        .otherwise(F.trim(F.col("neighbourhood_group")))
-        .alias("neighbourhood_group"),
+        _group(),
         F.col("_source").alias("source_name"),
         F.col("_run_id").alias("run_id"),
         F.col("_raw_path").alias("raw_path"),
@@ -161,9 +169,7 @@ def _normalize_list(list_bronze_df):
 def _normalize_geometry(geometry_bronze_df):
     """Project the geometry input to the working shape.
 
-    The geometry side's neighbourhood_group is dropped: the official
-    list file is the authoritative source of names and groups (the
-    F07.2 two-asset decision); Silver joins the two deliberately.
+    The group is kept only to pair on it: a name alone is not unique.
     """
     from pyspark.sql import functions as F
 
@@ -173,6 +179,7 @@ def _normalize_geometry(geometry_bronze_df):
     return geometry_bronze_df.select(
         F.col("_city").alias("city_id"),
         F.col("_snapshot_date").alias("snapshot_date"),
+        _group(),
         F.trim(F.col("neighbourhood")).alias("neighbourhood"),
         F.col("geometry_json").alias("geometry_geojson"),
         F.col("_source").alias("source_name"),
@@ -265,7 +272,7 @@ def _as_one_area(shapes: list[str]) -> str | None:
 
 
 def merge_split_shapes(geometry_bronze_df):
-    """Join the features that share one name: one area published in pieces.
+    """Join the features of one group and name: one area published in pieces.
 
     Bronze keeps every feature as published. Names whose shapes cannot all be
     read stay as they are, so the classification still rejects them.
@@ -274,8 +281,10 @@ def merge_split_shapes(geometry_bronze_df):
     # twice. Dissolve them in SQL if a city ever publishes overlapping pieces.
     from pyspark.sql import functions as F
 
-    keys = ["_city", "_snapshot_date", "_name"]
-    named = geometry_bronze_df.withColumn("_name", F.trim("neighbourhood"))
+    keys = ["_city", "_snapshot_date", "_group", "_name"]
+    named = geometry_bronze_df.withColumn(
+        "_group", F.coalesce(F.trim("neighbourhood_group"), F.lit(""))
+    ).withColumn("_name", F.coalesce(F.trim("neighbourhood"), F.lit("")))
     merged = (
         named.where("_name != ''")
         .groupBy(*keys)
@@ -380,12 +389,30 @@ def classify_neighbourhoods(list_bronze_df, geometry_bronze_df):
     )
 
     paired = eligible_list.join(eligible_geometry, list(COMPOSITE_KEY), "inner")
-    accepted_df = paired.select(
-        *COMPOSITE_KEY,
-        F.concat_ws("|", F.col("city_id"), F.lower(F.col("neighbourhood"))).alias(
-            "neighbourhood_key"
-        ),
-        "neighbourhood_group",
+
+    # Only a name listed in several groups carries the group in its key, so every
+    # other key stays as it was. Counted on the list, not on the accepted pairs:
+    # a rejected namesake must not hand its listings to the other one.
+    shared = (
+        list_norm.where(_name_present())
+        .groupBy("city_id", "snapshot_date", F.lower("neighbourhood").alias("_lower"))
+        .agg(F.countDistinct(F.lower("neighbourhood_group")).alias("_groups"))
+        .where("_groups > 1")
+    )
+    keyed = paired.withColumn("_lower", F.lower("neighbourhood")).join(
+        shared, ["city_id", "snapshot_date", "_lower"], "left"
+    )
+    accepted_df = keyed.select(
+        "city_id",
+        "snapshot_date",
+        "neighbourhood",
+        F.concat_ws(
+            "|",
+            "city_id",
+            F.when(F.col("_groups").isNotNull(), F.lower("neighbourhood_group")),
+            "_lower",
+        ).alias("neighbourhood_key"),
+        F.expr("nullif(neighbourhood_group, '')").alias("neighbourhood_group"),
         "geometry_geojson",
         (F.expr("st_area(st_geogfromgeojson(geometry_geojson))") / F.lit(1e6)).alias(
             "area_sq_km"
@@ -509,6 +536,9 @@ def build_location_check(validated_listings_df, accepted_reference_df):
         F.expr("nullif(trim(neighbourhood_cleansed), '')").alias(
             "stated_neighbourhood"
         ),
+        F.expr("coalesce(trim(neighbourhood_group_cleansed), '')").alias(
+            "stated_group"
+        ),
         F.col("source_file_id").alias("listing_source_file_id"),
         F.col("source_run_id").alias("listing_source_run_id"),
     )
@@ -517,6 +547,7 @@ def build_location_check(validated_listings_df, accepted_reference_df):
         F.col("snapshot_date"),
         F.col("neighbourhood"),
         F.col("neighbourhood_key"),
+        F.coalesce("neighbourhood_group", F.lit("")).alias("group_name"),
         F.expr("st_geomfromgeojson(geometry_geojson)").alias("boundary"),
     )
 
@@ -543,7 +574,7 @@ def build_location_check(validated_listings_df, accepted_reference_df):
     )
     containing_rank = Window.partitionBy(
         "city_id", "snapshot_date", "listing_id"
-    ).orderBy(F.col("containing_neighbourhood").asc())
+    ).orderBy("containing_neighbourhood", "containing_neighbourhood_key")
     containing = (
         containing.withColumn("_rank", F.row_number().over(containing_rank))
         .where(F.col("_rank") == 1)
@@ -557,7 +588,13 @@ def build_location_check(validated_listings_df, accepted_reference_df):
             reference.alias("r"),
             (F.col("l.city_id") == F.col("r.city_id"))
             & (F.col("l.snapshot_date") == F.col("r.snapshot_date"))
-            & (F.col("l.stated_neighbourhood") == F.col("r.neighbourhood")),
+            & (F.col("l.stated_neighbourhood") == F.col("r.neighbourhood"))
+            # The group decides only between namesakes (their key carries it).
+            & F.expr(
+                "r.neighbourhood_key = "
+                "concat_ws('|', r.city_id, lower(r.neighbourhood)) "
+                "OR lower(r.group_name) = lower(l.stated_group)"
+            ),
             "left",
         )
         .select(
