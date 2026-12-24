@@ -30,5 +30,4 @@ cities:
     currency: CAD
     latitude: 49.2827
     longitude: -123.1207
-    # Off until its first load: the files are checked before that (F12.3).
-    enabled: false
+    enabled: true

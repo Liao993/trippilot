@@ -29,6 +29,9 @@ reference driven by the versioned contract
   UNKNOWN_NEIGHBOURHOOD). It is a warning product: it reads the F09.2
   validated listings and never modifies or filters them.
 
+Features that share one name are one area published in pieces, so they are
+joined before pairing (``merge_split_shapes``).
+
 Pairing policy (deterministic, no arbitrary winners): only rows that
 pass name presence and per-side uniqueness can pair, on the trimmed
 name within the same city/snapshot slice. A duplicated name rejects
@@ -59,6 +62,7 @@ The pyspark imports stay inside the functions so CI can import this
 module for the pure helpers without pyspark - the listings pattern.
 """
 
+import json
 from typing import Any
 
 from src.airbnb.ingestion import write_snapshot
@@ -235,6 +239,60 @@ def _rejected(frame, side: str, reasons):
         F.col("ingested_at").alias("source_ingested_at_utc"),
         F.col("quality_status").alias("bronze_quality_status"),
         F.col("quality_reason").alias("bronze_quality_reason"),
+    )
+
+
+def _as_one_area(shapes: list[str]) -> str | None:
+    """One MultiPolygon from several polygon shapes, or None if one is unreadable."""
+    polygons = []
+    for text in shapes:
+        try:
+            shape = json.loads(text)
+            kind, coordinates = shape["type"], shape["coordinates"]
+        except (ValueError, TypeError, KeyError):
+            return None
+        if kind == "Polygon":
+            polygons.append(coordinates)
+        elif kind == "MultiPolygon":
+            polygons.extend(coordinates)
+        else:
+            return None
+    # Sorted, so a rerun gives the same text.
+    polygons.sort(key=json.dumps)
+    return json.dumps(
+        {"type": "MultiPolygon", "coordinates": polygons}, separators=(",", ":")
+    )
+
+
+def merge_split_shapes(geometry_bronze_df):
+    """Join the features that share one name: one area published in pieces.
+
+    Bronze keeps every feature as published. Names whose shapes cannot all be
+    read stay as they are, so the classification still rejects them.
+    """
+    # shortcut: the pieces are not checked for overlap, which would count area
+    # twice. Dissolve them in SQL if a city ever publishes overlapping pieces.
+    from pyspark.sql import functions as F
+
+    keys = ["_city", "_snapshot_date", "_name"]
+    named = geometry_bronze_df.withColumn("_name", F.trim("neighbourhood"))
+    merged = (
+        named.where("_name != ''")
+        .groupBy(*keys)
+        .agg(F.collect_list("geometry_json").alias("_shapes"), F.count("*").alias("_n"))
+        .where("_n > 1 AND size(_shapes) = _n")
+        .select(*keys, F.udf(_as_one_area)("_shapes").alias("_area"))
+        .where("_area IS NOT NULL")
+    )
+    joined = (
+        named.join(merged, keys)
+        .dropDuplicates(keys)
+        .withColumn("geometry_json", F.col("_area"))
+    )
+    return (
+        named.join(merged, keys, "left_anti")
+        .select(geometry_bronze_df.columns)
+        .unionByName(joined.select(geometry_bronze_df.columns))
     )
 
 
@@ -619,6 +677,12 @@ def run_neighbourhoods_silver(
             "load log and the Bronze tables disagree - run the Bronze "
             "flow for both neighbourhood assets first."
         )
+
+    features = geometry_rows
+    geometry_df = merge_split_shapes(geometry_df)
+    geometry_rows = geometry_df.count()
+    if geometry_rows < features:
+        print(f"Merged {features} shapes into {geometry_rows} areas by name.")
 
     accepted_df, rejected_df = classify_neighbourhoods(list_df, geometry_df)
 

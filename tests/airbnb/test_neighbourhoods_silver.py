@@ -17,6 +17,7 @@ Two layers, the F09 suites' pattern:
   UNKNOWN_NEIGHBOURHOOD with the deterministic containing neighbourhood.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -46,6 +47,7 @@ from src.airbnb.neighbourhoods_silver import (
     REJECT_COLUMN,
     build_location_check,
     classify_neighbourhoods,
+    merge_split_shapes,
 )
 from src.common.provenance import PROVENANCE_COLUMNS
 from src.quality.contract_loader import load_contract
@@ -574,3 +576,36 @@ def test_location_check_containing_pick_is_deterministic():
     # first containing neighbourhood is recorded, deterministically.
     assert row["status"] == "INSIDE"
     assert row["containing_neighbourhood"] == "A-side"
+
+
+def _polygon(x):
+    ring = [[x, 0], [x + 1, 0], [x + 1, 1], [x, 0]]
+    return json.dumps({"type": "Polygon", "coordinates": [ring]})
+
+
+def test_shapes_of_one_name_become_one_area():
+    spark = _spark()
+    frame = _geometry_slice(
+        spark,
+        [
+            _base_geometry_row(neighbourhood="Riverside", geometry_json=_polygon(0)),
+            _base_geometry_row(neighbourhood=" Riverside", geometry_json=_polygon(5)),
+            _base_geometry_row(neighbourhood="Old Town", geometry_json=_polygon(9)),
+            _base_geometry_row(neighbourhood="Broken", geometry_json=_polygon(2)),
+            _base_geometry_row(neighbourhood="Broken", geometry_json="not json"),
+            _base_geometry_row(neighbourhood=None),
+            _base_geometry_row(neighbourhood=None),
+        ],
+    )
+
+    merged = merge_split_shapes(frame)
+
+    assert merged.columns == frame.columns
+    rows = merged.collect()
+    names = sorted((row["neighbourhood"] or "").strip() for row in rows)
+    # An unreadable shape is not merged: Silver still rejects that name.
+    assert names == ["", "", "Broken", "Broken", "Old Town", "Riverside"]
+    shape = next(r for r in rows if (r["neighbourhood"] or "").strip() == "Riverside")
+    geometry = json.loads(shape["geometry_json"])
+    assert geometry["type"] == "MultiPolygon"
+    assert sorted(poly[0][0][0] for poly in geometry["coordinates"]) == [0, 5]
