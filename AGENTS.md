@@ -3,7 +3,7 @@
 A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built by its owner as a public portfolio project.
 
 ## Workflow
-- Use the feature-workflow skill for every feature.
+- Use the feature-workflow skill for every feature. A message that is only a link to a Pre-plan page means: build it, if it is approved.
 - Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
 - Before building, compare the plan with the code. If they don't match, stop and ask.
 - New branch, tests first, `just check` passes, pull request, merge when CI is green.
