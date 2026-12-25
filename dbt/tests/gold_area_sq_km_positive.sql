@@ -8,7 +8,7 @@ select
     neighbourhood_key as grain_key,
     area_sq_km
 from {{ ref('dim_neighbourhood') }}
-where area_sq_km is null or area_sq_km <= 0
+where area_sq_km <= 0
 
 union all
 
@@ -18,4 +18,4 @@ select
     neighbourhood_key,
     area_sq_km
 from {{ ref('agg_neighbourhood_profile') }}
-where area_sq_km is null or area_sq_km <= 0
+where area_sq_km <= 0

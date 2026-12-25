@@ -14,7 +14,8 @@ with ranked as (
         neighbourhood_key,
         neighbourhood,
         neighbourhood_group,
-        area_sq_km,
+        -- A boundary with no surface gives 0: unknown, never a divisor.
+        nullif(area_sq_km, 0) as area_sq_km,
         row_number() over (
             partition by city_id, neighbourhood_key
             order by snapshot_date desc
