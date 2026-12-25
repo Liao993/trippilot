@@ -5,7 +5,11 @@ import json
 import pytest
 
 from src import pipeline
-from src.common.city_registry import get_stops_cities, load_city_registry
+from src.common.city_registry import (
+    get_enabled_cities,
+    get_stops_cities,
+    load_city_registry,
+)
 from src.common.environment import repo_root
 from src.transport import load_stops
 from src.transport.stops import pack, transport_settings
@@ -128,10 +132,10 @@ def test_an_uploaded_stops_zip_is_unpacked_for_its_city_only(tmp_path):
     ]
 
 
-def test_only_switched_on_cities_load_stops_and_each_has_a_list():
+def test_every_enabled_city_loads_stops_and_has_a_list():
     registry = load_city_registry(repo_root())
 
-    assert get_stops_cities(registry) == ["toronto"]
+    assert get_stops_cities(registry) == get_enabled_cities(registry)
     assert set(get_stops_cities(registry)) <= set(transport_settings())
 
 
