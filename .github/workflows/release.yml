@@ -27,14 +27,47 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 jobs:
+  # No production login here: it only compares commits, so it runs before the
+  # approval and shows on the run page what the owner is asked to approve.
+  preview:
+    name: Show what will be deployed
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare with the last deploy
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CITIES: ${{ inputs.cities || 'new' }}
+        run: |
+          # A run can deploy and then fail in the job, so look for the last
+          # successful deploy step, not the last green run.
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=completed&per_page=30"
+          base=$(
+            gh api "$runs" --jq '.workflow_runs[] | select(.conclusion != "cancelled") | .id' |
+              while read -r id; do
+                gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '.jobs[] | . as $job | .steps[]? | select(.name == "Deploy the job" and .conclusion == "success") | "\(.completed_at) \($job.head_sha)"'
+              done | sort | tail -n 1 | cut -d " " -f 2
+          )
+          python3 .github/release_preview.py "$base" "$GITHUB_SHA" "$CITIES" | tee -a "$GITHUB_STEP_SUMMARY"
+
   release:
     name: Deploy and run
+    needs: preview
     if: github.ref == 'refs/heads/main'
+    # On this job, not the workflow: a queued release still shows its preview.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 60
