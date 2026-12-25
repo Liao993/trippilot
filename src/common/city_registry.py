@@ -37,6 +37,8 @@ OPTIONAL_CITY_FIELDS = (
     "batch",
 )
 
+BATCHES = (1, 2, 3, 4, 5)
+
 _SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _COUNTRY_PATTERN = re.compile(r"^[A-Z]{2}$")
 _CURRENCY_PATTERN = re.compile(r"^[A-Z]{3}$")
@@ -196,8 +198,8 @@ def find_registry_problems(registry: Any) -> list[str]:
             )
 
         batch = entry.get("batch")
-        if batch is not None and (not _is_number(batch) or batch not in (1, 2, 3)):
-            problems.append(f"{label} 'batch' must be 1, 2 or 3")
+        if batch is not None and (not _is_number(batch) or batch not in BATCHES):
+            problems.append(f"{label} 'batch' must be 1 to {BATCHES[-1]}")
 
         boundary = entry.get("boundary_reference")
         if boundary is not None and not _is_nonempty_string(boundary):

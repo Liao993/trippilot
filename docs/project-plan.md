@@ -1,6 +1,6 @@
 # TripPilot: project plan (short version)
 
-Confirmed 2026-12-23. This is the public summary. The full plan, with the details of every
+Confirmed 2026-12-23, updated 2026-12-25. This is the public summary. The full plan, with the details of every
 feature, is the only master copy and lives in the owner's Notion workspace. If the two
 differ, the Notion plan wins.
 
@@ -22,10 +22,10 @@ non-commercial learning project.
 | ID | Feature | Status |
 |---|---|---|
 | F01–F10 | Foundation, CI, source files, Bronze, Silver and Gold layers for Toronto | Done |
-| F11 | Cleanup, local setup and migration | In progress |
-| F12 | Automatic data pipeline, from download to production | Planned |
-| F13 | Load all cities | Planned |
-| F14 | Transport data for all cities | Planned |
+| F11 | Cleanup, local setup and migration | Done |
+| F12 | Automatic data pipeline, from download to production | Done |
+| F13 | Load all cities (first 30) | Done |
+| F14 | 30 more cities and transport data | In progress |
 | F15 | Gold update and semantic layer | Planned |
 | F16 | First app version, numbers only | Planned |
 | F17 | Toronto document collection | Planned |

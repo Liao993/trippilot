@@ -9,8 +9,8 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 ## Files of a new city
 1. Save the Inside Airbnb "Get the Data" page (Cmd + S, format Page Source) into `data/airbnb` in the repo folder (ignored by git). Another folder: set `TRIPPILOT_SOURCE_FILES`.
 2. `just city-files <city>` or `just city-files batch-1` makes the folders and prints the links. Click them and save each city's three files into the folder it names. A batch holds only the cities not switched on yet. Another quarter: add it, such as `2026-Q4`.
-3. `just check-files <city or batch>` checks them and makes one zip per city.
-4. Upload the zip to `trippilot_prod` > `raw` > `inbox`. The job unpacks it and compares the hashes.
+3. `just check-files <city or batch>` checks them by the rules of the release and makes one zip per city in `data/airbnb/inbox`.
+4. Upload the zips from `data/airbnb/inbox` to `trippilot_prod` > `raw` > `inbox`. The job unpacks it and compares the hashes.
 
 ## Release
 1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.

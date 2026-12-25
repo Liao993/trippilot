@@ -7,7 +7,7 @@
 # enabled flag may be toggled, and city-level enablement lives ONLY
 # here - config/project.yml carries dataset/provider configuration
 # per registered city, never enablement.
-# batch: the order of loading (F13). The file commands take a whole batch.
+# batch: the order of loading (F13, F14). The file commands take a whole batch.
 version: 1
 cities:
   - city_id: toronto
@@ -370,3 +370,363 @@ cities:
     longitude: 144.9631
     batch: 3
     enabled: true
+  - city_id: victoria
+    slug: victoria
+    display_name: Victoria
+    country_code: CA
+    country_name: Canada
+    region: British Columbia
+    timezone: America/Vancouver
+    currency: CAD
+    latitude: 48.4284
+    longitude: -123.3656
+    batch: 4
+    enabled: false
+  - city_id: winnipeg
+    slug: winnipeg
+    display_name: Winnipeg
+    country_code: CA
+    country_name: Canada
+    region: Manitoba
+    timezone: America/Winnipeg
+    currency: CAD
+    latitude: 49.8951
+    longitude: -97.1384
+    batch: 4
+    enabled: false
+  - city_id: portland
+    slug: portland
+    display_name: Portland
+    country_code: US
+    country_name: United States
+    region: Oregon
+    timezone: America/Los_Angeles
+    currency: USD
+    latitude: 45.5152
+    longitude: -122.6784
+    batch: 4
+    enabled: false
+  - city_id: nashville
+    slug: nashville
+    display_name: Nashville
+    country_code: US
+    country_name: United States
+    region: Tennessee
+    timezone: America/Chicago
+    currency: USD
+    latitude: 36.1627
+    longitude: -86.7816
+    batch: 4
+    enabled: false
+  - city_id: denver
+    slug: denver
+    display_name: Denver
+    country_code: US
+    country_name: United States
+    region: Colorado
+    timezone: America/Denver
+    currency: USD
+    latitude: 39.7392
+    longitude: -104.9903
+    batch: 4
+    enabled: false
+  - city_id: hawaii
+    slug: hawaii
+    display_name: Hawaii
+    country_code: US
+    country_name: United States
+    region: Hawaii
+    timezone: Pacific/Honolulu
+    currency: USD
+    latitude: 21.3069
+    longitude: -157.8583
+    batch: 4
+    enabled: false
+  - city_id: broward-county
+    slug: broward-county
+    display_name: Broward County (Fort Lauderdale)
+    country_code: US
+    country_name: United States
+    region: Florida
+    timezone: America/New_York
+    currency: USD
+    latitude: 26.1224
+    longitude: -80.1373
+    batch: 4
+    enabled: false
+  - city_id: dallas
+    slug: dallas
+    display_name: Dallas
+    country_code: US
+    country_name: United States
+    region: Texas
+    timezone: America/Chicago
+    currency: USD
+    latitude: 32.7767
+    longitude: -96.797
+    batch: 4
+    enabled: false
+  - city_id: bristol
+    slug: bristol
+    display_name: Bristol
+    country_code: GB
+    country_name: United Kingdom
+    region: England
+    timezone: Europe/London
+    currency: GBP
+    latitude: 51.4545
+    longitude: -2.5879
+    batch: 4
+    enabled: false
+  - city_id: brisbane
+    slug: brisbane
+    display_name: Brisbane
+    country_code: AU
+    country_name: Australia
+    region: Queensland
+    timezone: Australia/Brisbane
+    currency: AUD
+    latitude: -27.4698
+    longitude: 153.0251
+    batch: 4
+    enabled: false
+  - city_id: tasmania
+    slug: tasmania
+    display_name: Tasmania
+    country_code: AU
+    country_name: Australia
+    region: Tasmania
+    timezone: Australia/Hobart
+    currency: AUD
+    latitude: -42.8821
+    longitude: 147.3272
+    batch: 4
+    enabled: false
+  - city_id: new-zealand
+    slug: new-zealand
+    display_name: New Zealand
+    country_code: NZ
+    country_name: New Zealand
+    region: Whole country
+    timezone: Pacific/Auckland
+    currency: NZD
+    latitude: -41.2866
+    longitude: 174.7756
+    batch: 4
+    enabled: false
+  - city_id: cape-town
+    slug: cape-town
+    display_name: Cape Town
+    country_code: ZA
+    country_name: South Africa
+    region: Western Cape
+    timezone: Africa/Johannesburg
+    currency: ZAR
+    latitude: -33.9249
+    longitude: 18.4241
+    batch: 4
+    enabled: false
+  - city_id: copenhagen
+    slug: copenhagen
+    display_name: Copenhagen
+    country_code: DK
+    country_name: Denmark
+    region: Capital Region
+    timezone: Europe/Copenhagen
+    currency: DKK
+    latitude: 55.6761
+    longitude: 12.5683
+    batch: 4
+    enabled: false
+  - city_id: stockholm
+    slug: stockholm
+    display_name: Stockholm
+    country_code: SE
+    country_name: Sweden
+    region: Stockholm County
+    timezone: Europe/Stockholm
+    currency: SEK
+    latitude: 59.3293
+    longitude: 18.0686
+    batch: 4
+    enabled: false
+  - city_id: vienna
+    slug: vienna
+    display_name: Vienna
+    country_code: AT
+    country_name: Austria
+    region: Vienna
+    timezone: Europe/Vienna
+    currency: EUR
+    latitude: 48.2082
+    longitude: 16.3738
+    batch: 5
+    enabled: false
+  - city_id: prague
+    slug: prague
+    display_name: Prague
+    country_code: CZ
+    country_name: Czechia
+    region: Prague
+    timezone: Europe/Prague
+    currency: CZK
+    latitude: 50.0755
+    longitude: 14.4378
+    batch: 5
+    enabled: false
+  - city_id: budapest
+    slug: budapest
+    display_name: Budapest
+    country_code: HU
+    country_name: Hungary
+    region: Budapest
+    timezone: Europe/Budapest
+    currency: HUF
+    latitude: 47.4979
+    longitude: 19.0402
+    batch: 5
+    enabled: false
+  - city_id: porto
+    slug: porto
+    display_name: Porto
+    country_code: PT
+    country_name: Portugal
+    region: Norte
+    timezone: Europe/Lisbon
+    currency: EUR
+    latitude: 41.1579
+    longitude: -8.6291
+    batch: 5
+    enabled: false
+  - city_id: madrid
+    slug: madrid
+    display_name: Madrid
+    country_code: ES
+    country_name: Spain
+    region: Community of Madrid
+    timezone: Europe/Madrid
+    currency: EUR
+    latitude: 40.4168
+    longitude: -3.7038
+    batch: 5
+    enabled: false
+  - city_id: florence
+    slug: florence
+    display_name: Florence
+    country_code: IT
+    country_name: Italy
+    region: Tuscany
+    timezone: Europe/Rome
+    currency: EUR
+    latitude: 43.7696
+    longitude: 11.2558
+    batch: 5
+    enabled: false
+  - city_id: venice
+    slug: venice
+    display_name: Venice
+    country_code: IT
+    country_name: Italy
+    region: Veneto
+    timezone: Europe/Rome
+    currency: EUR
+    latitude: 45.4408
+    longitude: 12.3155
+    batch: 5
+    enabled: false
+  - city_id: athens
+    slug: athens
+    display_name: Athens
+    country_code: GR
+    country_name: Greece
+    region: Attica
+    timezone: Europe/Athens
+    currency: EUR
+    latitude: 37.9838
+    longitude: 23.7275
+    batch: 5
+    enabled: false
+  - city_id: rotterdam
+    slug: rotterdam
+    display_name: Rotterdam
+    country_code: NL
+    country_name: Netherlands
+    region: South Holland
+    timezone: Europe/Amsterdam
+    currency: EUR
+    latitude: 51.9244
+    longitude: 4.4777
+    batch: 5
+    enabled: false
+  - city_id: taipei
+    slug: taipei
+    display_name: Taipei
+    country_code: TW
+    country_name: Taiwan
+    region: Northern Taiwan
+    timezone: Asia/Taipei
+    currency: TWD
+    latitude: 25.033
+    longitude: 121.5654
+    batch: 5
+    enabled: false
+  - city_id: bangkok
+    slug: bangkok
+    display_name: Bangkok
+    country_code: TH
+    country_name: Thailand
+    region: Central Thailand
+    timezone: Asia/Bangkok
+    currency: THB
+    latitude: 13.7563
+    longitude: 100.5018
+    batch: 5
+    enabled: false
+  - city_id: rio-de-janeiro
+    slug: rio-de-janeiro
+    display_name: Rio de Janeiro
+    country_code: BR
+    country_name: Brazil
+    region: Rio de Janeiro
+    timezone: America/Sao_Paulo
+    currency: BRL
+    latitude: -22.9068
+    longitude: -43.1729
+    batch: 5
+    enabled: false
+  - city_id: buenos-aires
+    slug: buenos-aires
+    display_name: Buenos Aires
+    country_code: AR
+    country_name: Argentina
+    region: Buenos Aires
+    timezone: America/Argentina/Buenos_Aires
+    currency: ARS
+    latitude: -34.6037
+    longitude: -58.3816
+    batch: 5
+    enabled: false
+  - city_id: mexico-city
+    slug: mexico-city
+    display_name: Mexico City
+    country_code: MX
+    country_name: Mexico
+    region: Mexico City
+    timezone: America/Mexico_City
+    currency: MXN
+    latitude: 19.4326
+    longitude: -99.1332
+    batch: 5
+    enabled: false
+  - city_id: nairobi
+    slug: nairobi
+    display_name: Nairobi
+    country_code: KE
+    country_name: Kenya
+    region: Nairobi
+    timezone: Africa/Nairobi
+    currency: KES
+    latitude: -1.2921
+    longitude: 36.8219
+    batch: 5
+    enabled: false

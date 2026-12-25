@@ -29,6 +29,9 @@ DEFAULT_FOLDER = repo_root() / "data" / "airbnb"
 MANIFEST = "manifest.json"
 # The publisher scrapes a city over a few days, starting on the snapshot date.
 SCRAPE_DAYS = 7
+INBOX = "inbox"
+# The same pattern as the quality table (stg_silver__listings).
+CURRENCY = re.compile(r'"currency": *"([A-Z]{3})"')
 
 
 def _city(city_id: str) -> dict:
@@ -91,7 +94,7 @@ def city_links(
         "visualisations/neighbourhoods.geojson",
     ]
     pattern = re.compile(
-        r"""https?://data\.insideairbnb\.com/[^\s"'<>]*?/"""
+        r"""https?://data\.insideairbnb\.com/(?:[^\s"'<>]*?/)?"""
         rf"{re.escape(city_id)}/(\d{{4}}-\d{{2}}-\d{{2}})/"
         rf"({'|'.join(map(re.escape, parts))})"
     )
@@ -119,8 +122,61 @@ def _points(coordinates):
             yield from _points(item)
 
 
+def _pair(group: str | None, name: str | None) -> tuple[str, str]:
+    """A neighbourhood is (group, name), see ADR-017."""
+    return (group or "").strip(), (name or "").strip()
+
+
+def check_neighbourhoods(folder: Path, features: list) -> set[str]:
+    """Refuse a list the release would fail on. Returns the listed names."""
+    with (folder / "neighbourhoods.csv").open(encoding="utf-8", newline="") as file:
+        rows = list(csv.reader(file))
+    header, rows = rows[0], rows[1:]
+    shapes = {
+        _pair(
+            feature["properties"].get("neighbourhood_group"),
+            feature["properties"].get("neighbourhood"),
+        )
+        for feature in features
+    }
+    blank, unnamed, seen, twice, unshaped, names = 0, 0, set(), [], [], set()
+    for row in rows:
+        record = dict(zip(header, row, strict=False))
+        names.add(record.get("neighbourhood"))
+        group, name = _pair(
+            record.get("neighbourhood_group"), record.get("neighbourhood")
+        )
+        if not group and not name:
+            blank += 1
+            continue
+        if not name:
+            unnamed += 1
+            continue
+        key = group.lower(), name.lower()
+        if key in seen:
+            twice.append(name)
+        elif (group, name) not in shapes:
+            unshaped.append(name)
+        seen.add(key)
+    problems = []
+    if unnamed:
+        problems.append(f"{unnamed} rows with a group but without a name")
+    if twice:
+        problems.append(f"the same name twice: {', '.join(sorted(set(twice)))}")
+    if unshaped:
+        problems.append(f"no area in neighbourhoods.geojson: {', '.join(unshaped)}")
+    if problems:
+        raise ValueError("neighbourhoods.csv: " + "; ".join(problems))
+    if blank:
+        print(
+            f"{folder.parent.name}: NOTE: {blank} blank rows in neighbourhoods.csv, "
+            "the release ignores them"
+        )
+    return names
+
+
 def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
-    """Refuse files that open fine but belong to another city or date."""
+    """Refuse files the release would fail on, or of another city or date."""
     shapes = json.loads((folder / "neighbourhoods.geojson").read_text("utf-8"))
     points = [
         point
@@ -137,16 +193,16 @@ def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
             "is it from another city?"
         )
 
-    with (folder / "neighbourhoods.csv").open(encoding="utf-8", newline="") as file:
-        names = {row["neighbourhood"] for row in csv.DictReader(file)}
+    names = check_neighbourhoods(folder, shapes["features"])
     csv.field_size_limit(sys.maxsize)
     with gzip.open(
         folder / "listings.csv.gz", "rt", encoding="utf-8", newline=""
     ) as file:
-        areas, scraped = set(), set()
+        areas, scraped, currencies = set(), set(), set()
         for row in csv.DictReader(file):
             areas.add(row["neighbourhood_cleansed"])
             scraped.add(row.get("last_scraped"))
+            currencies.update(CURRENCY.findall(row.get("price_quote_raw") or ""))
     # A blank area is one bad row, which Silver rejects with a reason.
     if not areas - {""} <= names:
         raise ValueError(
@@ -159,6 +215,16 @@ def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
         raise ValueError(
             f"listings.csv.gz was not scraped from {snapshot_date} on: "
             "is it from another date?"
+        )
+    if others := currencies - {city["currency"]}:
+        raise ValueError(
+            f"listings.csv.gz has prices in {', '.join(sorted(others))}, but the "
+            f"settings say {city['currency']}"
+        )
+    if not currencies:
+        print(
+            f"{city['city_id']}: NOTE: listings.csv.gz names no currency, "
+            f"the settings say {city['currency']}"
         )
 
 
@@ -181,7 +247,8 @@ def pack(folder: str | Path, city_id: str, quarter: str | None = None) -> Path:
         "date": snapshot_date,
         "files": {Path(f["path"]).name: f["hash"] for f in files.values()},
     }
-    target = Path(folder) / f"{city_id}-{snapshot_date}.zip"
+    target = Path(folder) / INBOX / f"{city_id}-{snapshot_date}.zip"
+    target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(MANIFEST, json.dumps(manifest, indent=2))
         for name in manifest["files"]:

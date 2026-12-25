@@ -181,8 +181,15 @@ def test_registry_problems_reports_duplicate_slugs():
     assert any("duplicate slug" in problem for problem in problems)
 
 
-def test_the_thirty_cities_of_three_batches_are_complete():
+def test_the_sixty_cities_of_five_batches_are_complete():
     cities = load_city_registry(repo_root())["cities"]
-    assert [sum(c["batch"] == n for c in cities) for n in (1, 2, 3)] == [5, 10, 15]
+    sizes = [sum(c["batch"] == n for c in cities) for n in range(1, 6)]
+    assert sizes == [5, 10, 15, 15, 15]
     for city in cities:
         assert {"currency", "latitude", "longitude", "country_name"} <= city.keys()
+    assert "belize" not in {c["city_id"] for c in cities}
+
+
+def test_the_new_batches_are_switched_off_until_their_release():
+    cities = load_city_registry(repo_root())["cities"]
+    assert not [c["city_id"] for c in cities if c["batch"] > 3 and c["enabled"]]
