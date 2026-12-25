@@ -11,6 +11,8 @@ and main station a traveller arrives at, for 60 cities, at no cost.
 - One source: OpenStreetMap, asked through an Overpass server, once per city.
 - Stations for train, subway, light rail and monorail, and tram stops. No bus stops.
 - Airports and main stations are a checked list in `config/transport.yml`.
+- Heritage and museum stops that the map does not tag as such are listed there too
+  (`not_public`, or `public_rail: false` for a city with no passenger rail).
 - The owner runs the download. The answer is saved unchanged per city and date, like the
   Airbnb files (ADR-003).
 

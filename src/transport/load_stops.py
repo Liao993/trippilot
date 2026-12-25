@@ -9,6 +9,7 @@ Silver holds one row per stop and per airport of the newest file of a city.
 Anything left out is in the rejected table with a reason.
 """
 
+import hashlib
 import json
 import math
 from datetime import UTC, datetime
@@ -106,6 +107,7 @@ def clean(
     rejected: list[dict] = []
     same_name: dict[tuple, list[dict]] = {}
     airports: set[str] = set()
+    not_public = {entry.casefold() for entry in settings.get("not_public", [])}
 
     for row in sorted(rows, key=lambda r: (r["element_kind"], _order(r))):
         tags = json.loads(row["tags_json"])
@@ -117,6 +119,13 @@ def clean(
             "stop_type": "airport" if airport else tags.get("railway"),
         }
         names = {tags.get(tag, "").strip().casefold() for tag in NAME_TAGS} - {""}
+        heritage = (
+            tags.get("usage") == "tourism"
+            or tags.get("railway:preserved") == "yes"
+            or not settings.get("public_rail", True)
+            or stop["stop_key"] in not_public
+            or bool(names & not_public)
+        )
         position = _position(row)
         reason = None
         if position is None:
@@ -126,7 +135,7 @@ def clean(
             if code in airports:
                 reason = "DUPLICATE"
             airports.add(code)
-        elif tags.get("usage") == "tourism" or tags.get("railway:preserved") == "yes":
+        elif heritage:
             reason = "NOT_PUBLIC_TRANSPORT"
         elif name:
             key = name.casefold(), stop["stop_type"] in RAIL
@@ -245,9 +254,18 @@ def load_stops(
     day = find_snapshot(f"{raw}/transit", city_id)
     path = Path(raw) / "transit" / city_id / day / FILE
     file_hash = file_sha256(path)
-    action = decide(log.read(city_id, day, DATASET), file_hash)
-    if mode == "new" and action == "skip":
-        print(f"{DATASET}: skipped, same file already loaded")
+    settings = transport_settings()[city_id]
+    # The log keeps the file and the settings it was cleaned with, so a changed
+    # station list loads the same file again.
+    rules = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+    entry = log.read(city_id, day, DATASET)
+    loaded_rules = None
+    if entry:
+        loaded_file, _, loaded_rules = entry["file_hash_sha256"].partition(" ")
+        entry = {**entry, "file_hash_sha256": loaded_file}
+    action = decide(entry, file_hash)
+    if mode == "new" and action == "skip" and loaded_rules == rules:
+        print(f"{DATASET}: skipped, same file and settings already loaded")
         return
 
     city = get_city(load_city_registry(repo_root()), city_id)
@@ -266,13 +284,15 @@ def load_stops(
     )
     accepted, rejected = clean(
         rows,
-        transport_settings()[city_id],
+        settings,
         (city["latitude"], city["longitude"]),
     )
     if len(accepted) + len(rejected) != len(rows):
         raise AssertionError(f"{city_id}: stops were lost between Bronze and Silver")
     if not any(row["is_main_airport"] for row in accepted):
         raise AssertionError(f"{city_id}: the stops file has none of its airports")
+    if settings["main_stations"] and not any(r["is_main_station"] for r in accepted):
+        raise AssertionError(f"{city_id}: the stops file has none of its main stations")
 
     slice_ = {"city_id": city_id, "snapshot_date": day, "source_file_id": file_hash}
     for key, schema, found in (
@@ -301,7 +321,7 @@ def load_stops(
             "snapshot_date": day,
             "dataset": DATASET,
             "file_name": FILE,
-            "file_hash_sha256": file_hash,
+            "file_hash_sha256": f"{file_hash} {rules}",
             "status": "success",
             "row_count": len(rows),
             "invalid_row_count": len(rejected),

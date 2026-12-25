@@ -18,7 +18,7 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 3. `just stops all` downloads the rest into `data/transport`, one city at a time, and makes one zip per city in `data/transport/inbox`. It skips cities already downloaded, so run it again if it stops. The city files must be downloaded first: the area of a city comes from its `neighbourhoods.geojson`.
 4. Upload the zips to `trippilot_prod` > `raw` > `inbox`. Their names end in `-stops.zip`.
 5. Before the first stops release, `trippilot_prod` > `raw` needs a volume `transit`. The job creates it when it is missing; if the production account may not, the release fails there: create the volume in Catalog > `trippilot_prod` > `raw` > **Create** > **Volume**, and run it again.
-6. A city's stops are loaded only when it has `stops: true` in `config/city_registry.yml`. The release prints its number of stops. Switching it off again stops new loads but keeps what was loaded. After changing its station or airport list, run the release with `cities`: `all`.
+6. A city's stops are loaded only when it has `stops: true` in `config/city_registry.yml`. The release prints its number of stops. Switching it off again stops new loads but keeps what was loaded. A change to its line in `config/transport.yml` reloads that city on the next release. A change to the cleaning rules in the code needs `cities`: `all`. A city whose listed main stations are all missing fails its stops load: fix the name (as the map writes it) and release again.
 
 The map server can be changed with `TRIPPILOT_OVERPASS_URL`. The data is © OpenStreetMap contributors (ODbL): it stays out of the repo.
 
