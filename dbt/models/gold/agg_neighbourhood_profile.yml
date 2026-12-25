@@ -36,7 +36,7 @@ models:
       - name: neighbourhood_group
         description: official grouping label; null where the city publishes no grouping
       - name: area_sq_km
-        description: official neighbourhood area in square kilometres (km2)
+        description: official neighbourhood area in square kilometres (km2); null when the published boundary has no surface
       - name: listing_count
         description: number of validated listings in the neighbourhood for this snapshot; 0 for a neighbourhood with no listings
       - name: priced_listing_count
@@ -54,7 +54,7 @@ models:
       - name: total_reviews
         description: sum of lifetime guest reviews across the neighbourhood's listings; 0 when it has no listings
       - name: listings_per_sq_km
-        description: listing density - listing_count divided by the official area in km2; use it to compare supply across neighbourhoods of different sizes
+        description: listing density - listing_count divided by the official area in km2; use it to compare supply across neighbourhoods of different sizes; null when the published boundary has no surface
       - name: outside_stated_share
         description: fraction of the neighbourhood's listings whose coordinates fell outside their stated neighbourhood (F10.2 status OUTSIDE_STATED); 0-1 - a data-quality warning, not a correction
       - name: currency

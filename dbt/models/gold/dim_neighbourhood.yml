@@ -32,4 +32,18 @@ models:
       - name: neighbourhood_group
         description: official grouping label (e.g. borough-style groups); null where the city publishes no grouping - every Toronto row is null
       - name: area_sq_km
-        description: area of the official neighbourhood boundary in square kilometres (km2), computed geodesically from the published polygon; always positive
+        description: area of the official neighbourhood boundary in square kilometres (km2), computed geodesically from the published polygon; positive, or null when the published boundary has no surface
+
+unit_tests:
+  - name: dim_neighbourhood_area_without_surface_is_null
+    description: a boundary with no surface has no area, so density is null, not a division by zero
+    model: dim_neighbourhood
+    given:
+      - input: ref('stg_silver__neighbourhoods')
+        rows:
+          - {city_id: a, snapshot_date: "2026-09-01", neighbourhood: Line, neighbourhood_key: a|line, area_sq_km: 0.0}
+          - {city_id: a, snapshot_date: "2026-09-01", neighbourhood: Town, neighbourhood_key: a|town, area_sq_km: 2.5}
+    expect:
+      rows:
+        - {neighbourhood_key: a|line, area_sq_km: null}
+        - {neighbourhood_key: a|town, area_sq_km: 2.5}
