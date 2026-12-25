@@ -12,6 +12,14 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 3. `just check-files <city or batch>` checks them by the rules of the release and makes one zip per city in `data/airbnb/inbox`.
 4. Upload the zips from `data/airbnb/inbox` to `trippilot_prod` > `raw` > `inbox`. The job unpacks it and compares the hashes.
 
+## Stops of a city
+1. Check the airports and main stations in `config/transport.yml`.
+2. `just stops test` downloads six very different cities. Compare the counts with public lists.
+3. `just stops all` downloads the rest into `data/transport`, one city at a time, and makes one zip per city in `data/transport/inbox`. It skips cities already downloaded, so run it again if it stops. The city files must be downloaded first: the area of a city comes from its `neighbourhoods.geojson`.
+4. Upload the zips to `trippilot_prod` > `raw` > `inbox`. Their names end in `-stops.zip`.
+
+The map server can be changed with `TRIPPILOT_OVERPASS_URL`. The data is © OpenStreetMap contributors (ODbL): it stays out of the repo.
+
 ## Release
 1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.
    The run page shows what would be deployed since the last deploy: pull requests, areas, and cities switched on or off.
