@@ -16,20 +16,34 @@ BASE = "https://data.insideairbnb.com/canada/bc/vancouver"
 COLUMNS = get_table_rules(
     load_contract(repo_root() / "contracts/airbnb/bronze_listings.yml"),
     "bronze_listings",
-)["required_columns"] + ["neighbourhood_cleansed", "last_scraped"]
+)["required_columns"] + ["neighbourhood_cleansed", "last_scraped", "price_quote_raw"]
 
 
-def write_city(folder, lat=49.28, lon=-123.12, scraped="2026-09-18", area="Riverside"):
+def write_city(
+    folder,
+    lat=49.28,
+    lon=-123.12,
+    scraped="2026-09-18",
+    area="Riverside",
+    names=",Riverside\n",
+    quote="",
+    extra=(),
+):
     folder.mkdir(parents=True, exist_ok=True)
     text = io.StringIO()
-    writer = csv.DictWriter(text, list(dict.fromkeys(COLUMNS)), restval="")
+    writer = csv.DictWriter(text, list(dict.fromkeys([*COLUMNS, *extra])), restval="")
     writer.writeheader()
     writer.writerow(
-        {"id": "1", "neighbourhood_cleansed": area, "last_scraped": scraped}
+        {
+            "id": "1",
+            "neighbourhood_cleansed": area,
+            "last_scraped": scraped,
+            "price_quote_raw": quote,
+        }
     )
     (folder / "listings.csv.gz").write_bytes(gzip.compress(text.getvalue().encode()))
     (folder / "neighbourhoods.csv").write_text(
-        "neighbourhood_group,neighbourhood\n,Riverside\n"
+        f"neighbourhood_group,neighbourhood\n{names}", encoding="utf-8"
     )
     ring = [
         [lon - 0.1, lat - 0.1],
@@ -45,6 +59,18 @@ def write_city(folder, lat=49.28, lon=-123.12, scraped="2026-09-18", area="River
     (folder / "neighbourhoods.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": [feature]})
     )
+
+
+def drop_shape(folder):
+    """A second, good shape keeps the file readable while Riverside has none."""
+    path = folder / "neighbourhoods.geojson"
+    shapes = json.loads(path.read_text())
+    good = shapes["features"][0]
+    shapes["features"] = [
+        {**good, "geometry": None},
+        {**good, "properties": {"neighbourhood": 7, "neighbourhood_group": None}},
+    ]
+    path.write_text(json.dumps(shapes))
 
 
 def test_links_of_the_newest_date_come_from_the_saved_page(tmp_path):
@@ -78,6 +104,7 @@ def test_good_files_are_packed_with_their_hashes(tmp_path):
 
     target = city_files.pack(tmp_path, "vancouver")
 
+    assert target.parent == tmp_path / "inbox"
     with zipfile.ZipFile(target) as archive:
         assert sorted(archive.namelist()) == [
             "listings.csv.gz",
@@ -96,6 +123,15 @@ def test_good_files_are_packed_with_their_hashes(tmp_path):
         (lambda f: write_city(f, lat=43.65, lon=-79.38), "another city"),
         (lambda f: write_city(f, scraped="2026-06-02"), "another date"),
         (lambda f: write_city(f, area="Elsewhere"), "neighbourhoods.csv"),
+        (
+            lambda f: write_city(f, names=",Riverside\n,riverside\n"),
+            "twice: riverside",
+        ),
+        (lambda f: write_city(f, names=",Riverside\nNorth,\n"), "without a name"),
+        (lambda f: write_city(f, names=",Riverside\n,Hilltop\n"), "no area.*Hilltop"),
+        (lambda f: write_city(f, quote='{"currency": "USD"}'), "USD.*CAD"),
+        (lambda f: write_city(f, extra=["brand_new"]), "not know: brand_new"),
+        (lambda f: drop_shape(f), "no area.*Riverside"),
     ],
 )
 def test_missing_damaged_and_wrong_files_are_refused(tmp_path, spoil, message):
@@ -105,7 +141,7 @@ def test_missing_damaged_and_wrong_files_are_refused(tmp_path, spoil, message):
 
     with pytest.raises(ValueError, match=f"(?i){message}"):
         city_files.pack(tmp_path, "vancouver")
-    assert not list(tmp_path.glob("*.zip"))
+    assert not list(tmp_path.rglob("*.zip"))
 
 
 def test_the_job_unpacks_once_and_compares_hashes(tmp_path):
@@ -212,5 +248,37 @@ def test_a_batch_check_names_every_bad_city_and_zips_the_good(
     with pytest.raises(SystemExit, match="london"):
         city_files.main(["check", "batch-1"])
 
-    assert (tmp_path / "vancouver-2026-09-17.zip").exists()
+    assert (tmp_path / "inbox" / "vancouver-2026-09-17.zip").exists()
     assert "vancouver: 3 files OK" in capsys.readouterr().out
+
+
+def test_blank_rows_and_a_missing_currency_are_reported_not_refused(tmp_path, capsys):
+    write_city(tmp_path / "vancouver" / "2026-09-17", names=",Riverside\n,\n\n")
+
+    city_files.pack(tmp_path, "vancouver")
+
+    out = capsys.readouterr().out
+    assert "2 blank rows in neighbourhoods.csv" in out
+    assert "names no currency" in out
+
+
+def test_one_name_in_two_groups_is_two_neighbourhoods(tmp_path):
+    folder = tmp_path / "vancouver" / "2026-09-17"
+    write_city(folder, names="West,Riverside\nEast,Riverside\n")
+    shapes = json.loads((folder / "neighbourhoods.geojson").read_text())
+    ring = shapes["features"][0]
+    shapes["features"] = [
+        {
+            **ring,
+            "properties": {"neighbourhood": "Riverside", "neighbourhood_group": group},
+        }
+        for group in ("West", "East")
+    ]
+    (folder / "neighbourhoods.geojson").write_text(json.dumps(shapes))
+
+    assert city_files.pack(tmp_path, "vancouver").exists()
+
+
+def test_links_of_a_country_without_region_folders_are_found(tmp_path):
+    page(tmp_path, "new-zealand", "2026-09-03")
+    assert city_files.city_links(tmp_path, "new-zealand")[0] == "2026-09-03"

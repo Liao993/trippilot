@@ -1,7 +1,7 @@
 # Progress
 
 **Now:** F12, the automatic data pipeline, is done. Toronto and Vancouver are in production.
-**Next:** F13, load all cities. It needs the owner's approval first.
+**Next:** F14, 30 more cities and transport data, is being built.
 **Blocked:** nothing.
 
 What exists and why: [architecture.md](architecture.md). Row counts are in the [README](../README.md).
