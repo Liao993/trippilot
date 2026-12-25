@@ -41,7 +41,7 @@ TEST_CITIES = (
     "venice",
     "clark-county-nv",
     "nairobi",
-    "new-zealand",
+    "tasmania",
 )
 PADDING_KM = 2.0
 KM_PER_DEGREE = 111.32

@@ -46,7 +46,7 @@ cities:
   bristol: {airports: [BRS], main_stations: ["Bristol Temple Meads"]}
   brisbane: {airports: [BNE], main_stations: ["Central", "Roma Street"]}
   tasmania: {airports: [HBA, LST], main_stations: []}
-  new-zealand: {airports: [AKL, CHC, WLG, ZQN], main_stations: ["Waitematā", "Wellington"]}
+  brussels: {airports: [BRU, CRL], main_stations: ["Bruxelles-Midi - Brussel-Zuid", "Bruxelles-Central - Brussel-Centraal"]}
   cape-town: {airports: [CPT], main_stations: ["Cape Town"]}
   copenhagen: {airports: [CPH], main_stations: ["København H"]}
   stockholm: {airports: [ARN, BMA], main_stations: ["Stockholm Central", "Stockholm City"]}

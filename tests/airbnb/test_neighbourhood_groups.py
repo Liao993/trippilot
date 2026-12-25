@@ -185,11 +185,14 @@ def test_fully_blank_rows_are_not_listed_neighbourhoods(spark, monkeypatch):
                 "_snapshot_date": "2026-09-19",
                 "neighbourhood_group": g,
                 "neighbourhood": n,
+                "geometry_json": "{}",
+                "neighbourhood_cleansed": None,
             }
             for g, n in (("Mitte", "Wedding"), (None, None), (" ", ""), ("Mitte", None))
         ],
         "city_id string, snapshot_date string, _city string, _snapshot_date string, "
-        "neighbourhood_group string, neighbourhood string",
+        "neighbourhood_group string, neighbourhood string, geometry_json string, "
+        "neighbourhood_cleansed string",
     ).createOrReplaceTempView("counted")
 
     counts = pipeline.silver_counts(spark, "any", "berlin", "2026-09-19")

@@ -128,10 +128,13 @@ def test_good_files_are_packed_with_their_hashes(tmp_path):
             "twice: riverside",
         ),
         (lambda f: write_city(f, names=",Riverside\nNorth,\n"), "without a name"),
-        (lambda f: write_city(f, names=",Riverside\n,Hilltop\n"), "no area.*Hilltop"),
+        (
+            lambda f: write_city(f, names=",Riverside\n,Hilltop\n", area="Hilltop"),
+            "no shape.*Hilltop",
+        ),
         (lambda f: write_city(f, quote='{"currency": "USD"}'), "USD.*CAD"),
         (lambda f: write_city(f, extra=["brand_new"]), "not know: brand_new"),
-        (lambda f: drop_shape(f), "no area.*Riverside"),
+        (lambda f: drop_shape(f), "no shape.*Riverside"),
     ],
 )
 def test_missing_damaged_and_wrong_files_are_refused(tmp_path, spoil, message):
@@ -282,3 +285,13 @@ def test_one_name_in_two_groups_is_two_neighbourhoods(tmp_path):
 def test_links_of_a_country_without_region_folders_are_found(tmp_path):
     page(tmp_path, "new-zealand", "2026-09-03")
     assert city_files.city_links(tmp_path, "new-zealand")[0] == "2026-09-03"
+
+
+def test_a_listed_name_without_area_or_listings_is_reported(tmp_path, capsys):
+    folder = tmp_path / "vancouver" / "2026-09-17"
+    write_city(folder, names=",Riverside\n,No usual address\n")
+
+    assert city_files.pack(tmp_path, "vancouver").exists()
+
+    out = capsys.readouterr().out
+    assert "no listings and no area for No usual address" in out
