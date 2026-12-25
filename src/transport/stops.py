@@ -168,6 +168,7 @@ def missing_stations(names: list[str], elements: list[dict]) -> list[str]:
     known = {
         element.get("tags", {}).get(tag, "").casefold()
         for element in elements
+        if element.get("tags", {}).get("railway") in ("station", "halt")
         for tag in NAME_TAGS
     }
     return [name for name in names if name.casefold() not in known]

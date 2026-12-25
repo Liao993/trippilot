@@ -175,8 +175,8 @@ def test_load_then_rerun(tmp_path, spark, monkeypatch, capsys):
     content = {
         "city": "toronto",
         "elements": [
-            node(1, "station", "Union Station"),
-            node(2, "station", "Union Station"),
+            node(1, "station", "Toronto Union Station"),
+            node(2, "station", "Toronto Union Station"),
         ],
         "airports": [airport(3, "YYZ")],
     }
@@ -212,3 +212,47 @@ def test_load_then_rerun(tmp_path, spark, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "toronto 2026-12-25: {'stops_bronze': 3, 'stops': 1" in out
     assert "stops: skipped" in out
+    # The file's own row stays as older code wrote it, for a rollback.
+    file_row = rows["toronto", "2026-12-25", "stops"]
+    assert " " not in file_row["file_hash_sha256"]
+    # A row from before the settings were kept loads the file once more.
+    del rows["toronto", "2026-12-25", "stops_rules"]
+    load_stops.load_stops(spark, "trippilot_test", "toronto", log, raw=str(tmp_path))
+    assert "toronto 2026-12-25: {" in capsys.readouterr().out
+
+    # A changed station list loads the same file again, without `all`.
+    settings = transport_settings()
+    settings["toronto"]["main_stations"] = ["Nowhere"]
+    monkeypatch.setattr(load_stops, "transport_settings", lambda: settings)
+    with pytest.raises(AssertionError, match="none of its main stations"):
+        load_stops.load_stops(
+            spark, "trippilot_test", "toronto", log, raw=str(tmp_path)
+        )
+
+
+def test_heritage_stops_named_in_the_settings_are_not_public_transport(monkeypatch):
+    monkeypatch.setitem(SETTINGS, "not_public", ["Museum Halt", "node/41"])
+
+    stops, rejected = clean(
+        [
+            node(40, "station", "Museum Halt"),
+            node(41, "station", None),
+            node(42, "station", "Union Station"),
+        ]
+    )
+
+    assert rejected == {
+        "node/40": "NOT_PUBLIC_TRANSPORT",
+        "node/41": "NOT_PUBLIC_TRANSPORT",
+    }
+    assert "node/42" in stops
+
+
+def test_a_city_without_public_rail_keeps_only_its_airports(monkeypatch):
+    monkeypatch.setitem(SETTINGS, "public_rail", False)
+    monkeypatch.setitem(SETTINGS, "main_stations", [])
+
+    stops, rejected = clean([node(43, "station", "A"), node(44, "tram_stop", "B")])
+
+    assert set(rejected) == {"node/43", "node/44"}
+    assert set(stops) == {"way/1", "way/2"}
