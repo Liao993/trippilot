@@ -17,6 +17,8 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 2. `just stops test` downloads six very different cities. Compare the counts with public lists.
 3. `just stops all` downloads the rest into `data/transport`, one city at a time, and makes one zip per city in `data/transport/inbox`. It skips cities already downloaded, so run it again if it stops. The city files must be downloaded first: the area of a city comes from its `neighbourhoods.geojson`.
 4. Upload the zips to `trippilot_prod` > `raw` > `inbox`. Their names end in `-stops.zip`.
+5. Before the first stops release, `trippilot_prod` > `raw` needs a volume `transit`. The job creates it when it is missing; if the production account may not, the release fails there: create the volume in Catalog > `trippilot_prod` > `raw` > **Create** > **Volume**, and run it again.
+6. A city's stops are loaded only when it has `stops: true` in `config/city_registry.yml`. The release prints its number of stops. After changing its station or airport list, run the release with `cities`: `all`.
 
 The map server can be changed with `TRIPPILOT_OVERPASS_URL`. The data is © OpenStreetMap contributors (ODbL): it stays out of the repo.
 
@@ -41,5 +43,12 @@ The GitHub log hides details on purpose. A failed deploy shows its error there, 
 ## Go back
 - **Code:** on GitHub open the merged pull request > **Revert** > merge the new pull request > approve its run.
 - **One table:** in the SQL editor, `DESCRIBE HISTORY <table>` shows the versions, then `RESTORE TABLE <table> TO VERSION AS OF <n>`.
+
+Rehearsed in the sandbox on 2026-12-25: 500 Vancouver rows were deleted from the validated listings table and brought back with `RESTORE TABLE`. The counts matched and the whole exercise took 11 seconds. Steps:
+
+1. Count the rows per city and note them.
+2. `DESCRIBE HISTORY <table>`: take the version just before the damage.
+3. `RESTORE TABLE <table> TO VERSION AS OF <n>`.
+4. Count again and compare with step 1.
 
 Reverting code does not change data until the job runs again. A rerun replaces one city and date, so it is safe to repeat. Choose `cities`: `all`, or finished cities are skipped.

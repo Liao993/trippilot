@@ -4,6 +4,9 @@
 # main_stations: station names as OpenStreetMap writes them (often the local
 # language). Empty when the city has no main station. A name that is not found
 # is reported, and fixing it here needs no new download.
+#
+# The order matters: the first airport and the first main station that are on
+# the map are the city's main ones, and Gold measures the distance to them.
 cities:
   toronto: {airports: [YYZ, YTZ], main_stations: ["Union Station"]}
   vancouver: {airports: [YVR], main_stations: ["Pacific Central Station", "Waterfront"]}
@@ -64,4 +67,4 @@ cities:
   rio-de-janeiro: {airports: [GIG, SDU], main_stations: ["Central do Brasil"]}
   buenos-aires: {airports: [EZE, AEP], main_stations: ["Retiro", "Constitución"]}
   mexico-city: {airports: [MEX, NLU], main_stations: ["Buenavista"]}
-  nairobi: {airports: [NBO, WIL], main_stations: ["Nairobi Terminus", "Nairobi"]}
+  nairobi: {airports: [NBO, WIL], main_stations: ["Nairobi Terminus"]}

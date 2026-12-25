@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_silver__stops
+    columns:
+      - name: stop_key
+        tests:
+          - not_null
+      - name: city_id
+        tests:
+          - not_null
+      - name: stop_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["station", "halt", "tram_stop", "airport"]
+      - name: latitude
+        tests:
+          - not_null
+      - name: longitude
+        tests:
+          - not_null

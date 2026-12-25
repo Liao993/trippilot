@@ -35,6 +35,7 @@ OPTIONAL_CITY_FIELDS = (
     "longitude",
     "boundary_reference",
     "batch",
+    "stops",
 )
 
 BATCHES = (1, 2, 3, 4, 5)
@@ -88,6 +89,16 @@ def get_enabled_cities(registry: Any) -> list[str]:
         ):
             enabled.append(str(entry["city_id"]))
     return enabled
+
+
+def get_stops_cities(registry: Any) -> list[str]:
+    """The enabled cities whose stops are switched on (F14.2)."""
+    enabled = set(get_enabled_cities(registry))
+    return [
+        entry["city_id"]
+        for entry in registry["cities"]
+        if entry.get("stops") is True and entry["city_id"] in enabled
+    ]
 
 
 def find_registry_problems(registry: Any) -> list[str]:
@@ -173,6 +184,9 @@ def find_registry_problems(registry: Any) -> list[str]:
 
         if not isinstance(entry.get("enabled"), bool):
             problems.append(f"{label} 'enabled' must be a boolean")
+
+        if not isinstance(entry.get("stops", False), bool):
+            problems.append(f"{label} 'stops' must be a boolean")
 
         currency = entry.get("currency")
         if currency is not None and (

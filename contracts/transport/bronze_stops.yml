@@ -1,0 +1,30 @@
+bronze_stops:
+  table: trippilot_dev.bronze.osm_stops_bronze
+  source: openstreetmap
+  # One row per element of a city's stops.json: a stop or an airport, as the
+  # map service answered. Values stay strings; all tags are kept as JSON.
+  required_columns:
+    - element_kind
+    - osm_type
+    - osm_id
+    - latitude
+    - longitude
+    - tags_json
+  source_types: string
+  write_policy: replace_city_snapshot
+  corrected_file_policy: explicit_reprocess_replace_slice
+  # Rows without a position stay in Bronze, flagged. Silver rejects them.
+  row_validation:
+    required_fields:
+      - osm_id
+      - latitude
+      - longitude
+  provenance_columns:
+    - _source
+    - _city
+    - _snapshot_date
+    - _raw_path
+    - _run_id
+    - _ingested_at_utc
+    - _source_file_id
+    - _file_hash_sha256

@@ -14,6 +14,8 @@
 -- estimates estimated_occupancy_l365d / estimated_revenue_l365d are
 -- not observations, so they are not carried into Gold.
 
+with listings as (
+
 select
     l.listing_snapshot_key,
     l.city_id,
@@ -51,3 +53,89 @@ left join {{ ref('stg_silver__listing_location_check') }} lc
     on l.city_id = lc.city_id
     and l.snapshot_date = lc.snapshot_date
     and l.listing_id = lc.listing_id
+
+),
+
+stops as (
+
+    select * from {{ ref('stg_silver__stops') }}
+
+),
+
+-- The main airport and main station, one row per city with a stops file.
+city_transport as (
+
+    select
+        city_id,
+        count_if(stop_type <> 'airport') as stop_count,
+        max(case when is_main_airport then iata_code end) as airport_code,
+        max(case when is_main_airport then latitude end) as airport_latitude,
+        max(case when is_main_airport then longitude end) as airport_longitude,
+        max(case when is_main_station then stop_name end) as main_station_name,
+        max(case when is_main_station then latitude end) as station_latitude,
+        max(case when is_main_station then longitude end) as station_longitude
+    from stops
+    group by city_id
+
+),
+
+-- Every listing against every stop of its city; min_by keeps the closest
+-- without sorting the pairs (ADR-018, plan: a grid only if this is slow).
+nearest as (
+
+    select
+        listing_snapshot_key,
+        min_by(stop_name, distance_m) as nearest_stop_name,
+        min_by(stop_type, distance_m) as nearest_stop_type,
+        min(distance_m) as nearest_stop_distance_m
+    from (
+        select
+            l.listing_snapshot_key,
+            s.stop_name,
+            s.stop_type,
+            {{ distance_m('l.latitude', 'l.longitude', 's.latitude', 's.longitude') }}
+                as distance_m
+        from listings l
+        join stops s
+            on s.city_id = l.city_id
+            and s.stop_type <> 'airport'
+        where l.latitude is not null and l.longitude is not null
+    )
+    group by listing_snapshot_key
+
+)
+
+-- Distances are straight lines in metres. Airbnb moves a listing's position a
+-- little, so they are approximate. © OpenStreetMap contributors, ODbL.
+select
+    l.*,
+    case
+        when t.city_id is null then null
+        when t.stop_count = 0 then 'none found'
+        else 'found'
+    end as stops_status,
+    n.nearest_stop_name,
+    n.nearest_stop_type,
+    n.nearest_stop_distance_m,
+    t.main_station_name,
+    {{ distance_m('l.latitude', 'l.longitude', 't.station_latitude', 't.station_longitude') }}
+        as main_station_distance_m,
+    t.airport_code,
+    {{ distance_m('l.latitude', 'l.longitude', 't.airport_latitude', 't.airport_longitude') }}
+        as airport_distance_m,
+    case
+        when l.latitude is not null and l.longitude is not null and t.airport_code is not null
+            then concat(
+                'https://www.google.com/maps/dir/?api=1&travelmode=transit',
+                '&origin=', t.airport_latitude, ',', t.airport_longitude,
+                '&destination=', l.latitude, ',', l.longitude
+            )
+    end as airport_transit_link
+
+from listings l
+
+left join nearest n
+    on l.listing_snapshot_key = n.listing_snapshot_key
+
+left join city_transport t
+    on l.city_id = t.city_id

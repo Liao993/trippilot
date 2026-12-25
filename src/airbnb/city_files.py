@@ -275,14 +275,24 @@ def pack(folder: str | Path, city_id: str, quarter: str | None = None) -> Path:
     return target
 
 
-def unpack(inbox: str | Path, raw_root: str | Path, city_id: str) -> None:
+def unpack(
+    inbox: str | Path,
+    raw_root: str | Path,
+    city_id: str,
+    expected: set[str] | None = None,
+    suffix: str = "",
+) -> None:
     """Put each uploaded zip of a city into its raw folder. Safe to repeat.
+
+    The stops zips (`-stops`) name their own expected file.
 
     Only the file names of config/project.yml are read, so a zip cannot write
     anywhere else. Every hash is compared before the first file is written.
     """
-    expected = {settings["file"] for settings in load_datasets().values()}
-    pattern = re.compile(rf"{re.escape(city_id)}-(\d{{4}}-\d{{2}}-\d{{2}})\.zip")
+    expected = expected or {s["file"] for s in load_datasets().values()}
+    pattern = re.compile(
+        rf"{re.escape(city_id)}-(\d{{4}}-\d{{2}}-\d{{2}}){suffix}\.zip"
+    )
     for path in sorted(Path(inbox).glob("*.zip")):
         match = pattern.fullmatch(path.name)
         if not match:

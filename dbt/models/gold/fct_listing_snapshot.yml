@@ -109,3 +109,28 @@ models:
           - accepted_values:
               arguments:
                 values: ["INSIDE", "OUTSIDE_STATED", "NO_COORDINATES", "UNKNOWN_NEIGHBOURHOOD"]
+      - name: stops_status
+        description: >-
+          F14.2: 'found' or 'none found' for a city whose stops are loaded, empty
+          before that. Stops are stations and tram stops; bus stops are left out.
+          Data © OpenStreetMap contributors (ODbL).
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["found", "none found"]
+      - name: nearest_stop_name
+        description: name of the closest station or tram stop; empty when the map gives it no name
+      - name: nearest_stop_type
+        description: station, halt (a small train stop) or tram_stop
+      - name: nearest_stop_distance_m
+        description: straight-line distance in metres to the closest stop, not a walking route; approximate, because Airbnb moves a listing's position a little
+      - name: main_station_name
+        description: the city's main train station from the checked list; empty when the city has none or the map does not have the name
+      - name: main_station_distance_m
+        description: straight-line distance in metres to the main station
+      - name: airport_code
+        description: IATA code of the city's main airport
+      - name: airport_distance_m
+        description: straight-line distance in metres to the main airport
+      - name: airport_transit_link
+        description: Google Maps link for public transport from the main airport to the listing; Google works out the route when it is opened

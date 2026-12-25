@@ -34,6 +34,12 @@ sources:
           OUTSIDE_STATED, NO_COORDINATES, UNKNOWN_NEIGHBOURHOOD) vs its
           stated neighbourhood.
 
+      - name: osm_stops_silver
+        description: >-
+          F14.2: one row per station, tram stop and airport of a city's newest
+          OpenStreetMap file. Empty until a city's stops are switched on.
+          © OpenStreetMap contributors, ODbL.
+
   - name: bronze
     catalog: "{{ target.catalog }}"
     schema: bronze
