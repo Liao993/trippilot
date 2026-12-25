@@ -3,14 +3,14 @@
 A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built by its owner as a public portfolio project.
 
 ## Workflow
-- Every feature goes through three skills: `feature-plan` in its own session until the owner approves the Pre-plan, then one build session that runs `feature-build` until every build step is ticked and writes the review page with `feature-review`. The owner says "done" to close it.
+- Every feature goes through three skills: `feature-plan` in its own session until the owner approves the Pre-plan, then `feature-build`, one session per part of the plan, until every build step is ticked. The last one writes the review page with `feature-review`. The owner says "done" to close it.
 - A message that is only a link to a Pre-plan page means: use `feature-build`. It checks the approval and the ticks, and says when another skill is next.
 - Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
 - Before building, compare the plan with the code. Note small differences and go on. If a difference changes scope, architecture, security, cost or production setup, stop and ask.
 - New branch, tests first, pull request. During a step, run only the tests for the changed code. Run `just check` once before each pull request. Merge it yourself when CI is green and the independent review has no open finding, unless that would release unfinished work. Never deploy to production.
 - Keep command output short: quiet flags, only the lines or counts you need, long output to a file. When something fails, show the error, not the whole log.
-- Keep building after a merge. Stop only for a step or release approval that only the owner can give and nothing else can go on without, a missing approval, or a change to scope, architecture, security or production settings.
-- Save tokens: one session per feature, search before reading, read a file or Notion page once, use a subagent only for the review or a wide search, and run no parallel agent teams, loops or extra worktrees.
+- Keep building after a merge until the part is done, then hand over to a fresh session as `feature-build` says. Before a release approval, say in a few lines what will be deployed, and check the result of the run yourself. Otherwise stop only for a step or release approval that only the owner can give and nothing else can go on without, a missing approval, or a change to scope, architecture, security or production settings.
+- Save tokens: one session per part of a feature, search before reading, read a file or Notion page once, use a subagent only for the review or a wide search, and run no parallel agent teams, loops or extra worktrees.
 - Say "it works" only after checking the diff and the test results. Link both.
 - Important decisions go in docs/decisions/ as ADRs.
 - If only the owner can do a step, stop and print the exact steps, where to do them, how to check them and how to resume. When the owner says it is done, check it, tick it in the build steps table and continue. The checkboxes under "Your actions" belong to the owner.

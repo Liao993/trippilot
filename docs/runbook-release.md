@@ -14,6 +14,7 @@ Upload `listings.csv.gz`, `neighbourhoods.csv` and `neighbourhoods.geojson` to
 
 ## Release
 1. A merge to `main` that changes code, settings or dbt starts **Release to production** and waits.
+   The run page shows what would be deployed since the last successful release: pull requests, areas, and cities switched on or off.
 2. GitHub > Actions > the waiting run > **Review deployments** > `production` > **Approve and deploy**.
 3. Green means: deployed, every enabled city with new files ran, and each final count check passed. Upload the zip of a new city before you approve. The run summary shows the counts and minutes.
 4. After a rule change, run it on all cities: Actions > Release to production > **Run workflow** > `cities`: `all`.

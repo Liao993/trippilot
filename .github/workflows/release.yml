@@ -27,14 +27,39 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 jobs:
+  # No production login here: it only compares commits, so it runs before the
+  # approval and shows on the run page what the owner is asked to approve.
+  preview:
+    name: Show what will be deployed
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Check out repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare with the last successful release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CITIES: ${{ inputs.cities || 'new' }}
+        run: |
+          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
+          python3 .github/release_preview.py "$base" "$GITHUB_SHA" "$CITIES" | tee -a "$GITHUB_STEP_SUMMARY"
+
   release:
     name: Deploy and run
+    needs: preview
     if: github.ref == 'refs/heads/main'
+    # On this job, not the workflow: a queued release still shows its preview.
+    concurrency:
+      group: release
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 60
