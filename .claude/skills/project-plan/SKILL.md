@@ -8,7 +8,7 @@ description: "Write or review the plan for a whole project in Notion, with the u
 A new project starts with one plan page in Notion, before any feature. This skill ends when the user says "confirmed". After that, each feature goes through three skills: `feature-plan`, `feature-build` and `feature-review`.
 
 ## Steps
-1. **Learn the goal.** Read what exists: the user's messages, the repo, and earlier plans. Ask only what you cannot find out and what would change the plan.
+1. **Learn the goal.** Read what exists: the user's messages, the repo, and earlier plans. Ask only what you cannot find out and what would change the plan. For a brand-new idea, brainstorm in chat first: the problem, who it is for, what the user wants to learn, the limits (time, money, tools), and two or three options with your recommendation. Write the page only after the user picks a direction.
 2. **Choose the goal before the tools.** For each tool, say why it fits and what we give up. Check limits and prices online, since they change. Mark what is not tested yet, and name the fallback.
 3. **Write the page** from the template below, in Notion. Remove the sections the project does not need. Keep the order, so every plan reads the same way.
 4. **Put the decisions first.** One table at the top holds every open choice, about seven at most: your recommendation and what it gives up. There is no column for the user's answer, because the user comments on the recommendation.
