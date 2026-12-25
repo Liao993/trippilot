@@ -1,0 +1,67 @@
+# Airports and main stations per city (F14). `just stops` reads this list.
+#
+# airports: IATA codes of the airports a traveller arrives at.
+# main_stations: station names as OpenStreetMap writes them (often the local
+# language). Empty when the city has no main station. A name that is not found
+# is reported, and fixing it here needs no new download.
+cities:
+  toronto: {airports: [YYZ, YTZ], main_stations: ["Union Station"]}
+  vancouver: {airports: [YVR], main_stations: ["Pacific Central Station", "Waterfront"]}
+  new-york-city: {airports: [JFK, LGA, EWR], main_stations: ["Grand Central Terminal", "Penn Station"]}
+  london: {airports: [LHR, LGW, STN, LTN, LCY], main_stations: ["London King's Cross", "London Paddington", "London Victoria"]}
+  dublin: {airports: [DUB], main_stations: ["Dublin Connolly", "Dublin Heuston"]}
+  montreal: {airports: [YUL], main_stations: ["Gare Centrale"]}
+  ottawa: {airports: [YOW], main_stations: ["Ottawa"]}
+  quebec-city: {airports: [YQB], main_stations: ["Gare du Palais"]}
+  boston: {airports: [BOS], main_stations: ["South Station", "North Station"]}
+  chicago: {airports: [ORD, MDW], main_stations: ["Chicago Union Station"]}
+  san-francisco: {airports: [SFO, OAK], main_stations: ["San Francisco 4th & King Street", "Embarcadero"]}
+  edinburgh: {airports: [EDI], main_stations: ["Edinburgh Waverley"]}
+  amsterdam: {airports: [AMS], main_stations: ["Amsterdam Centraal"]}
+  singapore: {airports: [SIN], main_stations: []}
+  sydney: {airports: [SYD], main_stations: ["Central"]}
+  los-angeles: {airports: [LAX, BUR, LGB], main_stations: ["Union Station"]}
+  san-diego: {airports: [SAN], main_stations: ["Santa Fe Depot"]}
+  seattle: {airports: [SEA], main_stations: ["King Street Station"]}
+  washington-dc: {airports: [DCA, IAD], main_stations: ["Union Station"]}
+  new-orleans: {airports: [MSY], main_stations: ["New Orleans Union Passenger Terminal"]}
+  clark-county-nv: {airports: [LAS], main_stations: []}
+  greater-manchester: {airports: [MAN], main_stations: ["Manchester Piccadilly"]}
+  paris: {airports: [CDG, ORY], main_stations: ["Gare du Nord", "Gare de Lyon"]}
+  berlin: {airports: [BER], main_stations: ["Berlin Hauptbahnhof"]}
+  barcelona: {airports: [BCN], main_stations: ["Barcelona Sants"]}
+  rome: {airports: [FCO, CIA], main_stations: ["Roma Termini"]}
+  lisbon: {airports: [LIS], main_stations: ["Santa Apolónia", "Oriente"]}
+  tokyo: {airports: [HND, NRT], main_stations: ["東京"]}
+  hong-kong: {airports: [HKG], main_stations: ["紅磡 Hung Hom", "香港西九龍 Hong Kong West Kowloon"]}
+  melbourne: {airports: [MEL, AVV], main_stations: ["Southern Cross", "Flinders Street"]}
+  victoria: {airports: [YYJ], main_stations: []}
+  winnipeg: {airports: [YWG], main_stations: ["Union Station"]}
+  portland: {airports: [PDX], main_stations: ["Portland Union Station"]}
+  nashville: {airports: [BNA], main_stations: []}
+  denver: {airports: [DEN], main_stations: ["Union Station"]}
+  hawaii: {airports: [HNL, OGG, KOA, LIH, ITO], main_stations: []}
+  broward-county: {airports: [FLL], main_stations: ["Fort Lauderdale"]}
+  dallas: {airports: [DFW, DAL], main_stations: ["EBJ Union Station"]}
+  bristol: {airports: [BRS], main_stations: ["Bristol Temple Meads"]}
+  brisbane: {airports: [BNE], main_stations: ["Central", "Roma Street"]}
+  tasmania: {airports: [HBA, LST], main_stations: []}
+  new-zealand: {airports: [AKL, CHC, WLG, ZQN], main_stations: ["Waitematā", "Wellington"]}
+  cape-town: {airports: [CPT], main_stations: ["Cape Town"]}
+  copenhagen: {airports: [CPH], main_stations: ["København H"]}
+  stockholm: {airports: [ARN, BMA], main_stations: ["Stockholm Central", "Stockholm City"]}
+  vienna: {airports: [VIE], main_stations: ["Wien Hauptbahnhof"]}
+  prague: {airports: [PRG], main_stations: ["Praha hlavní nádraží"]}
+  budapest: {airports: [BUD], main_stations: ["Budapest-Keleti", "Budapest-Nyugati"]}
+  porto: {airports: [OPO], main_stations: ["Porto - São Bento", "Porto - Campanhã"]}
+  madrid: {airports: [MAD], main_stations: ["Madrid Puerta de Atocha-Almudena Grandes", "Madrid Chamartín-Clara Campoamor"]}
+  florence: {airports: [FLR], main_stations: ["Firenze Santa Maria Novella"]}
+  venice: {airports: [VCE, TSF], main_stations: ["Venezia Santa Lucia", "Venezia Mestre"]}
+  athens: {airports: [ATH], main_stations: ["Αθήνα"]}
+  rotterdam: {airports: [RTM, AMS], main_stations: ["Rotterdam Centraal"]}
+  taipei: {airports: [TPE, TSA], main_stations: ["臺北"]}
+  bangkok: {airports: [BKK, DMK], main_stations: ["Krung Thep Aphiwat Central Terminal"]}
+  rio-de-janeiro: {airports: [GIG, SDU], main_stations: ["Central do Brasil"]}
+  buenos-aires: {airports: [EZE, AEP], main_stations: ["Retiro", "Constitución"]}
+  mexico-city: {airports: [MEX, NLU], main_stations: ["Buenavista"]}
+  nairobi: {airports: [NBO, WIL], main_stations: ["Nairobi Terminus", "Nairobi"]}

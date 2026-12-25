@@ -108,3 +108,9 @@ entire-home share 0.68, missing-price share 0.24 (kept with a warning, never fil
 Source data is from [Inside Airbnb](https://insideairbnb.com/) (Toronto, get the data
 listing, snapshot 2026-09-16), recorded in the manifest as **CC BY 4.0**. Project code is
 for learning and portfolio purposes.
+
+## Data credits
+
+Listings and neighbourhoods: [Inside Airbnb](https://insideairbnb.com). Stations and tram
+stops: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the
+Open Database Licence (ODbL).

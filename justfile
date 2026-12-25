@@ -28,3 +28,7 @@ city-files target quarter="":
 # Check the downloaded files of a city or batch and pack one zip per city.
 check-files target quarter="":
     python -m src.airbnb.city_files check {{target}} {{quarter}}
+
+# Stations and tram stops from OpenStreetMap: a city, `test` (six cities) or `all`.
+stops +targets:
+    python -m src.transport.stops {{targets}}
