@@ -63,8 +63,8 @@ cities:
   athens: {airports: [ATH], main_stations: ["Αθήνα"]}
   rotterdam: {airports: [RTM, AMS], main_stations: ["Rotterdam Centraal"]}
   taipei: {airports: [TPE, TSA], main_stations: ["臺北"]}
-  bangkok: {airports: [BKK, DMK], main_stations: ["Krung Thep Aphiwat Central Terminal"]}
+  bangkok: {airports: [BKK, DMK], main_stations: ["Krung Thep Aphiwat"]}
   rio-de-janeiro: {airports: [GIG, SDU], main_stations: ["Central do Brasil"]}
-  buenos-aires: {airports: [EZE, AEP], main_stations: ["Retiro", "Constitución"]}
+  buenos-aires: {airports: [EZE, AEP], main_stations: ["Retiro (Mitre)", "Constitución"]}
   mexico-city: {airports: [MEX, NLU], main_stations: ["Buenavista"]}
   nairobi: {airports: [NBO, WIL], main_stations: ["Nairobi Terminus"]}
