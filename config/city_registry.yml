@@ -381,7 +381,7 @@ cities:
     latitude: 48.4284
     longitude: -123.3656
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: winnipeg
     slug: winnipeg
     display_name: Winnipeg
@@ -393,7 +393,7 @@ cities:
     latitude: 49.8951
     longitude: -97.1384
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: portland
     slug: portland
     display_name: Portland
@@ -405,7 +405,7 @@ cities:
     latitude: 45.5152
     longitude: -122.6784
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: nashville
     slug: nashville
     display_name: Nashville
@@ -417,7 +417,7 @@ cities:
     latitude: 36.1627
     longitude: -86.7816
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: denver
     slug: denver
     display_name: Denver
@@ -429,7 +429,7 @@ cities:
     latitude: 39.7392
     longitude: -104.9903
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: hawaii
     slug: hawaii
     display_name: Hawaii
@@ -441,7 +441,7 @@ cities:
     latitude: 21.3069
     longitude: -157.8583
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: broward-county
     slug: broward-county
     display_name: Broward County (Fort Lauderdale)
@@ -453,7 +453,7 @@ cities:
     latitude: 26.1224
     longitude: -80.1373
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: dallas
     slug: dallas
     display_name: Dallas
@@ -465,7 +465,7 @@ cities:
     latitude: 32.7767
     longitude: -96.797
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: bristol
     slug: bristol
     display_name: Bristol
@@ -477,7 +477,7 @@ cities:
     latitude: 51.4545
     longitude: -2.5879
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: brisbane
     slug: brisbane
     display_name: Brisbane
@@ -489,7 +489,7 @@ cities:
     latitude: -27.4698
     longitude: 153.0251
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: tasmania
     slug: tasmania
     display_name: Tasmania
@@ -501,7 +501,7 @@ cities:
     latitude: -42.8821
     longitude: 147.3272
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: brussels
     slug: brussels
     display_name: Brussels
@@ -513,7 +513,7 @@ cities:
     latitude: 50.8503
     longitude: 4.3517
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: cape-town
     slug: cape-town
     display_name: Cape Town
@@ -525,7 +525,7 @@ cities:
     latitude: -33.9249
     longitude: 18.4241
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: copenhagen
     slug: copenhagen
     display_name: Copenhagen
@@ -537,7 +537,7 @@ cities:
     latitude: 55.6761
     longitude: 12.5683
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: stockholm
     slug: stockholm
     display_name: Stockholm
@@ -549,7 +549,7 @@ cities:
     latitude: 59.3293
     longitude: 18.0686
     batch: 4
-    enabled: false
+    enabled: true
   - city_id: vienna
     slug: vienna
     display_name: Vienna
