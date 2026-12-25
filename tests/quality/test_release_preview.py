@@ -61,3 +61,14 @@ def test_the_preview_job_has_no_production_login():
     job = workflow["jobs"]["preview"]
     assert "environment" not in job and "secrets." not in str(job)
     assert workflow["jobs"]["release"]["environment"] == "production"
+
+
+def test_a_first_release_does_not_crash(capsys):
+    preview.main("", "HEAD", "new")
+    assert "first release" in capsys.readouterr().out
+
+
+def test_the_preview_looks_for_a_step_that_exists():
+    text = (repo_root() / ".github/workflows/release.yml").read_text()
+    steps = yaml.safe_load(text)["jobs"]["release"]["steps"]
+    assert "Deploy the job" in [step["name"] for step in steps]

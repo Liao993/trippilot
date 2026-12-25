@@ -1,6 +1,6 @@
 """What a waiting release would put into production, as Markdown.
 
-Usage: python .github/release_preview.py <commit in production> <commit to release> <new|all>
+Usage: release_preview.py <commit in production, or ""> <commit to release> <new|all>
 Compares two commits of this repo and reads nothing from Databricks.
 """
 
@@ -51,7 +51,7 @@ def pull_requests(log: str) -> list[str]:
 
 def render(prs, files, before: set[str], after: set[str], cities: str) -> str:
     out = ["## Waiting for your approval: what this release changes", ""]
-    out += [f"- {pr}" for pr in prs] or ["- No new code since the last release."]
+    out += [f"- {pr}" for pr in prs] or ["- No new code since the last deploy."]
     out += ["", "| Area | Files changed |", "| --- | --- |"]
     for path, name in AREAS.items():
         if count := sum(file.startswith(path) for file in files):
@@ -77,6 +77,10 @@ def render(prs, files, before: set[str], after: set[str], cities: str) -> str:
 
 
 def main(base: str, head: str, cities: str) -> None:
+    if not base:
+        print("## Waiting for your approval: first release")
+        print("\nNo earlier deploy was found, so everything counts as new.")
+        return
     span = f"{base}..{head}"
     paths = ["--", *AREAS]
     log = git("log", "--first-parent", "--format=%s%n%b%x00", span, *paths)
@@ -85,6 +89,7 @@ def main(base: str, head: str, cities: str) -> None:
         enabled_cities(git("show", f"{ref}:{REGISTRY}")) for ref in (base, head)
     )
     print(render(pull_requests(log), files, before, after, cities))
+    print(f"\nCompared with the last deployed commit, `{base[:7]}`.")
 
 
 if __name__ == "__main__":
