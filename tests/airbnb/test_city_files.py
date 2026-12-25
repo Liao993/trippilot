@@ -27,10 +27,11 @@ def write_city(
     area="Riverside",
     names=",Riverside\n",
     quote="",
+    extra=(),
 ):
     folder.mkdir(parents=True, exist_ok=True)
     text = io.StringIO()
-    writer = csv.DictWriter(text, list(dict.fromkeys(COLUMNS)), restval="")
+    writer = csv.DictWriter(text, list(dict.fromkeys([*COLUMNS, *extra])), restval="")
     writer.writeheader()
     writer.writerow(
         {
@@ -58,6 +59,18 @@ def write_city(
     (folder / "neighbourhoods.geojson").write_text(
         json.dumps({"type": "FeatureCollection", "features": [feature]})
     )
+
+
+def drop_shape(folder):
+    """A second, good shape keeps the file readable while Riverside has none."""
+    path = folder / "neighbourhoods.geojson"
+    shapes = json.loads(path.read_text())
+    good = shapes["features"][0]
+    shapes["features"] = [
+        {**good, "geometry": None},
+        {**good, "properties": {"neighbourhood": 7, "neighbourhood_group": None}},
+    ]
+    path.write_text(json.dumps(shapes))
 
 
 def test_links_of_the_newest_date_come_from_the_saved_page(tmp_path):
@@ -117,6 +130,8 @@ def test_good_files_are_packed_with_their_hashes(tmp_path):
         (lambda f: write_city(f, names=",Riverside\nNorth,\n"), "without a name"),
         (lambda f: write_city(f, names=",Riverside\n,Hilltop\n"), "no area.*Hilltop"),
         (lambda f: write_city(f, quote='{"currency": "USD"}'), "USD.*CAD"),
+        (lambda f: write_city(f, extra=["brand_new"]), "not know: brand_new"),
+        (lambda f: drop_shape(f), "no area.*Riverside"),
     ],
 )
 def test_missing_damaged_and_wrong_files_are_refused(tmp_path, spoil, message):

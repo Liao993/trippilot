@@ -21,6 +21,7 @@ from urllib.parse import quote
 
 import yaml
 
+from src.airbnb.listings_silver import DETAILED_LISTINGS_SOURCE_COLUMNS
 from src.airbnb.loader import check_files, find_snapshot, load_datasets
 from src.common.city_registry import get_city, load_city_registry
 from src.common.environment import repo_root
@@ -124,7 +125,7 @@ def _points(coordinates):
 
 def _pair(group: str | None, name: str | None) -> tuple[str, str]:
     """A neighbourhood is (group, name), see ADR-017."""
-    return (group or "").strip(), (name or "").strip()
+    return str(group or "").strip(), str(name or "").strip()
 
 
 def check_neighbourhoods(folder: Path, features: list) -> set[str]:
@@ -138,6 +139,7 @@ def check_neighbourhoods(folder: Path, features: list) -> set[str]:
             feature["properties"].get("neighbourhood"),
         )
         for feature in features
+        if feature["geometry"]
     }
     blank, unnamed, seen, twice, unshaped, names = 0, 0, set(), [], [], set()
     for row in rows:
@@ -181,6 +183,7 @@ def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
     points = [
         point
         for feature in shapes["features"]
+        if feature["geometry"]
         for point in _points(feature["geometry"]["coordinates"])
     ]
     longitudes, latitudes = zip(*(point[:2] for point in points), strict=True)
@@ -199,7 +202,14 @@ def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
         folder / "listings.csv.gz", "rt", encoding="utf-8", newline=""
     ) as file:
         areas, scraped, currencies = set(), set(), set()
-        for row in csv.DictReader(file):
+        reader = csv.DictReader(file)
+        # Bronze keeps one table for all cities, and Silver refuses a new column.
+        if new := set(reader.fieldnames or ()) - set(DETAILED_LISTINGS_SOURCE_COLUMNS):
+            raise ValueError(
+                f"listings.csv.gz has columns the release does not know: "
+                f"{', '.join(sorted(new))}"
+            )
+        for row in reader:
             areas.add(row["neighbourhood_cleansed"])
             scraped.add(row.get("last_scraped"))
             currencies.update(CURRENCY.findall(row.get("price_quote_raw") or ""))
