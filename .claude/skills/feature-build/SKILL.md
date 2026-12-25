@@ -19,7 +19,7 @@ Look at the state of the feature first and take the first row that fits. If it n
 If subfeatures are approved separately, apply the table to the subfeature the user names. If the user names none, use the first one that is not finished. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page. Open the Pre-plan from there, and any other subpage only when this skill needs it. If the message is only a link and the Pre-plan is not approved, say so and stop; do not change the plan or build.
 
 ## Start
-1. Open the Pre-plan from the link. Read only this page, then build from it. Read "Claude's notes" on Questions & notes only when the plan or an earlier step points there. Never open the project plan during the build.
+1. Open the Pre-plan from the link. Read this page, and "Claude's notes" on Questions & notes, which say what is waiting. Then build from them. Never open the project plan during the build.
 2. Look for the approval date in the top line. If this subfeature has none, stop and say so. The user can write "check F1.2" for another review round or "approve F1.2".
 3. Find the first ⬜ in the build steps, going through the subfeatures in order, and continue there. The ticks show what earlier sessions finished. If that step belongs to the user and they say it is done, check it first. This session builds that step's row in "Build order", and never starts a subfeature before the one above it is finished. If the last merged pull request is not ticked yet, tick it first.
 4. Check the plan against the real code and against "Expected from earlier features". If something differs, follow "When the plan and the code differ".
