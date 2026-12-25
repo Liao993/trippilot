@@ -1,11 +1,11 @@
 ---
 name: "feature-build"
-description: "Build one feature from its approved Pre-plan, one pull request at a time. Use when the message is only a link to a Pre-plan page, when the user says to build or continue a feature, or reports own steps (\"step 3 done\"). Not for writing or approving the plan (feature-plan) or for the review after the build (feature-review)."
+description: "Build and verify one feature from its approved Pre-plan, then write its review page. Use when the message is only a link to a Pre-plan page, when the user says to build or continue a feature, or reports own steps (\"step 3 done\"). Not for writing or approving the plan (feature-plan), or for comments on the review page and closing the feature (feature-review)."
 ---
 
 # Feature build
 
-Second of three skills for one feature: `feature-plan`, then **`feature-build`**, then `feature-review`. This one ends when every build step is ticked. The building agent does it, in the repo.
+Second of three skills for one feature: `feature-plan`, then **`feature-build`**, then `feature-review`. One session builds the whole feature in the repo: build, verify, merge, pull request by pull request, then write the review page. The building agent does it.
 
 ## Which skill now
 Look at the state of the feature first and take the first row that fits. If it names another skill, load that skill and follow it instead of this one.
@@ -26,19 +26,35 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 
 ## Build one pull request
 1. Take the next pull request of the plan, on its own branch, test first. Work out the files and tests yourself, since the plan does not list them.
-2. During a step, run only the tests for the code you changed. Run the project's full check command once, before you open the pull request, not after every step.
+2. Solve routine problems yourself: a failing test, a library quirk, a small gap in the plan that changes no decision. Note it in the change log or the pull request.
 3. Keep command output short, because it stays in the conversation and costs tokens: use quiet flags, print only the lines or counts you need, and save long output to a file and read the part that matters. When something fails, show the error, not the whole log.
-4. Link the Pre-plan in the pull request. When CI passes, print the link and what to check, then wait for the user to merge. Keep problems, causes and fixes in the pull request until the Review.
-5. After the merge, tick all steps of that pull request and add its link in one update, without reading the page again. In the approved Pre-plan, change only the ticks, the links, the change log, and what the user agreed to.
-6. **Stop after each pull request.** This is the default. Once it is merged and its steps are ticked, do not start the next one. Print what was merged with its link, then what comes next:
-   - Another pull request: name it, then "Start a new thread in the project, or run `/usage` and `/clear` in the terminal, and paste this link:" with the link to the Pre-plan. The new session continues from the ticks.
-   - A step of the user: print it as described under "Steps of the user".
-   - Every step is ✅: the same line, and say that the Review is next. That session uses `feature-review`.
+4. Put decision records and doc changes in the same pull request as the code.
+5. Verify as below, then merge as below.
+6. After the merge, tick all steps of that pull request and add its link in one update, without reading the page again. In the approved Pre-plan, change only the ticks, the links, the change log, and what the user agreed to.
+7. Go on to the next pull request. Do not stop to report progress.
 
-**Whole feature without stopping:** only when the user says so in chat, for example "build the whole feature". You then merge each pull request yourself when CI passes. It counts for that feature only. Still stop for a step of the user, a missing approval, or a difference from the plan, and stop before the Review.
+## Verify before merge
+- During a step, run only the tests for the code you changed. Run the project's full check command once before you open the pull request. CI must be green. A repo without CI runs the full check in the session.
+- A change that produces data gets a data quality check in the sandbox: row counts, keys and nulls.
+- **Independent review**, for a pull request that changes data logic, security or access, release or CI setup, or more than about 100 lines of code. Not for wording, docs or ticks. Start one read-only subagent on a smaller model such as Sonnet. Give it only the diff and the plan's "Done when" and "How it is tested". Ask for bugs, missed acceptance criteria, and security or data risks, not style. Fix what is real and rerun the tests. One round, and a second only if a fix changed the design. This skill asking for it is the user's permission.
+- The pull request has a "Verification" section: the commands and their results, the CI link, what the review found and how it was fixed, and what was not checked. "Done" without this evidence does not count.
+
+## Merge
+- If an independent review is required and no subagent can be started, don't merge: give the user the link.
+- Merge your own pull request when CI is green and the review has no open finding. Never merge while a check fails.
+- First check whether the merge starts a release. If a merge would deploy to production without the user's approval, don't merge: print the link and wait. If it only queues a release that waits for approval and the feature is not ready, merge only when the change is safe to release on its own, keep building, and tell the user not to approve that run. If it is not safe on its own, keep it on the branch and merge it together with the pull request that completes it.
+- If the user asked to merge this feature themselves, print the link and what to check, and wait.
+- Never deploy to production yourself, and never approve a release. The user does that.
+
+## When to stop
+Stop only for: a step of the user, a missing approval, or a change that materially alters scope, architecture, security, cost or production setup. When you stop, say what you need and that the user can answer in this session. If they come back a day later or the session has grown long, a new session with the Pre-plan link costs less and continues from the ticks. While you wait, do the work that does not depend on the answer.
+
+## After the last step
+When every build step is ✅, load `feature-review` in this session and write the review page without being asked.
 
 ## Steps of the user
 Some steps only the user can do: logins, permissions, secrets, uploads, approvals, and work this session cannot reach. They have the user under Who, and "Your actions" explains them under the same number.
+- The plan puts them first or last, so the build does not wait in the middle.
 - When the build reaches one, stop and print its number, where to do it, how to check it, and how to resume.
 - The checkboxes in "Your actions" are the user's own tracking. They do not start you, and you do not tick them. The user reports in chat, once for several steps if they like: "steps 1 to 3 done".
 - Then check the steps where you can, for example by listing the permissions. Where you have no access, ask for the result, never a secret. Then tick all rows you checked in one update and continue.
@@ -46,7 +62,8 @@ Some steps only the user can do: logins, permissions, secrets, uploads, approval
 - A step that deletes data comes only after a check that a copy exists somewhere else. Mark it as permanent.
 
 ## When the plan and the code differ
-Stop. Update the Pre-plan in place, mark the changed text in color with "Updated (date)", add one change log line (date, what, why), and ask the user to review only the changed lines. Continue after the user agrees in chat. A change to project scope, stack or cost belongs on the project plan: tell the user, and leave it to a planning session.
+- **Small difference** (a name, a path, a detail that changes no decision): do what fits the code, add one change log line (date, what, why), and go on.
+- **Material difference** (scope, architecture, security, cost, production setup, or an agreed decision): stop. Update the Pre-plan in place, mark the changed text in color with "Updated (date)", add the change log line, and ask the user to review only the changed lines. Continue after the user agrees in chat. A change to project scope, stack or cost belongs on the project plan: tell the user, and leave it to a planning session.
 
 ## Decision records (ADRs)
 Write one only when a decision affects several features or is expensive to reverse. Save it as `docs/decisions/ADR-NNN-title.md` in the feature's pull request, with Context, Decision, Alternatives and Consequences. When a decision changes, write a new ADR and mark the old one superseded. Notion keeps only an index of links.
@@ -54,9 +71,10 @@ Write one only when a decision affects several features or is expensive to rever
 ## Shared rules
 - One feature is one row in the feature database, with an index page and two subpages: Pre-plan and Review & Learning. A Research subpage is added only when needed. Notion keeps why, what and what we learned. GitHub keeps the code, the proof, and the architecture and progress docs. Link between them; do not copy.
 - The **planning agent** researches, plans and collects lessons (for example Claude Cowork or ChatGPT). The **building agent** has the repo and writes the code (for example Claude Code or Codex). Only the building agent changes code. Files that only one agent needs belong to the project's own repo and are planned in the feature that needs them.
-- Do one phase per session, reply in chat with one line and a link, then stop. Anything long goes in Notion, not chat.
+- One session plans a feature. A second one builds it and writes the review page. Reply in chat with one line and a link. Anything long goes in Notion, not chat.
+- Save tokens: a mid-size model such as Sonnet is the default, with a stronger one such as Opus as advisor for hard design. Use a subagent only for the review or a wide search. No parallel agent fleets, extra worktrees, loops or scheduled routines unless the user asks.
 - A session is a thread in a Claude project or a terminal session in the repo. Both follow the same skills, and in a project a new thread takes the place of `/clear`. A cloud thread cannot reach the user's computer or a service that only that computer can log in to, so treat such work as a step of the user. The repo's hooks may not run in a thread, so follow the rules in `AGENTS.md` yourself.
-- The user checks and merges every pull request. Merge one yourself only when the user asks for it in chat, and never while a check fails.
+- The building agent merges its own pull request once the checks are green and the review has no open finding. The user approves every production release, and can ask to merge themselves. Never merge while a check fails, and never deploy to production yourself.
 - Never build before approval. The approved Pre-plan is the only spec; do not create a second copy in the repo. Never write an approval that the user did not give in chat.
 - Never report that something works without checking the merged diff and the test results. Link both. If you cannot read them, say so and leave the report to the building agent.
 - The user's newest answer wins. If it is not clear which answer is newer, ask.

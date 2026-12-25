@@ -16,6 +16,8 @@ A new project starts with one plan page in Notion, before any feature. This skil
 6. **Finish.** When the user says "confirmed", put the date at the top. Record the choices that are expensive to reverse as the first ADRs in the repo. Create feature pages one at a time, only when each feature starts.
 
 ## Rules
+- Feature pages are created by `feature-plan`, built by `feature-build` (which opens, checks and merges its own pull requests) and reviewed by `feature-review`. A plan must not promise more manual steps than that needs. Every production release stays behind the user's approval.
+- List the setup only the user can do once, for this project, in section 12: where it is done, and how to check it. Put it all first, so the agent can then work without waiting.
 - The Notion page is the only master. Edit it in place and never start a second version. A public repo can hold a short version: goal, features and status. Do not link the plan from `AGENTS.md` or from feature pages, because an agent may open it and spend tokens on it.
 - Nothing is built before "confirmed". A question or silence is not a confirmation.
 - The project must outlive any one agent. Keep context, tools, checks, access and lessons in the repo or in Notion, not inside one agent.
@@ -148,6 +150,15 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 
 - [ ] Answer the decisions at the top
 - [ ] Say "confirmed"
+
+**Set up once, before the first feature.** *Keep the rows this project needs.*
+
+| Setup | Where | How to check |
+| --- | --- | --- |
+| Protect `main`: pull request and green CI required | *GitHub, repository settings, Rules* | *A direct push is refused* |
+| Release needs your approval | *GitHub, repository settings, Environments* | *A release run waits for you* |
+| Sandbox login for the agent, never a production one | *The platform, then the cloud environment's variables* | *The agent reads the sandbox and is refused production* |
+| Turn off connectors and plugins this project does not use | *claude.ai settings* | */usage shows less spent on tools* |
 
 ## 13. Change log
 
