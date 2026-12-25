@@ -561,7 +561,7 @@ cities:
     latitude: 48.2082
     longitude: 16.3738
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: prague
     slug: prague
     display_name: Prague
@@ -573,7 +573,7 @@ cities:
     latitude: 50.0755
     longitude: 14.4378
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: budapest
     slug: budapest
     display_name: Budapest
@@ -585,7 +585,7 @@ cities:
     latitude: 47.4979
     longitude: 19.0402
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: porto
     slug: porto
     display_name: Porto
@@ -597,7 +597,7 @@ cities:
     latitude: 41.1579
     longitude: -8.6291
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: madrid
     slug: madrid
     display_name: Madrid
@@ -609,7 +609,7 @@ cities:
     latitude: 40.4168
     longitude: -3.7038
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: florence
     slug: florence
     display_name: Florence
@@ -621,7 +621,7 @@ cities:
     latitude: 43.7696
     longitude: 11.2558
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: venice
     slug: venice
     display_name: Venice
@@ -633,7 +633,7 @@ cities:
     latitude: 45.4408
     longitude: 12.3155
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: athens
     slug: athens
     display_name: Athens
@@ -645,7 +645,7 @@ cities:
     latitude: 37.9838
     longitude: 23.7275
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: rotterdam
     slug: rotterdam
     display_name: Rotterdam
@@ -657,7 +657,7 @@ cities:
     latitude: 51.9244
     longitude: 4.4777
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: taipei
     slug: taipei
     display_name: Taipei
@@ -669,7 +669,7 @@ cities:
     latitude: 25.033
     longitude: 121.5654
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: bangkok
     slug: bangkok
     display_name: Bangkok
@@ -681,7 +681,7 @@ cities:
     latitude: 13.7563
     longitude: 100.5018
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: rio-de-janeiro
     slug: rio-de-janeiro
     display_name: Rio de Janeiro
@@ -693,7 +693,7 @@ cities:
     latitude: -22.9068
     longitude: -43.1729
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: buenos-aires
     slug: buenos-aires
     display_name: Buenos Aires
@@ -705,7 +705,7 @@ cities:
     latitude: -34.6037
     longitude: -58.3816
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: mexico-city
     slug: mexico-city
     display_name: Mexico City
@@ -717,7 +717,7 @@ cities:
     latitude: 19.4326
     longitude: -99.1332
     batch: 5
-    enabled: false
+    enabled: true
   - city_id: nairobi
     slug: nairobi
     display_name: Nairobi
@@ -729,4 +729,4 @@ cities:
     latitude: -1.2921
     longitude: 36.8219
     batch: 5
-    enabled: false
+    enabled: true

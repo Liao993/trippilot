@@ -2,7 +2,7 @@
 
 What is on the `main` branch today, after features F02 to F12. Future work is not described here.
 
-TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. Forty-five cities are switched on, with September 2026 snapshots or the closest date: Toronto, Vancouver, Montreal, Ottawa, Quebec City, New York City, Boston, Chicago, San Francisco, Los Angeles, San Diego, Seattle, Washington DC, New Orleans, Las Vegas, London, Greater Manchester, Edinburgh, Dublin, Paris, Amsterdam, Berlin, Barcelona, Rome, Lisbon, Tokyo, Hong Kong, Singapore, Sydney, Melbourne, Victoria, Winnipeg, Portland, Nashville, Denver, Hawaii, Broward County (Fort Lauderdale), Dallas, Bristol, Brisbane, Tasmania, Brussels, Cape Town, Copenhagen and Stockholm. The assistant itself is not built yet.
+TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. Sixty cities are switched on, with September 2026 snapshots or the closest date: Toronto, Vancouver, Montreal, Ottawa, Quebec City, New York City, Boston, Chicago, San Francisco, Los Angeles, San Diego, Seattle, Washington DC, New Orleans, Las Vegas, London, Greater Manchester, Edinburgh, Dublin, Paris, Amsterdam, Berlin, Barcelona, Rome, Lisbon, Tokyo, Hong Kong, Singapore, Sydney, Melbourne, Victoria, Winnipeg, Portland, Nashville, Denver, Hawaii, Broward County (Fort Lauderdale), Dallas, Bristol, Brisbane, Tasmania, Brussels, Cape Town, Copenhagen, Stockholm, Vienna, Prague, Budapest, Porto, Madrid, Florence, Venice, Athens, Rotterdam, Taipei, Bangkok, Rio de Janeiro, Buenos Aires, Mexico City and Nairobi. The assistant itself is not built yet.
 
 ## Data flow
 

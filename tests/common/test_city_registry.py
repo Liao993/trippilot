@@ -190,7 +190,7 @@ def test_the_sixty_cities_of_five_batches_are_complete():
     assert not {"belize", "new-zealand"} & {c["city_id"] for c in cities}
 
 
-def test_batch_four_is_switched_on_and_batch_five_waits():
+def test_every_batch_is_switched_on():
     cities = load_city_registry(repo_root())["cities"]
-    assert all(c["enabled"] for c in cities if c["batch"] <= 4)
-    assert not [c["city_id"] for c in cities if c["batch"] == 5 and c["enabled"]]
+    assert len(cities) == 60
+    assert all(c["enabled"] for c in cities)
