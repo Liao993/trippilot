@@ -27,12 +27,12 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 Written by the planning agent, only when the feature needs a tool or method that is new to the user and that the project plan has not chosen yet. Add a Research subpage, compare the options and recommend one. Otherwise skip it.
 
 ## Pre-plan
-Written by the planning agent, or by the building agent for a small feature. Sections in this order: Decisions for you, Goal (why), Scope (what is in, what is out, when it is done), Facts the build needs, Design, Build steps, Your actions, How it is tested, Risks and cost, Change log.
+Written by the planning agent, or by the building agent for a small feature. Sections in this order: Decisions for you, Goal (why, and two or three lines on what the user will learn), Scope (what is in, what is out, and the acceptance criteria that say when it is done), Facts the build needs, Design, Build steps, Your actions, How it is tested, Production, risks and cost, Change log.
 
 Do not link to the project plan, because an agent may open it and spend tokens on it. Write the few facts the build needs in the Pre-plan itself. Do not add links to the other subpages. Set the page to full width and make every table as wide as the page, with narrow columns for ticks and numbers and wide ones for text, so the user can review without much scrolling.
 
 - **Approval** is one line at the top of the page: "Not approved yet", or "Approved" with the date, per subfeature if they are approved separately. There is no review section and no box to tick.
-- **Decisions for you** is a table: number, decision, recommendation. There is no column for the user's answer: the user comments on a recommendation, the agent replies in that thread and updates the recommendation. Once it is agreed, it starts with "Agreed (date)". Ask each decision only here, and never repeat it as a step. If the feature takes in outside data, read the source's terms first (licence, scripts, limits), then ask here how the data arrives (script or by hand) and whether it is loaded once or refreshed.
+- **Decisions for you** is a table: number, decision, recommendation with its reason, and the other option with what it would cost. There is no column for the user's answer: the user comments on a recommendation, the agent replies in that thread and updates the recommendation. Once it is agreed, it starts with "Agreed (date)". Ask each decision only here, and never repeat it as a step. If the feature takes in outside data, read the source's terms first (licence, scripts, limits), then ask here how the data arrives (script or by hand) and whether it is loaded once or refreshed.
 - **Facts the build needs** includes "Expected from earlier features" when the plan is written before those features are built.
 - **Design** says which decisions need an ADR: only those that affect several features or are expensive to reverse. The build writes them.
 - **Build steps** is the overview: one table for the agent and the user, with the columns Done (⬜ or ✅), # (continuous numbers), Step, Subfeature (such as 12.1, only if the feature has subfeatures), What we do, Who, Where. No file list. Above it, a small table **Pull requests** says how many there will be: PR, Steps, What it delivers, Checked by. Put steps together when they only make sense when reviewed and tested together, and keep each pull request small enough to review in one sitting.
@@ -45,6 +45,7 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 - Inside, write the **Purpose**, then one checkbox per substep (3a, 3b), then the **Check** that shows it worked.
 - Every substep starts with its exact place: the website or app and the page in it, the terminal and the folder, the building agent, or Notion. Then the exact clicks or commands, and what each command does.
 - Write the section with the first draft, so the user can review it. The user starts a subfeature only after approving it, because its steps can change during the review. Each step is done when its turn comes, not all in advance.
+- Order the build so the agent can keep working. Put the user's setup, downloads and secrets first, and their release approvals and final checks last. A user step goes in the middle only when it truly needs something built first, and the plan says why. A step the user can do early is done early, so the build does not wait.
 - The checkboxes are the user's own tracking. They do not start the agent.
 - A step that deletes data comes only after a check that a copy exists somewhere else. Mark it as permanent.
 
@@ -62,14 +63,15 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 1. Before asking for approval, check the whole page for conflicts.
 2. The user approves in chat, for example "approve F1.2". A question, silence or a resolved comment is not approval.
 3. Then make the final version without another round: take in the comments that are still open, mark the open recommendations as agreed, remove the highlights, and write the date in the top line. Ask first only if an open comment would change the scope, the cost or a decision.
-4. Stop. Do not start the build in this session. Print: "Approved. Start a new thread in the project, or a new terminal session in the repo folder, and paste this link:" with the link to the Pre-plan, not to the feature page. That session uses `feature-build`.
+4. Stop. Do not start the build in this session. Print: "Approved. Start a new thread in the project, or a new terminal session in the repo folder, and paste this link:" with the link to the Pre-plan, not to the feature page. That session builds the feature and writes its review page. It uses `feature-build`.
 
 ## Shared rules
 - One feature is one row in the feature database, with an index page and two subpages: Pre-plan and Review & Learning. A Research subpage is added only when needed. Notion keeps why, what and what we learned. GitHub keeps the code, the proof, and the architecture and progress docs. Link between them; do not copy.
 - The **planning agent** researches, plans and collects lessons (for example Claude Cowork or ChatGPT). The **building agent** has the repo and writes the code (for example Claude Code or Codex). Only the building agent changes code. Files that only one agent needs belong to the project's own repo and are planned in the feature that needs them.
-- Do one phase per session, reply in chat with one line and a link, then stop. Anything long goes in Notion, not chat.
+- One session plans a feature. A second one builds it and writes the review page. Reply in chat with one line and a link. Anything long goes in Notion, not chat.
+- Save tokens: a mid-size model such as Sonnet is the default, with a stronger one such as Opus as advisor for hard design. Use a subagent only for the review or a wide search. No parallel agent fleets, extra worktrees, loops or scheduled routines unless the user asks.
 - A session is a thread in a Claude project or a terminal session in the repo. Both follow the same skills, and in a project a new thread takes the place of `/clear`. A cloud thread cannot reach the user's computer or a service that only that computer can log in to, so treat such work as a step of the user. The repo's hooks may not run in a thread, so follow the rules in `AGENTS.md` yourself.
-- The user checks and merges every pull request. Merge one yourself only when the user asks for it in chat, and never while a check fails.
+- The building agent merges its own pull request once the checks are green and the review has no open finding. The user approves every production release, and can ask to merge themselves. Never merge while a check fails, and never deploy to production yourself.
 - Never build before approval. The approved Pre-plan is the only spec; do not create a second copy in the repo. Never write an approval that the user did not give in chat.
 - Never report that something works without checking the merged diff and the test results. Link both. If you cannot read them, say so and leave the report to the building agent.
 - The user's newest answer wins. If it is not clear which answer is newer, ask.

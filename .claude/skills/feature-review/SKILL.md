@@ -24,15 +24,24 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 3. For a round of comments on a page that is already written, read only the Review page and its comments. Open the Pre-plan or a pull request only when a comment needs it.
 
 ## The page
-The user learns here how the feature was built, so explain what matters and why, not syntax. Keep the page short: only the sections below, one table per section, one sentence per cell, tables as wide as the page. Put related facts in one table instead of adding a new table or section.
+The building agent writes it right after the last build step, without being asked. The user reads it to learn what was built and to explain it in an interview at the level of a mid to senior engineer. Explain what matters and why, not syntax. Keep the first part a five-minute read: one sentence per cell, tables as wide as the page, only the sections below, and no section that just repeats another.
+
+Read first:
 
 - **Summary:** what is on the main branch, in a few plain sentences.
-- **Files created or changed:** one table with File, Purpose, Skill and GitHub link. Purpose is one sentence: what the file does and why it matters. Skill names the area (DE data engineering, AE analytics engineering, AI AI engineering) and two to four standard terms that the file really shows, such as "DE: data ingestion, idempotency, ACID writes". Do not list functions or paste code. Under the table, one closed toggle may hold up to six questions to ask when building this again with new data.
-- **Test results**, with links, and what was not tested.
+- **How it works:** at most five numbered steps that follow the data or the request from start to end.
+- **Three decisions:** one table with Decision, Other option, Why this one, and Price we pay. Pick the three an interviewer would ask about, from the plan answers, the build and the user's questions.
+- **In production:** one table with the rows Failure modes, Security, Performance, Scale and Cost, and the columns What happens here and What a senior engineer would do next. Use real numbers from this feature. If something was not measured, say so.
+- **Say it in an interview:** a story of about five sentences (problem, what I did, hardest part, result), then three likely questions as closed toggles with short answers. The user does not write the code, so the story says what they decided, ran and checked, and that an AI agent wrote the code.
+
+Reference, read when needed:
+
+- **Files created or changed:** one table with File, Purpose, Skill and GitHub link. Purpose is one sentence: what the file does and why it matters. Skill names the area (DE data engineering, AE analytics engineering, AI AI engineering, SE software engineering) and two to four standard terms that the file really shows, such as "DE: data ingestion, idempotency, ACID writes". Do not list functions or paste code. Under the table, one closed toggle may hold up to six questions to ask when building this again with new data.
+- **Verification:** the evidence, with links: tests, CI, data quality checks, what the independent review found and how it was fixed, and what was not tested.
 - **Different from the plan:** a short list. Leave the approved Pre-plan as it is. Update another plan only when a later step would be wrong without it.
-- **Review findings:** finding, cause, fix. Make fixes in small pull requests, logged as "found in review, fixed in PR X". For each fix, use a branch, test first, run the full check once, and give the user the link to merge when CI passes.
-- **Learning notes:** one table with Decision, Why, and Be aware next time. Take the decisions from the plan answers, the build and the user's questions.
 - **Lessons and next steps:** up to three one-line lessons, then the next steps.
+
+Architecture and progress docs and decision records go in the pull requests with the code, not after the review. A problem found while writing the page is fixed in a small pull request: branch, test first, full check, and merge as in the shared rules.
 
 ## Comments in rounds
 - The user reviews the whole page at once and comments in Notion, which does not notify the agent. A round starts when the user says so in chat, for example "check F1.2". Do not answer in the middle of a round, while the user is still typing.
@@ -44,15 +53,16 @@ The user learns here how the feature was built, so explain what matters and why,
 
 ## Finish, and what comes next
 1. After writing the page, reply with one line and its link, and ask the user to comment and write "check F1.2", or to write "done".
-2. When the user says "done", update the index page and set the row to Done. Silence or a resolved comment is not "done".
+2. When the user says "done", set the row and the index page to Done, and the feature's status in the project plan's feature table if there is one. Change only that cell, found by search, without reading the whole plan. Silence or a resolved comment is not "done". The user may also set the row to Done themselves. Write no other closing document.
 3. Stop, and tell the user to start a new thread in the project, or to run `/usage` and `/clear` in the terminal. The next feature starts with `feature-plan`, or with `feature-build` if its Pre-plan is already approved.
 
 ## Shared rules
 - One feature is one row in the feature database, with an index page and two subpages: Pre-plan and Review & Learning. A Research subpage is added only when needed. Notion keeps why, what and what we learned. GitHub keeps the code, the proof, and the architecture and progress docs. Link between them; do not copy.
 - The **planning agent** researches, plans and collects lessons (for example Claude Cowork or ChatGPT). The **building agent** has the repo and writes the code (for example Claude Code or Codex). Only the building agent changes code. Files that only one agent needs belong to the project's own repo and are planned in the feature that needs them.
-- Do one phase per session, reply in chat with one line and a link, then stop. Anything long goes in Notion, not chat.
+- One session plans a feature. A second one builds it and writes the review page. Reply in chat with one line and a link. Anything long goes in Notion, not chat.
+- Save tokens: a mid-size model such as Sonnet is the default, with a stronger one such as Opus as advisor for hard design. Use a subagent only for the review or a wide search. No parallel agent fleets, extra worktrees, loops or scheduled routines unless the user asks.
 - A session is a thread in a Claude project or a terminal session in the repo. Both follow the same skills, and in a project a new thread takes the place of `/clear`. A cloud thread cannot reach the user's computer or a service that only that computer can log in to, so treat such work as a step of the user. The repo's hooks may not run in a thread, so follow the rules in `AGENTS.md` yourself.
-- The user checks and merges every pull request. Merge one yourself only when the user asks for it in chat, and never while a check fails.
+- The building agent merges its own pull request once the checks are green and the review has no open finding. The user approves every production release, and can ask to merge themselves. Never merge while a check fails, and never deploy to production yourself.
 - Never build before approval. The approved Pre-plan is the only spec; do not create a second copy in the repo. Never write an approval that the user did not give in chat.
 - Never report that something works without checking the merged diff and the test results. Link both. If you cannot read them, say so and leave the report to the building agent.
 - The user's newest answer wins. If it is not clear which answer is newer, ask.
