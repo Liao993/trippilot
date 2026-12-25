@@ -8,6 +8,7 @@
 # here - config/project.yml carries dataset/provider configuration
 # per registered city, never enablement.
 # batch: the order of loading (F13, F14). The file commands take a whole batch.
+# stops: true loads the city's stops.zip (F14.2). Default false.
 version: 1
 cities:
   - city_id: toronto
@@ -22,6 +23,7 @@ cities:
     longitude: -79.3832
     batch: 1
     enabled: true
+    stops: true
   - city_id: vancouver
     slug: vancouver
     display_name: Vancouver

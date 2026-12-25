@@ -33,8 +33,9 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 | Raw files | Published files, unchanged, in `raw/airbnb/<city>/<date>/` | a volume in the `raw` schema |
 | New city files | Links from a saved page, checks, one zip that the job unpacks | `src/airbnb/city_files.py` |
 | Bronze | Listings, neighbourhood list, neighbourhood shapes | `src/airbnb/loader.py` |
+| Stops | Stations, tram stops and airports from OpenStreetMap, for cities with `stops: true`; raw files in the `transit` volume. See [ADR-018](decisions/ADR-018-stops-from-openstreetmap.md) | `src/transport/` |
 | Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
-| Gold | `fct_listing_snapshot`, `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile`, `agg_city_quality` | `dbt/models/` |
+| Gold | `fct_listing_snapshot` (with straight-line distances to the nearest stop, main station and main airport), `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile`, `agg_city_quality` | `dbt/models/` |
 | Monitoring | One dashboard on `agg_city_quality`: a row per city and date | `dashboards/` |
 | Tracking | One load log: file, hash, status, row count, time | `bronze.load_log`, `src/airbnb/loader.py` |
 

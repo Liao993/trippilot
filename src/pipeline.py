@@ -3,7 +3,7 @@
 Usage: python src/pipeline.py <silver|check> <catalog> [new|all]
 
 `silver` loads every enabled city with new files (`all`: every enabled city) up
-to Silver. A failed city does not stop the others, and only a city whose Silver
+to Silver, and the stops of the cities with `stops: true`. A failed city does not stop the others, and only a city whose Silver
 rows add up is marked ready. dbt builds Gold from ready cities, once.
 `check` then compares Gold with Silver and names every failed city.
 """
@@ -29,8 +29,13 @@ from src.airbnb.loader import (
     loaded_slice,
 )
 from src.airbnb.neighbourhoods_silver import run_neighbourhoods_silver
-from src.common.city_registry import get_enabled_cities, load_city_registry
+from src.common.city_registry import (
+    get_enabled_cities,
+    get_stops_cities,
+    load_city_registry,
+)
 from src.common.environment import repo_root, resolve_table, validate_catalog
+from src.transport.load_stops import ensure_tables, load_stops
 
 
 def find_silver_problems(counts: dict[str, int]) -> list[str]:
@@ -55,6 +60,10 @@ def find_count_problems(counts: dict[str, int]) -> list[str]:
         == counts["gold_listings"],
         "gold neighbourhoods = silver": counts["gold_neighbourhoods"]
         == counts["neighbourhoods"],
+        # Only there for a city with stops switched on.
+        "every placed listing has a stop distance": not counts.get(
+            "gold_without_distance"
+        ),
     }
     gold = [rule for rule, holds in rules.items() if not holds]
     return find_silver_problems(counts) + gold
@@ -127,7 +136,23 @@ def silver_counts(spark, catalog: str, city_id: str, snapshot: str) -> dict[str,
     }
 
 
-def check_city(spark, catalog: str, city_id: str) -> None:
+def stop_counts(spark, catalog: str, city_id: str, slice_: str) -> dict[str, int]:
+    """Stops in Silver, and placed Gold listings that miss their distance."""
+    stops = _rows(
+        spark,
+        resolve_table("stops_silver", catalog),
+        f"city_id = '{city_id}' AND stop_type <> 'airport'",
+    )
+    missing = _rows(
+        spark,
+        f"{catalog}.gold.fct_listing_snapshot",
+        f"{slice_} AND latitude IS NOT NULL AND longitude IS NOT NULL "
+        "AND nearest_stop_distance_m IS NULL",
+    )
+    return {"silver_stops": stops, "gold_without_distance": missing if stops else 0}
+
+
+def check_city(spark, catalog: str, city_id: str, with_stops: bool = False) -> None:
     """Fail when rows were lost or doubled on the way to Gold."""
     snapshot = loaded_slice(spark, catalog, city_id, "listings")["snapshot_date"]
     slice_ = f"city_id = '{city_id}' AND snapshot_date = '{snapshot}'"
@@ -138,6 +163,8 @@ def check_city(spark, catalog: str, city_id: str) -> None:
         "gold_listing_ids": _rows(spark, fct, slice_, "DISTINCT listing_id"),
         "gold_neighbourhoods": _rows(spark, dim, f"city_id = '{city_id}'"),
     }
+    if with_stops:
+        counts |= stop_counts(spark, catalog, city_id, slice_)
     print(f"{city_id} {snapshot}: {counts}")
     problems = find_count_problems(counts)
     if problems:
@@ -184,7 +211,9 @@ def transform(spark, catalog: str, city_id: str) -> None:
         raise AssertionError(f"Silver check failed: {problems}")
 
 
-def run_cities(spark, catalog: str, cities: list[str], mode: str, log) -> None:
+def run_cities(
+    spark, catalog: str, cities: list[str], mode: str, log, stops=frozenset()
+) -> None:
     """One city after another; a failed one is named and left out of Gold."""
     failed = []
     for city_id in cities:
@@ -203,6 +232,10 @@ def run_cities(spark, catalog: str, cities: list[str], mode: str, log) -> None:
                 log.write(log_row(city_id, snapshot, "ready", "running"))
                 transform(spark, catalog, city_id)
                 log.write(log_row(city_id, snapshot, "ready", "success", hashes))
+            # After the listings are ready: a bad stops file fails the run but
+            # does not take the city out of Gold.
+            if city_id in stops:
+                load_stops(spark, catalog, city_id, log, mode)
             log.write(log_row(city_id, "", "last_run", "success"))
         except Exception:  # noqa: BLE001 - any city error
             traceback.print_exc()  # Stays in the Databricks run, not the public log.
@@ -211,7 +244,9 @@ def run_cities(spark, catalog: str, cities: list[str], mode: str, log) -> None:
         print(f"FAILED: {', '.join(failed)}")
 
 
-def check_cities(spark, catalog: str, cities: list[str], log) -> None:
+def check_cities(
+    spark, catalog: str, cities: list[str], log, stops=frozenset()
+) -> None:
     """Check Gold for every city that reached it, then name all failed cities."""
     failed = []
     for city_id in cities:
@@ -219,7 +254,7 @@ def check_cities(spark, catalog: str, cities: list[str], log) -> None:
             failed.append(city_id)
             continue
         try:
-            check_city(spark, catalog, city_id)
+            check_city(spark, catalog, city_id, city_id in stops)
         except Exception:  # noqa: BLE001 - any city error
             traceback.print_exc()
             failed.append(city_id)
@@ -241,11 +276,14 @@ def main(argv: list[str]) -> None:
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog}.bronze")
     log = LoadLog(spark, resolve_table("load_log", catalog))
     log.ensure()
-    cities = get_enabled_cities(load_city_registry(repo_root()))
+    registry = load_city_registry(repo_root())
+    cities = get_enabled_cities(registry)
+    stops = set(get_stops_cities(registry))
     if step == "silver":
-        run_cities(spark, catalog, cities, mode, log)
+        ensure_tables(spark, catalog)
+        run_cities(spark, catalog, cities, mode, log, stops)
     else:
-        check_cities(spark, catalog, cities, log)
+        check_cities(spark, catalog, cities, log, stops)
 
 
 if __name__ == "__main__":
