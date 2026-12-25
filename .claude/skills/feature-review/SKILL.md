@@ -5,7 +5,7 @@ description: "Write the Review & Learning page of a feature after its build, ans
 
 # Feature review
 
-Last of three skills for one feature: `feature-plan`, then `feature-build`, then **`feature-review`**. This one ends when the user says "done". The building agent writes the page from the merged code. The planning agent can answer the comments, add the learning notes and close the feature.
+Last of three skills for one feature: `feature-plan`, then `feature-build`, then **`feature-review`**. This one ends when the user says "done". The building agent writes the page from the merged code. The planning agent can answer the comments and close the feature.
 
 ## Which skill now
 Look at the state of the feature first and take the first row that fits. If it names another skill, load that skill and follow it instead of this one.
@@ -19,7 +19,7 @@ Look at the state of the feature first and take the first row that fits. If it n
 If subfeatures are approved separately, apply the table to the subfeature the user names. If the user names none, use the first one that is not finished. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. If the message is only a link and the Pre-plan is not approved, say so and stop; do not change the plan or build.
 
 ## Start
-1. Read the Pre-plan, the merged pull requests linked in its build steps, and their test results. Never open the project plan.
+1. Read the Pre-plan, the merged pull requests linked in its build steps, and their test results. Don't read the project plan to write the page.
 2. Write in the Review & Learning subpage, which sits next to the Pre-plan under the same feature page. Open the feature page only to find that subpage.
 3. For a round of comments on a page that is already written, read only the Review page and its comments. Open the Pre-plan or a pull request only when a comment needs it.
 
@@ -53,7 +53,7 @@ Architecture and progress docs and decision records go in the pull requests with
 
 ## Finish, and what comes next
 1. After writing the page, reply with one line and its link, and ask the user to comment and write "check F1.2", or to write "done".
-2. When the user says "done", set the row and the index page to Done, and the feature's status in the project plan's feature table if there is one. Change only that cell, found by search, without reading the whole plan. Silence or a resolved comment is not "done". The user may also set the row to Done themselves. Write no other closing document.
+2. When the user says "done", set the row and the index page to Done, and the feature's status in the project plan's feature table if there is one. Change only that cell: find the plan by searching Notion for its title, without reading the whole plan, and tell the user if you can't find it. Silence or a resolved comment is not "done". The user may also set the row to Done themselves. Write no other closing document.
 3. Stop, and tell the user to start a new thread in the project, or to run `/usage` and `/clear` in the terminal. The next feature starts with `feature-plan`, or with `feature-build` if its Pre-plan is already approved.
 
 ## Shared rules

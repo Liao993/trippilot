@@ -1,6 +1,6 @@
 ---
 name: "feature-build"
-description: "Build and verify one feature from its approved Pre-plan, then write its review page. Use when the message is only a link to a Pre-plan page, when the user says to build or continue a feature, or reports own steps (\"step 3 done\"). Not for writing or approving the plan (feature-plan) or for the review after the build (feature-review)."
+description: "Build and verify one feature from its approved Pre-plan, then write its review page. Use when the message is only a link to a Pre-plan page, when the user says to build or continue a feature, or reports own steps (\"step 3 done\"). Not for writing or approving the plan (feature-plan), or for comments on the review page and closing the feature (feature-review)."
 ---
 
 # Feature build
@@ -40,8 +40,9 @@ If subfeatures are approved separately, apply the table to the subfeature the us
 - The pull request has a "Verification" section: the commands and their results, the CI link, what the review found and how it was fixed, and what was not checked. "Done" without this evidence does not count.
 
 ## Merge
+- If an independent review is required and no subagent can be started, don't merge: give the user the link.
 - Merge your own pull request when CI is green and the review has no open finding. Never merge while a check fails.
-- First check whether the merge starts a release. If it would put unfinished work into a release that waits for the user's approval, hold the merge and say why.
+- First check whether the merge starts a release. If a merge would deploy to production without the user's approval, don't merge: print the link and wait. If it only queues a release that waits for approval and the feature is not ready, merge only when the change is safe to release on its own, keep building, and tell the user not to approve that run. If it is not safe on its own, keep it on the branch and merge it together with the pull request that completes it.
 - If the user asked to merge this feature themselves, print the link and what to check, and wait.
 - Never deploy to production yourself, and never approve a release. The user does that.
 

@@ -6,7 +6,7 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 - Every feature goes through three skills: `feature-plan` in its own session until the owner approves the Pre-plan, then one build session that runs `feature-build` until every build step is ticked and writes the review page with `feature-review`. The owner says "done" to close it.
 - A message that is only a link to a Pre-plan page means: use `feature-build`. It checks the approval and the ticks, and says when another skill is next.
 - Build only from a Pre-plan page in Notion that the owner approved. No approval: stop and say so. It holds everything the build needs, so do not open the project plan.
-- Before building, compare the plan with the code. If they don't match, stop and ask.
+- Before building, compare the plan with the code. Note small differences and go on. If a difference changes scope, architecture, security, cost or production setup, stop and ask.
 - New branch, tests first, pull request. During a step, run only the tests for the changed code. Run `just check` once before each pull request. Merge it yourself when CI is green and the independent review has no open finding, unless that would release unfinished work. Never deploy to production.
 - Keep command output short: quiet flags, only the lines or counts you need, long output to a file. When something fails, show the error, not the whole log.
 - Keep building after a merge. Stop only for a step or release approval that only the owner can give and nothing else can go on without, a missing approval, or a change to scope, architecture, security or production settings.
