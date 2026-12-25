@@ -32,6 +32,7 @@ from src.quality.contract_loader import load_contract
 from src.transport.stops import FILE, NAME_TAGS, transport_settings
 
 DATASET = "stops"
+RULES = "stops_rules"
 # The same stop mapped twice, or the two platforms of a tram stop.
 SAME_STOP_METRES = 200
 RAIL = ("station", "halt")
@@ -255,16 +256,13 @@ def load_stops(
     path = Path(raw) / "transit" / city_id / day / FILE
     file_hash = file_sha256(path)
     settings = transport_settings()[city_id]
-    # The log keeps the file and the settings it was cleaned with, so a changed
-    # station list loads the same file again.
+    # A second log row keeps the settings the file was cleaned with, so a changed
+    # station list loads the same file again. Its own row: older code still
+    # reads the file's row after a rollback.
     rules = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
-    entry = log.read(city_id, day, DATASET)
-    loaded_rules = None
-    if entry:
-        loaded_file, _, loaded_rules = entry["file_hash_sha256"].partition(" ")
-        entry = {**entry, "file_hash_sha256": loaded_file}
-    action = decide(entry, file_hash)
-    if mode == "new" and action == "skip" and loaded_rules == rules:
+    action = decide(log.read(city_id, day, DATASET), file_hash)
+    loaded = log.read(city_id, day, RULES) or {}
+    if mode == "new" and action == "skip" and loaded.get("file_hash_sha256") == rules:
         print(f"{DATASET}: skipped, same file and settings already loaded")
         return
 
@@ -321,11 +319,21 @@ def load_stops(
             "snapshot_date": day,
             "dataset": DATASET,
             "file_name": FILE,
-            "file_hash_sha256": f"{file_hash} {rules}",
+            "file_hash_sha256": file_hash,
             "status": "success",
             "row_count": len(rows),
             "invalid_row_count": len(rejected),
             "run_id": run_id,
+            "loaded_at_utc": datetime.now(UTC).isoformat(),
+        }
+    )
+    log.write(
+        {
+            "city": city_id,
+            "snapshot_date": day,
+            "dataset": RULES,
+            "status": "success",
+            "file_hash_sha256": rules,
             "loaded_at_utc": datetime.now(UTC).isoformat(),
         }
     )

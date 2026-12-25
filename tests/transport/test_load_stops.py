@@ -212,6 +212,13 @@ def test_load_then_rerun(tmp_path, spark, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "toronto 2026-12-25: {'stops_bronze': 3, 'stops': 1" in out
     assert "stops: skipped" in out
+    # The file's own row stays as older code wrote it, for a rollback.
+    file_row = rows["toronto", "2026-12-25", "stops"]
+    assert " " not in file_row["file_hash_sha256"]
+    # A row from before the settings were kept loads the file once more.
+    del rows["toronto", "2026-12-25", "stops_rules"]
+    load_stops.load_stops(spark, "trippilot_test", "toronto", log, raw=str(tmp_path))
+    assert "toronto 2026-12-25: {" in capsys.readouterr().out
 
     # A changed station list loads the same file again, without `all`.
     settings = transport_settings()
