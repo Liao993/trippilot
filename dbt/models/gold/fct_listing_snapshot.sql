@@ -85,12 +85,13 @@ nearest as (
 
     select
         listing_snapshot_key,
-        min_by(stop_name, distance_m) as nearest_stop_name,
-        min_by(stop_type, distance_m) as nearest_stop_type,
+        -- One pick for name and type; the key breaks ties the same way each run.
+        min_by(struct(stop_name, stop_type), struct(distance_m, stop_key)) as stop,
         min(distance_m) as nearest_stop_distance_m
     from (
         select
             l.listing_snapshot_key,
+            s.stop_key,
             s.stop_name,
             s.stop_type,
             {{ distance_m('l.latitude', 'l.longitude', 's.latitude', 's.longitude') }}
@@ -114,8 +115,8 @@ select
         when t.stop_count = 0 then 'none found'
         else 'found'
     end as stops_status,
-    n.nearest_stop_name,
-    n.nearest_stop_type,
+    n.stop.stop_name as nearest_stop_name,
+    n.stop.stop_type as nearest_stop_type,
     n.nearest_stop_distance_m,
     t.main_station_name,
     {{ distance_m('l.latitude', 'l.longitude', 't.station_latitude', 't.station_longitude') }}

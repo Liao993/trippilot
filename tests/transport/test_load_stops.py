@@ -88,6 +88,14 @@ def test_the_first_listed_airport_and_station_are_the_main_ones():
     assert [s["iata_code"] for s in stops.values() if s["is_main_airport"]] == ["YYZ"]
 
 
+def test_a_tram_stop_is_never_the_main_station():
+    stops, _ = clean(
+        [node(33, "tram_stop", "Missing"), node(34, "station", "Union Station")]
+    )
+
+    assert [k for k, s in stops.items() if s["is_main_station"]] == ["node/34"]
+
+
 def test_a_name_only_a_duplicate_carries_still_finds_the_main_station():
     stops, _ = clean(
         [

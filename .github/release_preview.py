@@ -29,12 +29,12 @@ def git(*args: str) -> str:
     ).stdout
 
 
-def enabled_cities(registry: str) -> set[str]:
+def enabled_cities(registry: str, flag: str = "enabled") -> set[str]:
     entries = re.split(r"^\s*- city_id:\s*", registry, flags=re.MULTILINE)[1:]
     return {
         entry.split()[0]
         for entry in entries
-        if re.search(r"^\s*enabled:\s*true\b", entry, re.MULTILINE)
+        if re.search(rf"^\s*{flag}:\s*true\b", entry, re.MULTILINE)
     }
 
 
@@ -49,7 +49,9 @@ def pull_requests(log: str) -> list[str]:
     return lines
 
 
-def render(prs, files, before: set[str], after: set[str], cities: str) -> str:
+def render(
+    prs, files, before: set[str], after: set[str], cities: str, stops=()
+) -> str:
     out = ["## Waiting for your approval: what this release changes", ""]
     out += [f"- {pr}" for pr in prs] or ["- No new code since the last deploy."]
     out += ["", "| Area | Files changed |", "| --- | --- |"]
@@ -72,6 +74,11 @@ def render(prs, files, before: set[str], after: set[str], cities: str) -> str:
         )
     if added:
         out.append("**Before you approve:** upload the zips of the new cities.")
+    if stops:
+        out.append(
+            f"**Stops switched on:** {', '.join(sorted(stops))}. "
+            "Before you approve, upload their `-stops.zip` files."
+        )
     # Markdown needs a blank line between the bold lines to keep them apart.
     return "\n".join(line + "\n" if line.startswith("**") else line for line in out)
 
@@ -85,10 +92,10 @@ def main(base: str, head: str, cities: str) -> None:
     paths = ["--", *AREAS]
     log = git("log", "--first-parent", "--format=%s%n%b%x00", span, *paths)
     files = git("diff", "--name-only", base, head, *paths).split()
-    before, after = (
-        enabled_cities(git("show", f"{ref}:{REGISTRY}")) for ref in (base, head)
-    )
-    print(render(pull_requests(log), files, before, after, cities))
+    old, new = (git("show", f"{ref}:{REGISTRY}") for ref in (base, head))
+    before, after = enabled_cities(old), enabled_cities(new)
+    stops = enabled_cities(new, "stops") - enabled_cities(old, "stops")
+    print(render(pull_requests(log), files, before, after, cities, stops))
     print(f"\nCompared with the last deployed commit, `{base[:7]}`.")
 
 

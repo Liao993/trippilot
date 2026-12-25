@@ -161,8 +161,8 @@ def clean(
 def _mark_main(stops: list[dict], settings: dict, centre: tuple[float, float]) -> None:
     """Flag the city's main airport and main station: the first listed that is there.
 
-    Several stations can carry one name: a train station wins over a tram stop,
-    then the one closest to the city centre.
+    A main station is a train station or halt, never a tram stop of that name.
+    Of several with one name, the one closest to the city centre.
     """
     for code in settings["airports"]:
         found = [s for s in stops if s["iata_code"] == code]
@@ -171,18 +171,10 @@ def _mark_main(stops: list[dict], settings: dict, centre: tuple[float, float]) -
             break
     for name in settings["main_stations"]:
         found = [
-            s
-            for s in stops
-            if s["stop_type"] != "airport" and name.casefold() in s["names"]
+            s for s in stops if s["stop_type"] in RAIL and name.casefold() in s["names"]
         ]
         if found:
-            best = min(
-                found,
-                key=lambda s: (
-                    s["stop_type"] not in RAIL,
-                    metres(centre, s["position"]),
-                ),
-            )
+            best = min(found, key=lambda s: metres(centre, s["position"]))
             best["is_main_station"] = True
             break
 

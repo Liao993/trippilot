@@ -28,6 +28,12 @@ def test_the_real_registry_is_read_like_yaml():
     assert preview.enabled_cities(text) == expected
 
 
+def test_switched_on_stops_ask_for_their_zip():
+    text = preview.render([], [], {"a"}, {"a"}, "new", {"a"})
+    assert "**Stops switched on:** a" in text and "-stops.zip" in text
+    assert preview.enabled_cities(REGISTRY, "stops") == set()
+
+
 def test_a_merge_shows_its_number_and_title():
     log = "Merge pull request #82 from x/y\n\nFix Berlin\nmore\0\nDirect commit\n\0"
     assert preview.pull_requests(log) == ["#82 Fix Berlin", "Direct commit"]
