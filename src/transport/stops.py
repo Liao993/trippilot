@@ -48,9 +48,11 @@ KM_PER_DEGREE = 111.32
 PAUSE_SECONDS = 5
 RETRY_SECONDS = (30, 90)
 FILE = "stops.json"
+CLOSED_TAGS = ("disused", "abandoned", "proposed", "construction", "planned")
 STOPS = (
     'nwr["railway"~"^(station|halt|tram_stop)$"]'
-    '["station"!="miniature"]["disused"!="yes"]["abandoned"!="yes"]'
+    '["station"!="miniature"]["station"!="funicular"]'
+    + "".join(f'["{tag}"!="yes"]' for tag in CLOSED_TAGS)
 )
 NAME_TAGS = ("name", "name:en", "official_name", "alt_name")
 
@@ -194,13 +196,19 @@ def downloaded(folder: Path, city_id: str) -> str | None:
     return found[-1].parent.name if found else None
 
 
-def summary(city_id: str, content: dict) -> str:
+def summary(city_id: str, content: dict, settings: dict) -> str:
+    """One line per city, plus notes. The settings may be newer than the file."""
     kinds = Counter(e["tags"]["railway"] for e in content["elements"])
     counted = ", ".join(f"{kind} {count}" for kind, count in sorted(kinds.items()))
     stops = f"{len(content['elements'])} stops ({counted})" if kinds else "none found"
     airports = ", ".join(sorted({e["tags"]["iata"] for e in content["airports"]}))
     line = f"{city_id}: {stops}, airports {airports}"
-    if missing := missing_stations(content["main_stations"], content["elements"]):
+    if absent := set(settings["airports"]) - set(airports.split(", ")):
+        line += (
+            f"\n{city_id}: NOTE: the saved file of {content['date']} has no airport "
+            f"{', '.join(sorted(absent))}"
+        )
+    if missing := missing_stations(settings["main_stations"], content["elements"]):
         line += f"\n{city_id}: NOTE: main station not found: {', '.join(missing)}"
     return line
 
@@ -226,7 +234,6 @@ def download(
         "license": "ODbL 1.0",
         "boxes_south_west_north_east": area,
         "airports": chosen,
-        "main_stations": settings["main_stations"],
         "elements": ask(_query(statements)),
     }
     target = folder / city_id / day / FILE
@@ -271,7 +278,7 @@ def main(argv: list[str]) -> None:
                 content = download(folder, airbnb, city_id, settings[city_id], airports)
                 day = content["date"]
             pack(folder, city_id, day)
-            print(summary(city_id, content), flush=True)
+            print(summary(city_id, content, settings[city_id]), flush=True)
         except (OSError, ValueError, KeyError, http.client.HTTPException) as error:
             refused.append(f"{city_id}: {error}")
             print(f"{city_id}: FAILED", flush=True)

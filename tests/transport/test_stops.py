@@ -68,6 +68,29 @@ def test_a_city_is_downloaded_once_and_packed(mac, capsys):
     assert "main station not found: Nowhere" in out
 
 
+def test_a_corrected_station_list_counts_without_a_new_download(
+    mac, capsys, monkeypatch
+):
+    _, queries = mac
+    stops.main(["toronto"])
+    fixed = {"airports": ["YYZ", "YTZ"], "main_stations": ["union station"]}
+    monkeypatch.setattr(stops, "transport_settings", lambda: {"toronto": fixed})
+    capsys.readouterr()
+
+    stops.main(["toronto"])
+
+    out = capsys.readouterr().out
+    assert len(queries) == 2
+    assert "main station not found" not in out
+    assert "has no airport YTZ" in out
+
+
+def test_closed_and_planned_stations_and_funiculars_are_not_asked_for():
+    for tag in ("disused", "abandoned", "proposed", "construction", "planned"):
+        assert f'["{tag}"!="yes"]' in stops.STOPS
+    assert '["station"!="funicular"]' in stops.STOPS
+
+
 def test_the_airbnb_unpacking_skips_a_stops_zip(mac, tmp_path):
     root, _ = mac
     stops.main(["toronto"])
