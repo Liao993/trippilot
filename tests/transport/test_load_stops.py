@@ -175,8 +175,8 @@ def test_load_then_rerun(tmp_path, spark, monkeypatch, capsys):
     content = {
         "city": "toronto",
         "elements": [
-            node(1, "station", "Union Station"),
-            node(2, "station", "Union Station"),
+            node(1, "station", "Toronto Union Station"),
+            node(2, "station", "Toronto Union Station"),
         ],
         "airports": [airport(3, "YYZ")],
     }
