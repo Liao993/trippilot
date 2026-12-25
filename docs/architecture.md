@@ -76,5 +76,6 @@ One job (`databricks.yml`) runs load and Silver for each city with new files, th
 | [ADR-016](decisions/ADR-016-one-run-ready-cities.md) | One job run for all cities, and Gold reads only ready cities |
 | [ADR-017](decisions/ADR-017-neighbourhood-is-group-and-name.md) | A neighbourhood is its group and name |
 | [ADR-018](decisions/ADR-018-stops-from-openstreetmap.md) | Stops come from OpenStreetMap |
+| [ADR-019](decisions/ADR-019-names-without-area-or-listings.md) | A listed name needs an area or a listing |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).

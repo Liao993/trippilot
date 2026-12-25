@@ -125,3 +125,37 @@ def test_check_names_every_failed_city(monkeypatch):
 def test_unknown_step_or_mode_is_refused(argv):
     with pytest.raises(SystemExit):
         pipeline.main(argv)
+
+
+def test_a_listed_name_without_area_or_listings_is_not_expected_in_silver():
+    from pyspark.sql import SparkSession
+
+    spark = SparkSession.builder.master("local[1]").getOrCreate()
+    key = "_city string, _snapshot_date string, neighbourhood_group string"
+
+    def view(name, columns, rows):
+        spark.createDataFrame(
+            [("hobart", "2026-09-01", *row) for row in rows], f"{key}, {columns}"
+        ).createOrReplaceTempView(name)
+
+    names = [
+        (None, "Glebe"),  # has an area
+        (None, "No usual address"),  # neither area nor listing: not expected
+        (None, "Lost"),  # listings but no area: expected, so the city fails
+        (None, "Empty"),  # an area without geometry, and no listing
+        ("North", None),  # a group without a name stays expected
+        (None, None),  # blank line
+    ]
+    view("names", "neighbourhood string", names)
+    view(
+        "shapes",
+        "neighbourhood string, geometry_json string",
+        [(None, "Glebe", "{}"), (None, "Empty", None)],
+    )
+    view("listings", "neighbourhood_cleansed string", [(None, "Lost")])
+
+    found = pipeline.listed_neighbourhoods(
+        spark, "names", "shapes", "listings", "hobart", "2026-09-01"
+    )
+
+    assert found == 3

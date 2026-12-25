@@ -502,16 +502,16 @@ cities:
     longitude: 147.3272
     batch: 4
     enabled: false
-  - city_id: new-zealand
-    slug: new-zealand
-    display_name: New Zealand
-    country_code: NZ
-    country_name: New Zealand
-    region: Whole country
-    timezone: Pacific/Auckland
-    currency: NZD
-    latitude: -41.2866
-    longitude: 174.7756
+  - city_id: brussels
+    slug: brussels
+    display_name: Brussels
+    country_code: BE
+    country_name: Belgium
+    region: Brussels
+    timezone: Europe/Brussels
+    currency: EUR
+    latitude: 50.8503
+    longitude: 4.3517
     batch: 4
     enabled: false
   - city_id: cape-town

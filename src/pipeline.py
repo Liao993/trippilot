@@ -72,6 +72,36 @@ NAMED = (
 )
 
 
+def listed_neighbourhoods(
+    spark, names: str, shapes: str, listings: str, city_id: str, snapshot: str
+) -> int:
+    """The listed neighbourhoods Silver must hold (ADR-019).
+
+    A listed name with no area and no listing is not one: Tasmania lists "No usual
+    address". It stays in the rejected table. A name that listings use still counts.
+    """
+
+    def same(column: str, other: str) -> str:
+        return f"coalesce(trim(o.{other}), '') = coalesce(trim(n.{column}), '')"
+
+    slice_ = "o._city = n._city AND o._snapshot_date = n._snapshot_date"
+    query = f"""
+        SELECT count(*) FROM {names} n
+        WHERE n._city = '{city_id}' AND n._snapshot_date = '{snapshot}' AND {NAMED}
+          AND (
+            coalesce(trim(n.neighbourhood), '') = ''
+            OR EXISTS (
+              SELECT 1 FROM {shapes} o WHERE {slice_} AND o.geometry_json IS NOT NULL
+                AND {same("neighbourhood", "neighbourhood")}
+                AND {same("neighbourhood_group", "neighbourhood_group")})
+            OR EXISTS (
+              SELECT 1 FROM {listings} o WHERE {slice_}
+                AND {same("neighbourhood", "neighbourhood_cleansed")})
+          )
+    """
+    return spark.sql(query).collect()[0][0]
+
+
 def silver_counts(spark, catalog: str, city_id: str, snapshot: str) -> dict[str, int]:
     silver = f"city_id = '{city_id}' AND snapshot_date = '{snapshot}'"
     bronze = f"_city = '{city_id}' AND _snapshot_date = '{snapshot}'"
@@ -85,7 +115,14 @@ def silver_counts(spark, catalog: str, city_id: str, snapshot: str) -> dict[str,
         "rejected": rows("listings_silver_rejected"),
         "location_check": rows("listing_location_check"),
         # Counted at the source: a name rejected on the way must fail the city.
-        "listed_neighbourhoods": rows("neighbourhoods_bronze", f"{bronze} AND {NAMED}"),
+        "listed_neighbourhoods": listed_neighbourhoods(
+            spark,
+            resolve_table("neighbourhoods_bronze", catalog),
+            resolve_table("neighbourhood_geometry_bronze", catalog),
+            resolve_table("bronze", catalog),
+            city_id,
+            snapshot,
+        ),
         "neighbourhoods": rows("neighbourhoods_silver"),
     }
 

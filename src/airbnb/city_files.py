@@ -128,8 +128,8 @@ def _pair(group: str | None, name: str | None) -> tuple[str, str]:
     return str(group or "").strip(), str(name or "").strip()
 
 
-def check_neighbourhoods(folder: Path, features: list) -> set[str]:
-    """Refuse a list the release would fail on. Returns the listed names."""
+def check_neighbourhoods(folder: Path, features: list) -> tuple[set[str], set[str]]:
+    """Refuse a list the release would fail on. Returns (listed, without area)."""
     with (folder / "neighbourhoods.csv").open(encoding="utf-8", newline="") as file:
         rows = list(csv.reader(file))
     header, rows = rows[0], rows[1:]
@@ -165,8 +165,6 @@ def check_neighbourhoods(folder: Path, features: list) -> set[str]:
         problems.append(f"{unnamed} rows with a group but without a name")
     if twice:
         problems.append(f"the same name twice: {', '.join(sorted(set(twice)))}")
-    if unshaped:
-        problems.append(f"no area in neighbourhoods.geojson: {', '.join(unshaped)}")
     if problems:
         raise ValueError("neighbourhoods.csv: " + "; ".join(problems))
     if blank:
@@ -174,7 +172,7 @@ def check_neighbourhoods(folder: Path, features: list) -> set[str]:
             f"{folder.parent.name}: NOTE: {blank} blank rows in neighbourhoods.csv, "
             "the release ignores them"
         )
-    return names
+    return names, set(unshaped)
 
 
 def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
@@ -196,7 +194,7 @@ def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
             "is it from another city?"
         )
 
-    names = check_neighbourhoods(folder, shapes["features"])
+    names, unshaped = check_neighbourhoods(folder, shapes["features"])
     csv.field_size_limit(sys.maxsize)
     with gzip.open(
         folder / "listings.csv.gz", "rt", encoding="utf-8", newline=""
@@ -213,6 +211,17 @@ def check_city_and_date(folder: Path, city: dict, snapshot_date: str) -> None:
             areas.add(row["neighbourhood_cleansed"])
             scraped.add(row.get("last_scraped"))
             currencies.update(CURRENCY.findall(row.get("price_quote_raw") or ""))
+    # An area without a shape only matters when listings are in it (ADR-019).
+    if used := unshaped & {(area or "").strip() for area in areas}:
+        raise ValueError(
+            "listings.csv.gz has listings in areas with no shape in "
+            f"neighbourhoods.geojson: {', '.join(sorted(used))}"
+        )
+    if unshaped:
+        print(
+            f"{city['city_id']}: NOTE: no listings and no area for "
+            f"{', '.join(sorted(unshaped))}, the release ignores them"
+        )
     # A blank area is one bad row, which Silver rejects with a reason.
     if not areas - {""} <= names:
         raise ValueError(

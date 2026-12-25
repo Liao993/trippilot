@@ -187,7 +187,7 @@ def test_the_sixty_cities_of_five_batches_are_complete():
     assert sizes == [5, 10, 15, 15, 15]
     for city in cities:
         assert {"currency", "latitude", "longitude", "country_name"} <= city.keys()
-    assert "belize" not in {c["city_id"] for c in cities}
+    assert not {"belize", "new-zealand"} & {c["city_id"] for c in cities}
 
 
 def test_the_new_batches_are_switched_off_until_their_release():
