@@ -16,11 +16,10 @@ A new project starts with one plan page in Notion, before any feature. This skil
 6. **Finish.** When the user says "confirmed", put the date at the top. Record the choices that are expensive to reverse as the first ADRs in the repo. Create feature pages one at a time, only when each feature starts.
 
 ## Rules
-- Feature pages are created by `feature-plan`, built by `feature-build` (which opens, checks and merges its own pull requests) and reviewed by `feature-review`. A plan must not promise more manual steps than that needs. Every production release stays behind the user's approval.
+- The agent merges its own pull requests, so do not plan more manual steps than that. Every production release stays behind the user's approval.
 - List the setup only the user can do once, for this project, in section 12: where it is done, and how to check it. Put it all first, so the agent can then work without waiting.
 - The Notion page is the only master. Edit it in place and never start a second version. A public repo can hold a short version: goal, features and status. Do not link the plan from `AGENTS.md` or from feature pages, because an agent may open it and spend tokens on it.
 - Nothing is built before "confirmed". A question or silence is not a confirmation.
-- The project must outlive any one agent. Keep context, tools, checks, access and lessons in the repo or in Notion, not inside one agent.
 - Never put secrets in Notion, chat or the repo. Say where to store them.
 - Do not write an assumption as a fact. Say what you checked and what you did not.
 - Answer a comment in its own thread, in about 6 lines or less. Do not resolve the user's threads unless they ask. The user resolves a thread when satisfied, and replies to keep it open. Resolving is not approval.
