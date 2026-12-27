@@ -16,10 +16,10 @@ Take the first row that fits, and load that skill if it is not this one.
 | Approved, and a build step is still ⬜, also a step of the user | `feature-build` |
 | Every build step ✅, or comments on the Review & Learning page, or "done" | `feature-review` |
 
-With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
+With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there for a plan, the Pre-plan and Implementation for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
 
 ## Start
-1. Read the Pre-plan, Questions & notes, the merged pull requests linked in the build steps, and their test results. Don't read the project plan to write the page.
+1. Read the Pre-plan, Implementation, Questions & notes, the merged pull requests linked in the build steps, and their test results. Don't read the project plan to write the page.
 2. Write in the Review & Learning subpage, which sits next to the Pre-plan under the same feature page. Open the feature page only to find that subpage.
 3. For a round of comments on a page that is already written, read only the Review page and its comments. Open the Pre-plan or a pull request only when a comment needs it.
 
@@ -41,7 +41,7 @@ Reference, read when needed:
 
 - **Files created or changed:** one table with File, Step, Purpose, Skill and GitHub link, sorted by step. Step is the subfeature and the step, such as "14.2, step 11". Purpose is one sentence: what the file does and why it matters. Skill names the area (DE data engineering, AE analytics engineering, AI AI engineering, SE software engineering) and two to four standard terms that the file really shows, such as "DE: data ingestion, idempotency, ACID writes". Do not list functions or paste code. Under the table, one closed toggle may hold up to six questions to ask when building this again with new data.
 - **Verification:** the evidence, one table with Check, Subfeature ("all" if it covers everything), Result with its link, and What it caught. Keep the real order of testing: tests during a step, full check, independent review, CI, real files in the sandbox, release, row count checks, the user's check by hand. Leave out a row that did not happen. Under it, one line on what was not tested.
-- **Different from the plan:** a short list. Leave the approved Pre-plan as it is. Update another plan only when a later step would be wrong without it.
+- **Different from the plan:** a short list. Leave the approved plan as it is. Update another plan only when a later step would be wrong without it.
 - **Lessons and next steps:** up to three one-line lessons, taken from "Claude's notes", then the next steps. Each next step says where it goes, as in the next section.
 
 Architecture and progress docs and decision records go in the pull requests with the code, not after the review. A problem found while writing the page is fixed in a small pull request: branch, test first, full check, and merge it yourself once CI is green and any needed review has no open finding.
@@ -70,10 +70,10 @@ The approved plan of a finished feature stays as it is.
 3. Stop, and tell the user to start a new thread in the project, or to run `/usage` and `/clear` in the terminal. The next feature starts with `feature-plan`, or with `feature-build` if its Pre-plan is already approved.
 
 ## Shared rules
-- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan, Questions & notes, and Review & Learning. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
+- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan (what the user reads and approves), Implementation (how it is built, with the ticks), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Pre-plan. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
 - **Questions & notes:** "Your questions" belongs to the user, so never edit or tick it, and do not answer it before the review. "Claude's notes" belongs to the agent: add lines with a targeted edit and never replace the page.
 - Reply in chat with one line and a link; anything long goes in Notion. Explain the problem, the cause and why an option was chosen, briefly and never invented, since this is article material.
-- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan is the only spec. The user's newest answer wins; if unclear, ask.
+- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan with its Implementation page, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
 - Never say something works without checking the merged diff and the test results. Link both.
 - Never use the user's admin login or a production login, never deploy to production, and never approve a release. Never put a secret in Notion or chat; say where to paste it.
 - Save tokens: plan on a stronger model such as Opus, build and review on Sonnet. A session is a project thread or a terminal session, and one session never both plans and builds. Use a subagent only for the review, a wide search or a long log, and no agent fleets, loops or extra worktrees unless the user asks.

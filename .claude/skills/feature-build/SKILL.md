@@ -16,13 +16,13 @@ Take the first row that fits, and load that skill if it is not this one.
 | Approved, and a build step is still ⬜, also a step of the user | `feature-build` |
 | Every build step ✅, or comments on the Review & Learning page, or "done" | `feature-review` |
 
-With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
+With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there for a plan, the Pre-plan and Implementation for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
 
 ## Start
-1. Open the Pre-plan from the link. Read this page, and "Claude's notes" on Questions & notes, which say what is waiting. Then build from them. Never open the project plan during the build.
-2. Look for the approval date in the top line. If this subfeature has none, stop and say so. The user can write "check F1.2" for another review round or "approve F1.2".
-3. Find the first ⬜ in the build steps, going through the subfeatures in order, and continue there. The ticks show what earlier sessions finished. If that step belongs to the user and they say it is done, check it first. This session builds that step's row in "Build order", and never starts a subfeature before the one above it is finished. If the last merged pull request is not ticked yet, tick it first.
-4. Check the plan against the real code and against "Expected from earlier features". If something differs, follow "When the plan and the code differ".
+1. From the link, read the Pre-plan (the decisions), Implementation (the steps), and "Claude's notes" on Questions & notes, which say what is waiting. If the Pre-plan names rows of the Metrics page, read that page too. Then build from them. Never open the project plan during the build.
+2. Look for the approval date in the top line of the Pre-plan. If this subfeature has none, stop and say so. The user can write "check F1.2" for another review round or "approve F1.2".
+3. Find the first ⬜ in the build steps on Implementation, going through the subfeatures in order, and continue there. The ticks show what earlier sessions finished. If that step belongs to the user and they say it is done, check it first. This session builds that step's row in "Build order", and never starts a subfeature before the one above it is finished. If the last merged pull request is not ticked yet, tick it first.
+4. Check the plan against the real code and against what "Facts for the build" expects. If something differs, follow "When the plan and the code differ".
 
 ## Build one pull request
 1. Take the next pull request of the plan, on its own branch, test first. Work out the files and tests yourself, since the plan does not list them.
@@ -31,7 +31,7 @@ With separate approvals, apply the table to the subfeature the user names, or el
 4. Put decision records and doc changes in the same pull request as the code.
 5. Verify as below, then merge as below.
 6. Before you tick, add up to three lines for this pull request to the table under "Claude's notes": subfeature, what happened, what we did, the lesson, and the pull request. The session closes later, and the review is written from these lines. Write nothing if nothing is worth remembering.
-7. After the merge, tick all steps of that pull request and add its link in one update, without reading the page again. In the approved Pre-plan, change only the ticks, the links, the change log, and what the user agreed to.
+7. After the merge, tick all steps of that pull request and add its link in one update, without reading the page again. On the approved pages, change only the ticks, the links, the change log on the Pre-plan, the status of a metric that is now released, and what the user agreed to.
 8. Go on to the next pull request of this session. Do not stop to report progress. At the end, hand over.
 
 **Questions during the build:** answer in chat, in a few lines, what the user needs for a step or asks you directly. What they write under "Your questions" is for the review: do not answer it, and do not remind them of it.
@@ -47,9 +47,9 @@ A long session pays for its old output on every turn, and the ticks, "Claude's n
 
 ## Verify before merge
 - During a step, run only the tests for the code you changed. Run the project's full check command once before you open the pull request. CI must be green. A repo without CI runs the full check in the session.
-- A change that produces data gets a data quality check in the sandbox: row counts, keys and nulls. Then check that the results are plausible: compare each business number with the range or comparison the plan expects, and read a few of the highest and lowest rows. Explain or fix a result outside it, and never widen the range just to pass. Run both checks on the real input the release will use, all of it when it is reachable. Test data does not show a blank row or a duplicate name in one source file.
+- A change that produces data gets a data quality check in the sandbox: row counts, keys and nulls. Then check that the results are plausible: compare each number with its range or comparison on the Metrics page, and read a few of the highest and lowest rows. Explain or fix a result outside it, and never widen the range just to pass. Run both checks on the real input the release will use, all of it when it is reachable. Test data does not show a blank row or a duplicate name in one source file.
 - When the real files are only on the user's computer, the file check the user runs there applies the same rules as the release: blank rows, repeated names, keys, missing columns, currency. A file that fails it never reaches a release.
-- **Independent review**, for a pull request that changes data logic, security or access, release or CI setup, or more than about 100 lines of code. Not for wording, docs or ticks. Start one read-only subagent on a mid-size model such as Sonnet. Give it only the diff and the plan's "Done when", "How it is tested" and business numbers. Ask for bugs, missed acceptance criteria, security or data risks, and any business number whose definition could mislead a reader, not style. Fix what is real and rerun the tests. One round, and a second only if a fix changed the design. This skill asking for it is the user's permission.
+- **Independent review**, for a pull request that changes data logic, security or access, release or CI setup, or more than about 100 lines of code. Not for wording, docs or ticks. Start one read-only subagent on a mid-size model such as Sonnet. Give it only the diff and the plan's "Done when", "How it is tested" and the metric definitions it touches. Ask for bugs, missed acceptance criteria, security or data risks, and any number whose definition could mislead a reader, not style. Fix what is real and rerun the tests. One round, and a second only if a fix changed the design. This skill asking for it is the user's permission.
 - The pull request has a "Verification" section: the commands and their results, the CI link, what the review found and how it was fixed, and what was not checked. "Done" without this evidence does not count.
 
 ## Merge
@@ -76,16 +76,16 @@ Some steps only the user can do: logins, permissions, secrets, uploads, approval
 
 ## When the plan and the code differ
 - **Small difference** (a name, a path, a detail that changes no decision): do what fits the code, add one change log line (date, what, why), and go on.
-- **Material difference** (scope, architecture, security, cost, production setup, or an agreed decision): stop. Update the Pre-plan in place, mark the changed text in color with "Updated (date)", add the change log line, and ask the user to review only the changed lines. Continue after the user agrees in chat. A change to project scope, stack or cost belongs on the project plan: tell the user, and leave it to a planning session.
+- **Material difference** (scope, architecture, security, cost, production setup, or an agreed decision): stop. Update the plan in place, mark the changed text in color with "Updated (date)", add the change log line, and ask the user to review only the changed lines. Continue after the user agrees in chat. A change to project scope, stack or cost belongs on the project plan: tell the user, and leave it to a planning session.
 
 ## Decision records (ADRs)
 Write one only when a decision affects several features or is expensive to reverse. Save it as `docs/decisions/ADR-NNN-title.md` in the feature's pull request, with Context, Decision, Alternatives and Consequences. When a decision changes, write a new ADR and mark the old one superseded. Notion keeps only an index of links.
 
 ## Shared rules
-- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan, Questions & notes, and Review & Learning. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
+- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan (what the user reads and approves), Implementation (how it is built, with the ticks), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Pre-plan. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
 - **Questions & notes:** "Your questions" belongs to the user, so never edit or tick it, and do not answer it before the review. "Claude's notes" belongs to the agent: add lines with a targeted edit and never replace the page.
 - Reply in chat with one line and a link; anything long goes in Notion. Explain the problem, the cause and why an option was chosen, briefly and never invented, since this is article material.
-- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan is the only spec. The user's newest answer wins; if unclear, ask.
+- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan with its Implementation page, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
 - Never say something works without checking the merged diff and the test results. Link both.
 - Never use the user's admin login or a production login, never deploy to production, and never approve a release. Never put a secret in Notion or chat; say where to paste it.
 - Save tokens: plan on a stronger model such as Opus, build and review on Sonnet. A session is a project thread or a terminal session, and one session never both plans and builds. Use a subagent only for the review, a wide search or a long log, and no agent fleets, loops or extra worktrees unless the user asks.
