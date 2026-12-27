@@ -1,116 +1,104 @@
+<img src="docs/images/trippilot.svg" alt="Rental listings and train stations from 60 cities go through raw, clean and ready layers to show how close each rental is to a train. An AI travel assistant comes next" width="100%">
+
 # TripPilot
 
-**An AI travel discovery and planning assistant built on a governed Databricks lakehouse.**
+**Where should you stay in a new city?** TripPilot brings rental listings and train stations from 60 cities into one tested data model on Databricks. The next step is an AI assistant that answers from those numbers and shows its sources.
 
-TripPilot helps a traveller find and compare Airbnb listings in a city, understand
-neighbourhoods through consistent metrics (supply, price, room-type mix), and — in later
-milestones — ask questions in natural language and get answers that cite where every number
-came from and say what cannot be verified.
+**Status (December 2026):** the data platform is built and running in production. The AI assistant is not built yet.
 
-TripPilot is not a booking platform, a live-availability service or a navigation tool.
-It is a personal learning project: the whole platform runs on **Databricks Free Edition**,
-built feature by feature with contracts, tests and CI in front.
+| In production | |
+| :--- | ---: |
+| Cities | 60 |
+| Rental listings | 1,022,865 |
+| Neighbourhoods | 3,682 |
+| Train, subway and tram stops | 16,964 |
+| Currencies | 19 |
+| Running cost | USD 0 (Databricks Free Edition) |
 
-## Status (2026-12)
+Counts are from the [release of 2026-12-25](https://github.com/Liao993/trippilot/actions/runs/51836148347), which loaded all 60 cities and passed its final checks in 28 minutes.
 
-Milestones M1–M6 are complete (features F02–F10.4): foundation, CI, source acquisition,
-Bronze, Silver and Gold layers. F11 (cleanup and local setup) is in progress. Current data:
-**Toronto, snapshot 2026-09-16**, from [Inside Airbnb](https://insideairbnb.com/).
+## What it can answer today
 
-* **Done:** environment separation (test/dev catalogs), CI gates, source files identified
-  by hash, 3 Bronze products, listings + neighbourhoods Silver with reason-coded
-  validation, and a dbt-built Gold layer with tests and documented columns.
-* **Next:** local setup, then an automatic pipeline, more cities, and an assistant that
-  cites its sources. See the [project plan](docs/project-plan.md).
+- **Prices:** what does a night cost in each neighbourhood, in the local currency?
+- **Location:** how far is a rental from the nearest train or tram, the main station and the airport?
+- **Choice:** which areas have the most rentals, and how many are entire homes?
+- **Trust:** how many listings have no price, or a position outside their stated neighbourhood?
 
-## Architecture
+## How it works
 
-```text
-Inside Airbnb (Toronto, 2026-09-16)
-  listings · neighbourhoods · geometry
-        │  downloaded by hand, never changed
-        ▼
-UC Volume raw/airbnb/<city>/<date>  ──►  bronze.load_log  (hash, status, row count)
-        ▼
-BRONZE (PySpark, one loader for all files)       ── source-faithful, row-quality tagged
-        ▼
-SILVER (PySpark, replaceWhere idempotent slices) ── typed contract, reason-coded
-        │                                           validation, geometry, location check
-        ▼
-dbt staging views ──► GOLD: dim_neighbourhood · fct_listing_snapshot
-                        agg_neighbourhood_profile · agg_city_profile
-        ▼
-Next: document retrieval · agent (planned)
+```mermaid
+flowchart LR
+    A[Inside Airbnb<br>listings, neighbourhoods] --> R[Raw files<br>never changed]
+    O[OpenStreetMap<br>stops, airports] --> R
+    R --> B[Bronze<br>as received]
+    B --> S[Silver<br>typed and checked]
+    S --> G[Gold<br>facts and summaries]
+    G --> D[Quality dashboard]
+    G -.-> N[Next: metrics,<br>app, AI assistant]
 ```
 
-Every layer is driven by YAML **contracts** in `contracts/` (validated in CI and at runtime)
-and every table row carries provenance back to the exact landed file. The catalog is a job setting:
-`trippilot_dev` is the sandbox, and only an approved release writes to `trippilot_prod`.
+1. **Collect.** A script downloads stations and airports from the OpenStreetMap API. Rental files are downloaded by hand, checked and zipped. Every source file is kept unchanged.
+2. **Load (Bronze, PySpark).** Rows are stored as received. A load log records each file, so an unchanged file is skipped.
+3. **Clean (Silver, PySpark).** Rules written in YAML contracts accept or reject each row. A rejected row is kept with its reason, never dropped in silence.
+4. **Model (Gold, dbt).** One fact table, one dimension and three summary tables: by neighbourhood, by city and by data quality.
+5. **Check.** Row counts are compared from Bronze to Gold. The run fails if a city lost or doubled rows.
 
-## Verified data state (Toronto, snapshot 2026-09-16)
+One Databricks job runs all of this. A city that fails does not stop the others.
 
-| Product | Rows | Result |
-|---|---:|---|
-| Bronze: listings | 22,050 | Passed |
-| Bronze: neighbourhoods (+ geometry) | 140 | Passed |
-| Silver: listings accepted / rejected | 22,050 / 0 | Passed (test + dev) |
-| Silver: neighbourhood reference | 140 (642.77 km² total) | Passed (test + dev) |
-| Silver: listing location check | 22,050, all INSIDE | Passed (test + dev) |
-| Gold: fct_listing_snapshot / dim_neighbourhood | 22,050 / 140 | 42/42 dbt tests pass |
-| Gold: agg_neighbourhood_profile / agg_city_profile | 140 / 1 | 42/42 dbt tests pass |
+## Tools
 
-The calendar and the two summary files were also loaded once, but nothing used them, so the
-pipeline no longer loads them. Their old tables stay in Databricks until F12.
+| Job | Tool |
+| :--- | :--- |
+| Platform and storage | Databricks, Delta Lake, Unity Catalog |
+| Loading and cleaning | Python, PySpark |
+| Modeling | dbt, SQL |
+| Data quality | YAML data contracts, dbt tests, pytest |
+| Deployment | Declarative Automation Bundles, GitHub Actions |
+| Monitoring | Databricks dashboard |
 
-City profile at this snapshot: median listing price 161.0 CAD, average review score 4.79,
-entire-home share 0.68, missing-price share 0.24 (kept with a warning, never filled).
+## Problems worth reading about
 
-## Repository layout
+- **The main station that was missing.** The first release with map data found no main station for Toronto: on the map, only a streetcar stop is called exactly "Union Station". Station names are now checked against the real files, and a missing station fails that city's load. [ADR-018](docs/decisions/ADR-018-stops-from-openstreetmap.md)
+- **Missing prices.** Some listings have no price. They are kept with a warning and left out of price figures, so no price is ever made up. [ADR-010](docs/decisions/ADR-010-no-silent-row-loss.md)
+- **Two neighbourhoods, one name.** Lisbon lists "Ventosa" twice, in two different municipalities, so a neighbourhood is identified by its group and its name. [ADR-017](docs/decisions/ADR-017-neighbourhood-is-group-and-name.md)
+- **Safe releases.** Development and production are separate catalogs. A merge shows what would change, then waits for my approval before it touches production. [ADR-015](docs/decisions/ADR-015-dev-and-prod-catalogs.md)
 
-| Path | What it holds |
-|---|---|
-| `config/project.yml` | Environments, schemas, city × dataset registry, run controls |
-| `contracts/` | Bronze/Silver/ops contracts (columns, quality rules, reason codes) |
-| `src/common/` | Environment resolver, manifests, run controls, table setup, city registry |
-| `src/airbnb/` | Acquisition, Bronze flow, Silver transforms, verification, geojson |
-| `src/quality/` | Contract loader and config validation (CI + runtime gate) |
-| `databricks.yml` | The pipeline job, from files to Gold |
-| `dbt/` | dbt project: staging views, Gold models, tests, docs (see `dbt/README.md`) |
-| `tests/` | pytest suite (Spark tests run locally; a few need Databricks-only functions) |
-| `docs/` | Architecture, decision records, progress |
-| `.github/workflows/lint-test.yml` | `just check`, pip-audit, Gitleaks |
+Every important choice has a short record in [docs/decisions](docs/decisions/).
 
-## Engineering practices
+## What comes next
 
-* **Contracts first:** every table's columns and quality rules are declared in YAML and
-  validated by CI, so schema drift fails a build instead of a pipeline.
-* **Immutable, hash-identified sources:** files land once with SHA-256 identities recorded
-  in `ops.source_file_manifest`; manifests are append-only history.
-* **Idempotent operations:** Bronze runs are guarded by run controls, Silver uses
-  `replaceWhere` slice writes, and dbt rebuilds verified byte-identical via checksums.
-* **Reason-coded quality:** Silver validation never silently drops rows — accepted and
-  rejected tables with coded reasons (e.g. `MISSING_PRICE` kept as a warning).
-* **Gated CI:** every PR runs ruff, the full pytest suite, config validation,
-  dependency and secret scanning, and `dbt parse` against the pinned adapter.
-* **Pinned tooling:** `dbt-databricks==1.13.1` (dbt Core 1.12.7); Python deps in
-  `requirements.txt` / `requirements-dbt.txt`.
+| Step | Status |
+| :--- | :--- |
+| Data platform for 60 cities, with transport distances | Live |
+| Metrics defined once, for the app and the assistant | Next |
+| First app, numbers only | Planned |
+| Travel guides, search and an AI assistant that cites its sources | Planned |
 
-## Documentation
+**Known limits:** distances are straight lines, not walking routes. Prices are a snapshot from September 2026, not live. The custom dbt tests in `dbt/tests` run in the development catalog, not yet in the production release.
 
-* [`docs/project-plan.md`](docs/project-plan.md) — goal, features and status
-* [`docs/architecture.md`](docs/architecture.md) — what is built today, and the index of decisions
-* [`docs/decisions/`](docs/decisions/) — one short record (ADR) per architecture decision
-* [`docs/progress.md`](docs/progress.md) — status of each feature and open items
-* `dbt/README.md` — the dbt project: layers, run path, evidence
+## Run the checks
 
-## Data and licence
+You need Python 3.11, Java 21 and [just](https://github.com/casey/just).
 
-Source data is from [Inside Airbnb](https://insideairbnb.com/) (Toronto, get the data
-listing, snapshot 2026-09-16), recorded in the manifest as **CC BY 4.0**. Project code is
-for learning and portfolio purposes.
+```bash
+just setup   # create the environment
+just check   # style, contracts, tests with local Spark, dbt parse
+```
+
+Loading data also needs your own Databricks workspace. See the [release runbook](docs/runbook-release.md).
+
+| Folder | What it holds |
+| :--- | :--- |
+| `src/` | Loading, cleaning and checks (PySpark) |
+| `dbt/` | Gold models and their tests |
+| `contracts/` | Columns and quality rules of each table |
+| `config/` | The city list and settings |
+| `docs/` | [Architecture](docs/architecture.md), [plan](docs/project-plan.md), [progress](docs/progress.md), decisions |
 
 ## Data credits
 
-Listings and neighbourhoods: [Inside Airbnb](https://insideairbnb.com). Stations and tram
-stops: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the
-Open Database Licence (ODbL).
+Listings and neighbourhoods: [Inside Airbnb](https://insideairbnb.com). Stations, tram
+stops and airports: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the
+Open Database Licence (ODbL). The data itself is not stored in this repo.
+
+This is a personal, non-commercial learning project. It is not a booking service.
