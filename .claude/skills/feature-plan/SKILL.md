@@ -16,7 +16,7 @@ Take the first row that fits, and load that skill if it is not this one.
 | Approved, and a build step is still ⬜, also a step of the user | `feature-build` |
 | Every build step ✅, or comments on the Review & Learning page, or "done" | `feature-review` |
 
-With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
+With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there for a plan, the Pre-plan and Implementation for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
 
 ## Start
 1. Every feature starts from a confirmed project plan in Notion. If there is none, stop and use the `project-plan` skill.
@@ -26,22 +26,38 @@ With separate approvals, apply the table to the subfeature the user names, or el
 ## Research, only when needed
 Only when the feature needs a tool or method that is new to the user and not chosen in the project plan: add a Research subpage, compare the options and recommend one.
 
-## Pre-plan
-Written by the planning agent, or by the building agent for a small feature. Sections in this order: Decisions for you, Goal (why, and two or three lines on what the user will learn), Scope (what is in, what is out, and the acceptance criteria that say when it is done), Facts the build needs, Design, Build order, one section per subfeature, How it is tested, Production, risks and cost, Change log.
+## Two pages: Pre-plan and Implementation
+Written by the planning agent, or by the building agent for a small feature. The **Pre-plan** is what the user reads and approves, in about ten minutes. The **Implementation** page is for the building agent, and holds the user's own steps. One approval covers both. Never write the same fact on both pages.
 
-Do not link to the project plan, because an agent may open it and spend tokens on it. Write the few facts the build needs in the Pre-plan itself. Do not add links to the other subpages. The plan is one page, without subpages per subfeature, so the user reviews one page. Set the page to full width and make every table as wide as the page, with narrow columns for ticks and numbers and wide ones for text, so the user can review without much scrolling.
+Because the user may not read Implementation before approving, anything on it that they would want to know first goes on the Pre-plan too, in one line: their own steps, the cost, the largest risk, and anything that is hard to undo.
 
-- **Approval** is one line at the top of the page: "Not approved yet", or "Approved" with the date, per subfeature if they are approved separately. There is no review section and no box to tick.
-- **Decisions for you** is a table: number, decision, recommendation with its reason, and the other option with what it would cost. There is no column for the user's answer: the user comments on a recommendation, the agent replies in that thread and updates the recommendation. Once it is agreed, it starts with "Agreed (date)". The decision cell starts with **Read this** when the choice sets what a number or label means to a reader, is hard to undo, costs money or touches security, and with **Safe to accept** otherwise, so the user knows where to spend attention. Ask each decision only here, and never repeat it as a step. If the feature takes in outside data, read the source's terms first (licence, scripts, limits), then ask here how the data arrives (script or by hand) and whether it is loaded once or refreshed.
-- **Facts the build needs** includes "Expected from earlier features" when the plan is written before those features are built. It also defines every **business number** the feature produces, shows or ranks by, in plain words: what it means, what one row is (the grain), the unit or currency, the date it refers to, what is missing from it, and the range or comparison that would look right.
-- **Design** says which decisions need an ADR: only those that affect several features or are expensive to reverse. The build writes them.
-- **Build order** is the overview, one table with a row per session: Session, Subfeature, Steps, What it delivers, Ends when. Subfeatures are built one after the other: 15.1 is finished, released and checked before 15.2 starts, so each one can be reviewed and undone on its own. One session builds one subfeature. If the user has a step in the middle that will probably take more than an hour, such as a download, the session ends there and the next one builds the rest.
+Set both pages to full width and make every table as wide as the page, with narrow columns for ticks and numbers and wide ones for text. Do not link to the project plan, because an agent may open it and spend tokens on it.
+
+### Pre-plan
+Sections in this order:
+- **Approval**, one line at the top: "Not approved yet", or "Approved" with the date, per subfeature if they are approved separately. There is no review section and no box to tick.
+- **Goal:** why we build this, two or three lines on what the user will learn, a small table of the subfeatures (what each delivers, and what works after it), then one line each for the user's part, the cost and the largest risk. No scope section.
+- **Decisions**, two tables:
+  - **For you:** number, decision, recommendation with its reason, and the other option with what it would cost. The decision cell starts with **Read this** when the choice sets what a number or label means to a reader, is hard to undo, costs money or touches security, and with **Safe to accept** otherwise. A "Read this" decision also says in one sentence why it matters, so the user does not have to ask. There is no column for the user's answer: the user comments, the agent replies in that thread and updates the recommendation. Once agreed, it starts with "Agreed (date)". Ask each decision only here. If the feature takes in outside data, read the source's terms first (licence, scripts, limits), then ask how the data arrives (script or by hand) and whether it is loaded once or refreshed.
+  - **Design choices I made:** the technical choices the user need not decide, with the other option, why, and whether it needs an ADR (only when it affects several features or is expensive to reverse; the build writes it). Do not repeat a decision from the first table.
+- **What I tested before planning**, only when a decision rests on it: the question, the small throwaway test, the result, and what is still unproven. It fits any kind of feature: a data model, an API, a library, a download. Test in the sandbox on data that is already there, and delete the test afterwards. It shows that an approach can work, not that the feature works.
+- **Metrics**, only when the feature adds or changes a number: one line that names the rows of the Metrics page.
+- **Change log.**
+
+### Metrics page
+One page per project, next to the project plan, never one per feature. It has a row for every number the project shows or ranks by: plain meaning, the way from the source field through each layer to the metric, the grain, unit and date, what is missing or could mislead, and the range or comparison that would look right. Write the range before seeing the result. A number that is not built yet is marked "Planned (F1.2)", and the build changes that to "Live" after the release. The agent drafts a definition and the user owns it: ask the user to challenge the grain, the rows left out and the wording. A changed definition is a decision, so it goes in "For you".
+
+### Implementation
+Sections in this order:
+- **Done when:** the acceptance criteria, and one line on what is left out.
+- **Facts for the build:** only what the building agent cannot find in the repo or on the other two pages, such as source rules, fixed values and known traps. When the plan is written before an earlier feature is built, list here what it expects from that feature. Leave the section out when it is empty.
+- **Build order:** one table with a row per session: Session, Subfeature, Steps, What it delivers, Ends when. Subfeatures are built one after the other: 15.1 is finished, released and checked before 15.2 starts, so each one can be reviewed and undone on its own. One session builds one subfeature. If the user has a step in the middle that will probably take more than an hour, such as a download, the session ends there and the next one builds the rest.
 - **One section per subfeature**, a toggle heading such as "15.1 Name", in build order. A feature without subfeatures has one such section. Each section holds three things:
   - **Pull requests:** a small table with PR, Steps, What it delivers, Checked by. One to three small pull requests per subfeature. If it needs more, split the subfeature in the plan. Put steps together when they only make sense when reviewed and tested together.
   - **Build steps:** one table for the agent and the user, with the columns Done (⬜ or ✅), # (continuous numbers over the whole feature), Step, What we do, Who, Where. No file list.
   - **Your actions:** how the user does their rows of that table. See the next section.
-- **How it is tested** is a short table with only what is special for this feature. A feature that produces data says how the results are compared with the expected range of each business number.
-- **Production, risks and cost** is one short table: what can fail, how we notice, how we undo it, and what it costs. Two to five rows. Fit it to the project: bad input is caught before the release, a one-time load needs a run summary and a failure message but no monitoring system, and a way back is tried once in the sandbox before the plan relies on it. Say what you left out and when it would be worth adding.
+- **How it is tested:** a short table with only what is special for this feature. A feature that produces data says how the results are compared with the ranges on the Metrics page.
+- **Production and risks:** one short table with two to five rows: what can fail, how we notice, how we undo it. Fit it to the project: bad input is caught before the release, a one-time load needs a run summary and a failure message but no monitoring system, and a way back is tried once in the sandbox before the plan relies on it. Say what you left out and when it would be worth adding.
 
 ## Your actions
 Some steps only the user can do: logins, permissions, secrets, uploads and approvals. They are rows in the build steps table with the user under Who. "Your actions" in the same subfeature explains each one under the same number, so the user can work from it alone.
@@ -60,20 +76,21 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 - Do not resolve the user's threads unless they ask. The user resolves a thread when satisfied, and replies to keep it open. Resolving is not approval.
 - Edit pages in place; never create a new page per change.
 - Update the decision table too, not only the sections. Repeat rounds until the plan is final. Do not only answer: say what you would improve in the plan and why, and disagree when you have a reason. The user replies only to disagree or to ask more.
+- The user need not sort their comments. One that could change the plan gets a full answer and an update. One that asks to learn ("why do we do this?", "how does this work?") gets two or three lines and never holds up the approval; for more depth the user writes it under "Your questions", and the review answers it with the real code and numbers. An idea for the workflow waits for the round after the review.
 - Highlight the changed text in color, mark it "Updated (date)", and add one line to the change log at the bottom of the Pre-plan: date, what, why. The change log holds only changes to the plan, one line each. There is one per feature and no version numbers, because Notion keeps the page history.
 - Changes to project scope, stack or cost go on the project plan. Everything else stays on the feature's pages.
 
 ## Approval, and what comes next
-1. Before asking for approval, check the whole page for conflicts.
+1. Before asking for approval, check both pages for conflicts.
 2. The user approves in chat, for example "approve F1.2". A question, silence or a resolved comment is not approval.
 3. Then make the final version without another round: take in the comments that are still open, mark the open recommendations as agreed, remove the highlights, and write the date in the top line. Ask first only if an open comment would change the scope, the cost or a decision.
 4. Stop. Do not start the build in this session. In a Claude project, ask the coordinator to start the build thread with the link to the feature page, once the user says to start. In a terminal, print: "Approved. Start a new session in the repo folder and paste this link:". That session uses `feature-build`.
 
 ## Shared rules
-- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan, Questions & notes, and Review & Learning. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
+- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan (what the user reads and approves), Implementation (how it is built, with the ticks), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Pre-plan. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
 - **Questions & notes:** "Your questions" belongs to the user, so never edit or tick it, and do not answer it before the review. "Claude's notes" belongs to the agent: add lines with a targeted edit and never replace the page.
 - Reply in chat with one line and a link; anything long goes in Notion. Explain the problem, the cause and why an option was chosen, briefly and never invented, since this is article material.
-- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan is the only spec. The user's newest answer wins; if unclear, ask.
+- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan with its Implementation page, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
 - Never say something works without checking the merged diff and the test results. Link both.
 - Never use the user's admin login or a production login, never deploy to production, and never approve a release. Never put a secret in Notion or chat; say where to paste it.
 - Save tokens: plan on a stronger model such as Opus, build and review on Sonnet. A session is a project thread or a terminal session, and one session never both plans and builds. Use a subagent only for the review, a wide search or a long log, and no agent fleets, loops or extra worktrees unless the user asks.
