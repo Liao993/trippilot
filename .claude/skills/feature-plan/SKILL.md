@@ -1,22 +1,22 @@
 ---
 name: "feature-plan"
-description: "Plan one feature in Notion before any code: research and Pre-plan. Use when starting a feature, writing or changing its Pre-plan, answering comments on the plan (\"check F1.2\"), recording an approval (\"approve F1.2\"), or changing this workflow. To build an approved plan, use feature-build. For a whole project, use project-plan."
+description: "Plan one feature in Notion before any code: research and Feature plan. Use when starting a feature, writing or changing its Feature plan, answering comments on the plan (\"check F1.2\"), recording an approval (\"approve F1.2\"), or changing this workflow. To build an approved plan, use feature-build. For a whole project, use project-plan."
 ---
 
 # Feature plan
 
-First of three skills for one feature: **`feature-plan`**, then `feature-build`, then `feature-review`. This one ends when the user approves the Pre-plan in chat. It never writes code. It usually runs in the planning agent's chat, not in the repo.
+First of three skills for one feature: **`feature-plan`**, then `feature-build`, then `feature-review`. This one ends when the user approves the Feature plan in chat. It never writes code. It usually runs in the planning agent's chat, not in the repo.
 
 ## Which skill now
 Take the first row that fits, and load that skill if it is not this one.
 
 | State of the feature | Skill |
 | --- | --- |
-| No Pre-plan, no approval in its top line, or comments or approval on the plan | `feature-plan` |
+| No Feature plan, no approval in its top line, or comments or approval on the plan | `feature-plan` |
 | Approved, and a build step is still ⬜, also a step of the user | `feature-build` |
 | Every build step ✅, or comments on the Review & Learning page, or "done" | `feature-review` |
 
-With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Pre-plan before that. The user pastes one link, usually the feature page; open the Pre-plan from there for a plan, the Pre-plan and Implementation for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
+With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Feature plan before that. The user pastes one link, usually the feature page; open the Feature plan from there for a plan, the Feature plan and Implementation for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
 
 ## Start
 1. Every feature starts from a confirmed project plan in Notion. If there is none, stop and use the `project-plan` skill.
@@ -26,14 +26,14 @@ With separate approvals, apply the table to the subfeature the user names, or el
 ## Research, only when needed
 Only when the feature needs a tool or method that is new to the user and not chosen in the project plan: add a Research subpage, compare the options and recommend one.
 
-## Two pages: Pre-plan and Implementation
-Written by the planning agent, or by the building agent for a small feature. The **Pre-plan** is what the user reads and approves, in about ten minutes. The **Implementation** page is for the building agent, and holds the user's own steps. One approval covers both. Never write the same fact on both pages.
+## Two pages: Feature plan and Implementation
+Written by the planning agent, or by the building agent for a small feature. The **Feature plan** is what the user reads and approves, in about ten minutes. The **Implementation** page is for the building agent, and holds the user's own steps. One approval covers both. Never write the same fact on both pages.
 
-Because the user may not read Implementation before approving, anything on it that they would want to know first goes on the Pre-plan too, in one line: their own steps, the cost, the largest risk, and anything that is hard to undo.
+Because the user may not read Implementation before approving, anything on it that they would want to know first goes on the Feature plan too, in one line: their own steps, the cost, the largest risk, and anything that is hard to undo.
 
 Set both pages to full width and make every table as wide as the page, with narrow columns for ticks and numbers and wide ones for text. Do not link to the project plan, because an agent may open it and spend tokens on it.
 
-### Pre-plan
+### Feature plan
 Sections in this order:
 - **Approval**, one line at the top: "Not approved yet", or "Approved" with the date, per subfeature if they are approved separately. There is no review section and no box to tick.
 - **Goal:** why we build this, two or three lines on what the user will learn, a small table of the subfeatures (what each delivers, and what works after it), then one line each for the user's part, the cost and the largest risk. No scope section.
@@ -77,7 +77,7 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 - Edit pages in place; never create a new page per change. While a comment is open, change its text with a targeted edit after you replied, because replacing the page or the table row removes the thread from view.
 - Update the decision table too, not only the sections. Repeat rounds until the plan is final. Do not only answer: say what you would improve in the plan and why, and disagree when you have a reason. The user replies only to disagree or to ask more.
 - The user need not sort their comments. One that could change the plan gets a full answer and an update. One that asks to learn ("why do we do this?", "how does this work?") gets two or three lines and never holds up the approval; for more depth the user writes it under "Your questions", and the review answers it with the real code and numbers. An idea for the workflow waits for the round after the review.
-- Highlight the changed text in color, mark it "Updated (date)", and add one line to the change log at the bottom of the Pre-plan: date, what, why. The change log holds only changes to the plan, one line each. There is one per feature and no version numbers, because Notion keeps the page history.
+- Highlight the changed text in color, mark it "Updated (date)", and add one line to the change log at the bottom of the Feature plan: date, what, why. The change log holds only changes to the plan, one line each. There is one per feature and no version numbers, because Notion keeps the page history.
 - Changes to project scope, stack or cost go on the project plan. Everything else stays on the feature's pages.
 
 ## Approval, and what comes next
@@ -87,10 +87,10 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 4. Stop. Do not start the build in this session. In a Claude project, ask the coordinator to start the build thread with the link to the feature page, once the user says to start. In a terminal, print: "Approved. Start a new session in the repo folder and paste this link:". That session uses `feature-build`.
 
 ## Shared rules
-- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Pre-plan (what the user reads and approves), Implementation (how it is built, with the ticks), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Pre-plan. The status is only in the top line of the Pre-plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
+- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Feature plan (what the user reads and approves), Implementation (how it is built, with the ticks), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Feature plan. The status is only in the top line of the Feature plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
 - **Questions & notes:** "Your questions" belongs to the user, so never edit or tick it, and do not answer it before the review. "Claude's notes" belongs to the agent: add lines with a targeted edit and never replace the page.
 - Reply in chat with one line and a link; anything long goes in Notion. Explain the problem, the cause and why an option was chosen, briefly and never invented, since this is article material.
-- Never build before approval, and never write an approval the user did not give in chat. The approved Pre-plan with its Implementation page, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
+- Never build before approval, and never write an approval the user did not give in chat. The approved Feature plan with its Implementation page, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
 - Never say something works without checking the merged diff and the test results. Link both.
 - Never use the user's admin login or a production login, never deploy to production, and never approve a release. Never put a secret in Notion or chat; say where to paste it.
 - Save tokens: plan on a stronger model such as Opus, build and review on Sonnet. A session is a project thread or a terminal session, and one session never both plans and builds. Use a subagent only for the review, a wide search or a long log, and no agent fleets, loops or extra worktrees unless the user asks.

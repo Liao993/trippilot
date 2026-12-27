@@ -79,7 +79,7 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 
 | Layer | Question it answers | In this project |
 | --- | --- | --- |
-| Context | How does a new agent learn the project? | This plan and the Pre-plans in Notion. `AGENTS.md`, `docs/architecture.md` and `docs/decisions/` in the repo |
+| Context | How does a new agent learn the project? | This plan and the Feature plans in Notion. `AGENTS.md`, `docs/architecture.md` and `docs/decisions/` in the repo |
 | Tools | Which commands does every agent use? | *Command line tools with fixed versions, and one name for each task, for example `just check`* |
 | Verification | How do we know a change is good? | *Style checks, tests, CI on every pull request* |
 | Runtime | Where does the agent run, and as whom? | *Local or cloud, which account, which sandbox* |
@@ -123,7 +123,7 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 
 ## 9. Features in detail
 
-*A few lines each. The Pre-plan adds the rest when the feature starts.*
+*A few lines each. The Feature plan adds the rest when the feature starts.*
 
 ### F01 [Name]
 

@@ -3,8 +3,8 @@
 A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built by its owner as a public portfolio project.
 
 ## Workflow
-- Features go through three skills, which hold the full rules: `feature-plan` until the owner approves the Pre-plan, `feature-build` (one session per subfeature), then `feature-review`. A message that is only a link to a feature page or Pre-plan means `feature-build`.
-- Build only from a Pre-plan the owner approved in chat, and never write an approval the owner did not give. Do not open the project plan during a build.
+- Features go through three skills, which hold the full rules: `feature-plan` until the owner approves the Feature plan, `feature-build` (one session per subfeature), then `feature-review`. A message that is only a link to a feature page or Feature plan means `feature-build`.
+- Build only from a Feature plan the owner approved in chat, and never write an approval the owner did not give. Do not open the project plan during a build.
 - Every change goes on a new branch, tests first, with a pull request. Run only the tests for the changed code, and `just check` once before the pull request. Merge it yourself when CI is green and any needed review has no open finding, unless that would release unfinished work.
 - Never deploy to production, never use the owner's admin login or a production login, never approve a release (also not through the GitHub API) and never change a release environment.
 - Never ask for a secret in chat, and never write one in Notion or in code.
