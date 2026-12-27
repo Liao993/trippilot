@@ -15,7 +15,7 @@
 | Currencies | 19 |
 | Running cost | USD 0 (Databricks Free Edition) |
 
-Counts are from the [release of 2026-12-25](https://github.com/Liao993/trippilot/actions/runs/51836148347), which loaded all 60 cities and passed its final checks in 28 minutes.
+Counts are from the [release of 2026-12-25](https://github.com/Liao993/trippilot/actions/runs/51836148347), which checked all 60 cities from Bronze to Gold in 28 minutes.
 
 ## What it can answer today
 
