@@ -61,12 +61,13 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 - Edit pages in place; never create a new page per change.
 - Update the decision table too, not only the sections. Repeat rounds until the plan is final. Do not only answer: say what you would improve in the plan and why, and disagree when you have a reason. The user replies only to disagree or to ask more.
 - Highlight the changed text in color, mark it "Updated (date)", and add one line to the change log at the bottom of the Pre-plan: date, what, why. The change log holds only changes to the plan, one line each. There is one per feature and no version numbers, because Notion keeps the page history.
+- In the same round, before the user can resolve a comment, keep what it taught: if it changed or really tested a decision, add a line under "Claude's notes", marked "Plan" (what was asked, what was chosen, why). At most three per feature; a comment that says "keep" is always one. Do not wait for approval.
 - Changes to project scope, stack or cost go on the project plan. Everything else stays on the feature's pages.
 
 ## Approval, and what comes next
 1. Before asking for approval, check the whole page for conflicts.
 2. The user approves in chat, for example "approve F1.2". A question, silence or a resolved comment is not approval.
-3. Then make the final version without another round: take in the comments that are still open, mark the open recommendations as agreed, remove the highlights, and write the date in the top line. Ask first only if an open comment would change the scope, the cost or a decision. Then keep what the user's comments taught: add up to three lines under "Claude's notes", marked "Plan", for the comments that changed or really tested a decision (what was asked, what was chosen, why). A comment that says "keep" is always one of them. Write nothing if none did.
+3. Then make the final version without another round: take in the comments that are still open, mark the open recommendations as agreed, remove the highlights, and write the date in the top line. Ask first only if an open comment would change the scope, the cost or a decision.
 4. Stop. Do not start the build in this session. In a Claude project, ask the coordinator to start the build thread with the link to the feature page, once the user says to start. In a terminal, print: "Approved. Start a new session in the repo folder and paste this link:". That session uses `feature-build`.
 
 ## Shared rules
