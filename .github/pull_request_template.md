@@ -12,5 +12,5 @@ What was run and what it showed: tests, CI, data checks in the sandbox, review f
 
 ## Checks
 - [ ] Tests added or updated, and all checks pass
-- [ ] Matches the approved Pre-plan, or the differences are listed above
+- [ ] Matches the approved Feature plan, or the differences are listed above
 - [ ] No secrets in the code
