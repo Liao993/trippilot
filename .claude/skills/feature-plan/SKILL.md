@@ -61,7 +61,6 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 - Edit pages in place; never create a new page per change.
 - Update the decision table too, not only the sections. Repeat rounds until the plan is final. Do not only answer: say what you would improve in the plan and why, and disagree when you have a reason. The user replies only to disagree or to ask more.
 - Highlight the changed text in color, mark it "Updated (date)", and add one line to the change log at the bottom of the Pre-plan: date, what, why. The change log holds only changes to the plan, one line each. There is one per feature and no version numbers, because Notion keeps the page history.
-- In the same round, before the user can resolve a comment, keep what it taught: if it changed or really tested a decision, add a line under "Claude's notes", marked "Plan" (what was asked, what was chosen, why). At most three per feature; a comment that says "keep" is always one. Do not wait for approval.
 - Changes to project scope, stack or cost go on the project plan. Everything else stays on the feature's pages.
 
 ## Approval, and what comes next
