@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** F12, the automatic data pipeline, is done. Toronto and Vancouver are in production.
-**Next:** F14, 30 more cities and transport data, is being built.
+**Now:** F14, 30 more cities and transport data, is built and in review. 60 cities are in production.
+**Next:** F15, Gold update and semantic layer.
 **Blocked:** nothing.
 
 What exists and why: [architecture.md](architecture.md). Row counts are in the [README](../README.md).
