@@ -1,0 +1,11 @@
+# F15.2: the metric view's descriptions live in its own YAML (the model file),
+# which is what a model and a person read in Unity Catalog. Its numbers are
+# checked against the Gold tables by tests/gold_metrics_match.sql.
+
+version: 2
+
+models:
+  - name: listing_metrics
+    description: >-
+      Unity Catalog metric view over fct_listing_snapshot: one definition of each
+      number, and the filters a person may use.

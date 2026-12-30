@@ -29,7 +29,7 @@ models:
       - name: currency
         description: "Currency in the city settings"
       - name: currency_match
-        description: "Does the currency named in the file match the settings: yes, no or unknown"
+        description: "Does the currency named in the file (its code, or else its symbol) match the settings: yes, no or unknown"
         tests:
           - not_null
       - name: inside_location_share

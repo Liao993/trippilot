@@ -105,3 +105,23 @@ unit_tests:
         - {listing_id: "3", has_parking: true, has_free_parking: true, smoking_allowed: true}
         - {listing_id: "4", has_parking: false, has_free_parking: false, smoking_allowed: false}
         - {listing_id: "5", has_parking: true, has_free_parking: true, smoking_allowed: false}
+
+  - name: stg_currency_from_the_symbol
+    description: without a currency code in the file, the symbol before the price names it
+    model: stg_silver__listings
+    given:
+      - input: source('silver', 'airbnb_listings_silver_validated')
+        rows:
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "1", price_quote_raw: '{"currency": null, "price_string": "Kč 5,740.25"}'}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "2", price_quote_raw: '{"currency": null, "price_string": "฿35,138.00"}'}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "3", price_quote_raw: '{"currency": "USD", "price_string": "$10.00"}'}
+      - input: source('bronze', 'load_log')
+        rows:
+          - {city: a, snapshot_date: "2026-09-01", dataset: ready, status: success}
+      - input: ref('stg_silver__neighbourhoods')
+        rows: []
+    expect:
+      rows:
+        - {listing_id: "1", currency_in_file: CZK}
+        - {listing_id: "2", currency_in_file: THB}
+        - {listing_id: "3", currency_in_file: USD}
