@@ -1,7 +1,7 @@
 # TripPilot dbt project (F10)
 
 Builds TripPilot's Gold layer from validated Silver with dbt Core:
-staging views over the Silver products, then the four Gold models,
+staging views over the Silver products, then the Gold models,
 each under built-in and singular tests. No dbt packages are used.
 
 ## Layers (staging -> gold)
@@ -16,14 +16,18 @@ each under built-in and singular tests. No dbt packages are used.
   `staging` (dbt's default would produce `gold_staging`).
 - **Gold** (`models/gold/`, materialized as tables, schema `gold` in
   the target's catalog): `dim_neighbourhood` (official neighbourhood
-  list), `fct_listing_snapshot` (one row per validated listing per
+  list), `dim_city`, `dim_airport`, `fct_listing_snapshot` (one row per validated listing per
   snapshot), `agg_neighbourhood_profile` and `agg_city_profile`
   (supply and price profiles per grain).
 - `models/staging/sources.yml` resolves the Silver tables in the
   active target's catalog (`{{ target.catalog }}`, never hard-coded),
   so the same project builds into dev or prod.
 - `tests/` holds the singular tests (reconciliation, share bounds,
-  area positivity, price nullability, composite-key uniqueness).
+  area positivity, price nullability, price in CAD, composite-key uniqueness).
+
+- `seeds/exchange_rates.csv` holds one rate per currency, from the
+  [US Treasury](https://fiscaldata.treasury.gov/datasets/treasury-reporting-rates-exchange/treasury-reporting-rates-of-exchange)
+  (record date 2026-09-30). A new quarter of city data adds new rows.
 
 ## How to run
 
@@ -55,7 +59,8 @@ Unity Catalog as table and column comments - visible with
 `DESCRIBE TABLE EXTENDED` and available to any tool that queries
 Gold. The descriptions state the project's truthfulness rules:
 prices are observed nightly listed amounts in the city's currency
-(Toronto: CAD) at the snapshot date with no FX conversion; listings
+at the snapshot date, with `price_cad` as an approximate conversion at one
+fixed rate; price measures count only quotes under 28 nights; listings
 without a published price keep `price` null and are excluded from
 price measures, never filled; `location_status` is a geometry
 warning, not a correction of the stated neighbourhood.

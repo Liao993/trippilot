@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: dim_airport
+    description: >-
+      One row per airport a traveller arrives at, per city. Positions are
+      from OpenStreetMap. (c) OpenStreetMap contributors, ODbL. Listing
+      distances are measured to the main airport only; for Hawaii and
+      Tasmania, which are whole regions, one airport cannot stand for all.
+    columns:
+      - name: city_id
+        description: the city the airport serves
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_city')
+                field: city_id
+      - name: iata_code
+        description: airport code, for example YYZ
+        tests:
+          - not_null
+      - name: airport_name
+        description: name in OpenStreetMap
+      - name: latitude
+        description: position of the airport
+      - name: longitude
+        description: position of the airport
+      - name: is_main_airport
+        description: true for the city's main airport, the one listing distances use
+        tests:
+          - not_null

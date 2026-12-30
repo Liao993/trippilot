@@ -40,7 +40,7 @@ flowchart LR
 1. **Collect.** A script downloads stations and airports from the OpenStreetMap API. Rental files are downloaded by hand, checked and zipped. Every source file is kept unchanged.
 2. **Load (Bronze, PySpark).** Rows are stored as received. A load log records each file, so an unchanged file is skipped.
 3. **Clean (Silver, PySpark).** Rules written in YAML contracts accept or reject each row. A rejected row is kept with its reason, never dropped in silence.
-4. **Model (Gold, dbt).** One fact table, one dimension and three summary tables: by neighbourhood, by city and by data quality.
+4. **Model (Gold, dbt).** One fact table, dimensions for neighbourhoods, cities and airports, and three summary tables: by neighbourhood, by city and by data quality.
 5. **Check.** Row counts are compared from Bronze to Gold. The run fails if a city lost or doubled rows.
 
 One Databricks job runs all of this. A city that fails does not stop the others.

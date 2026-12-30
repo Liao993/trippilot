@@ -43,6 +43,28 @@ select
     host_is_superhost,
     calculated_host_listings_count,
     validation_warning_reasons,
+    price_quote_checkin_date,
+    price_quote_checkout_date,
+    has_kitchen,
+    has_hair_dryer,
+    pets_allowed,
+    has_wifi,
+    has_laundry,
+    has_outdoor_space,
+    -- Read item by item from the amenities list only, so "Park view" is not
+    -- parking and "Smoke alarm" is not smoking (F15.1). False: not mentioned.
+    coalesce(exists(
+        from_json(amenities, 'array<string>'),
+        x -> lower(x) rlike 'parking|garage|carport'
+    ), false) as has_parking,
+    coalesce(exists(
+        from_json(amenities, 'array<string>'),
+        x -> lower(x) rlike '^free .*(parking|garage|carport)'
+    ), false) as has_free_parking,
+    coalesce(exists(
+        from_json(amenities, 'array<string>'),
+        x -> lower(x) = 'smoking allowed'
+    ), false) as smoking_allowed,
     -- Null when the file names no currency in its price details.
     nullif(
         regexp_extract(price_quote_raw, '"currency": *"([A-Z]{3})"', 1), ''

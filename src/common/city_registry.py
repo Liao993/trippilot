@@ -101,6 +101,24 @@ def get_stops_cities(registry: Any) -> list[str]:
     ]
 
 
+def city_rows(registry: Any) -> list[dict[str, str]]:
+    """What Gold shows about each city (dim_city, F15.1).
+
+    Every registered city, also a disabled one: its loaded rows stay in Gold.
+    """
+    return [
+        {
+            "city_id": entry["city_id"],
+            "city_name": entry["display_name"],
+            "country_code": entry["country_code"],
+            "country_name": entry["country_name"],
+            "region": entry["region"],
+            "currency": entry["currency"],
+        }
+        for entry in registry["cities"]
+    ]
+
+
 def find_registry_problems(registry: Any) -> list[str]:
     """Return every structural problem of a parsed city registry.
 

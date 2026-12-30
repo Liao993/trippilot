@@ -70,3 +70,38 @@ models:
           - not_null
       - name: neighbourhood_key
         description: "concat_ws('|', city_id, lower(trim(neighbourhood_cleansed))) - the F10.2 stable key; null when the cleansed name is missing or blank"
+      - name: price_quote_checkin_date
+        description: first night of the stay the price was quoted for
+      - name: price_quote_checkout_date
+        description: check-out date of that stay
+      - name: has_parking
+        description: an amenity item names parking, a garage or a carport, free or paid; false means not mentioned
+      - name: has_free_parking
+        description: an amenity item names free parking (also street parking), a free garage or carport; false means not mentioned
+      - name: smoking_allowed
+        description: the amenities list has Smoking allowed; false means not mentioned
+
+unit_tests:
+  - name: stg_parking_and_smoking_from_amenity_items
+    description: a smoke alarm is not smoking, a park view is not parking, paid parking is not free parking
+    model: stg_silver__listings
+    given:
+      - input: source('silver', 'airbnb_listings_silver_validated')
+        rows:
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "1", amenities: '["Smoke alarm", "Park view"]'}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "2", amenities: '["Paid parking on premises", "Free wifi"]'}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "3", amenities: '["Free street parking", "Smoking allowed"]'}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "4"}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "5", amenities: '["Free residential garage on premises"]'}
+      - input: source('bronze', 'load_log')
+        rows:
+          - {city: a, snapshot_date: "2026-09-01", dataset: ready, status: success}
+      - input: ref('stg_silver__neighbourhoods')
+        rows: []
+    expect:
+      rows:
+        - {listing_id: "1", has_parking: false, has_free_parking: false, smoking_allowed: false}
+        - {listing_id: "2", has_parking: true, has_free_parking: false, smoking_allowed: false}
+        - {listing_id: "3", has_parking: true, has_free_parking: true, smoking_allowed: true}
+        - {listing_id: "4", has_parking: false, has_free_parking: false, smoking_allowed: false}
+        - {listing_id: "5", has_parking: true, has_free_parking: true, smoking_allowed: false}

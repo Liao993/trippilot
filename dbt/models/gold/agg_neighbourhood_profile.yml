@@ -14,8 +14,8 @@ models:
       neighbourhood_key). Built from the official list
       (dim_neighbourhood), so neighbourhoods with no listings appear
       with listing_count 0 and 0 shares rather than disappearing.
-      Price measures are computed over listings that published a price
-      only, in the city's currency (Toronto: CAD), observed at the
+      Price measures are computed only over prices quoted for stays
+      under 28 nights, in the city's currency, observed at the
       snapshot date - never filled when no priced listing exists. All
       *_share columns are fractions between 0 and 1.
     columns:
@@ -40,11 +40,13 @@ models:
       - name: listing_count
         description: number of validated listings in the neighbourhood for this snapshot; 0 for a neighbourhood with no listings
       - name: priced_listing_count
-        description: number of those listings that published a price; the denominator of the neighbourhood's price measures
+        description: number of those listings that published a price, for any length of stay
+      - name: short_stay_price_listing_count
+        description: listings with a price quoted for a stay under 28 nights; the denominator of median_price and avg_price
       - name: median_price
-        description: median nightly price in the city's currency (toronto = CAD) over the neighbourhood's priced listings only; null when none published a price - never filled
+        description: median nightly price in the city's currency over the listings with a price quoted for a stay under 28 nights; null when there is none - never filled
       - name: avg_price
-        description: mean nightly price in the city's currency (toronto = CAD) over the neighbourhood's priced listings only; null when none published a price - never filled
+        description: mean nightly price in the city's currency over the listings with a price quoted for a stay under 28 nights; null when there is none - never filled
       - name: entire_home_share
         description: fraction of the neighbourhood's listings that are entire homes (room_type 'Entire home/apt'); 0-1, and 0 when the neighbourhood has no listings
       - name: private_room_share
@@ -58,4 +60,4 @@ models:
       - name: outside_stated_share
         description: fraction of the neighbourhood's listings whose coordinates fell outside their stated neighbourhood (F10.2 status OUTSIDE_STATED); 0-1 - a data-quality warning, not a correction
       - name: currency
-        description: ISO currency code the price columns are denominated in (toronto = CAD)
+        description: ISO currency code the price columns are denominated in

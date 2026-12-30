@@ -1,0 +1,16 @@
+version: 2
+
+seeds:
+  - name: exchange_rates
+    description: >-
+      US Treasury Reporting Rates of Exchange, record date 2026-09-30, one rate
+      per currency (Brazil: the row effective on the record date). Public data.
+    columns:
+      - name: currency
+        tests:
+          - unique
+          - not_null
+      - name: units_per_usd
+        description: units of the currency per US dollar
+        tests:
+          - not_null

@@ -229,6 +229,15 @@ def test_gold_listing_keys_follow_the_reference(spark):
         "calculated_host_listings_count",
         "validation_warning_reasons",
         "price_quote_raw",
+        "price_quote_checkin_date",
+        "price_quote_checkout_date",
+        "amenities",
+        "has_kitchen",
+        "has_hair_dryer",
+        "pets_allowed",
+        "has_wifi",
+        "has_laundry",
+        "has_outdoor_space",
     ]
     rows = [
         {

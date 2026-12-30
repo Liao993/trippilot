@@ -5,9 +5,9 @@
 -- snapshots, so every official neighbourhood appears - including those
 -- with zero listings (listing_count 0, shares 0, prices null).
 --
--- Price rules: median/average are computed over priced listings only
--- (aggregates skip nulls) and are never filled; they are null exactly
--- when no listing in the neighbourhood has a price. Shares are
+-- Price rules: median/average count only prices quoted for stays under
+-- 28 nights (F15.1) and are never filled; they are null exactly when no
+-- listing in the neighbourhood has such a price. Shares are
 -- coalesced to 0 for zero-listing neighbourhoods so every *_share is
 -- populated and within [0, 1].
 
@@ -42,8 +42,9 @@ per_neighbourhood as (
         neighbourhood_key,
         count(*) as listing_count,
         count(price) as priced_listing_count,
-        median(price) as median_price,
-        avg(price) as avg_price,
+        count_if(has_short_stay_price) as short_stay_price_listing_count,
+        median(case when has_short_stay_price then price end) as median_price,
+        avg(case when has_short_stay_price then price end) as avg_price,
         avg(case when room_type = 'Entire home/apt' then 1.0 else 0.0 end)
             as entire_home_share,
         avg(case when room_type = 'Private room' then 1.0 else 0.0 end)
@@ -66,6 +67,7 @@ select
     b.area_sq_km,
     coalesce(p.listing_count, 0) as listing_count,
     coalesce(p.priced_listing_count, 0) as priced_listing_count,
+    coalesce(p.short_stay_price_listing_count, 0) as short_stay_price_listing_count,
     p.median_price,
     p.avg_price,
     coalesce(p.entire_home_share, 0.0) as entire_home_share,
