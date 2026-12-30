@@ -5,7 +5,8 @@ bundle:
 
 sync:
   exclude:
-    - tests/**
+    # Only the Python tests: a plain tests/** also leaves out dbt/tests.
+    - tests/**/*.py
     - docs/**
     - .claude/**
 

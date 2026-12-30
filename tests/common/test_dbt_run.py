@@ -39,3 +39,13 @@ def test_job_and_local_dbt_point_at_the_dev_sandbox():
     assert {name: o["catalog"] for name, o in outputs.items()} == {
         "dev": "trippilot_dev"
     }
+
+
+def test_release_uploads_the_dbt_tests():
+    # A plain tests/** also matches dbt/tests, and dbt build in production then
+    # has no singular tests to run. Only the Python tests stay out.
+    bundle = yaml.safe_load((repo_root() / "databricks.yml").read_text())
+    excluded = bundle["sync"]["exclude"]
+
+    assert "tests/**/*.py" in excluded
+    assert not {"tests/**", "/tests/**"} & set(excluded)
