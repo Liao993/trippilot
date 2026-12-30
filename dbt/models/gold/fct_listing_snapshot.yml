@@ -92,9 +92,9 @@ models:
       - name: validation_warning_reasons
         description: F09.2 validation warning codes for this listing (e.g. MISSING_PRICE); the listing stayed accepted but flagged - empty array means no warnings
       - name: price
-        description: nightly listed price in the city's currency (see currency), observed at the snapshot date; null when the source published none - never filled, no fees added
+        description: nightly listed price in the city's currency (see currency; to compare per night keep only has_short_stay_price), observed at the snapshot date; null when the source published none - never filled, no fees added
       - name: price_cad
-        description: the same nightly price in Canadian dollars (CAD), at the US Treasury rate of 2026-09-30, one fixed rate per currency; approximate, good for comparing cities and not for paying; empty when there is no price
+        description: the same nightly price in Canadian dollars (CAD), at the US Treasury rate of 2026-09-30, one fixed rate per currency; approximate, good for comparing cities and not for paying; empty when there is no price. To compare prices per night, keep only has_short_stay_price
       - name: price_quote_nights
         description: number of nights of the stay the price was quoted for; empty when the quote dates are missing
       - name: has_short_stay_price
@@ -112,13 +112,13 @@ models:
       - name: has_laundry
         description: a washer or laundry is mentioned; false means not mentioned, never no
       - name: has_outdoor_space
-        description: a balcony, patio, garden or similar is mentioned; false means not mentioned, never no
+        description: a balcony, backyard, patio or terrace is mentioned; false means not mentioned, never no
       - name: has_parking
-        description: parking, free or paid, is in the amenities list; false means not mentioned, never no
+        description: parking, a garage or a carport, free or paid, is in the amenities list; false means not mentioned, never no
         tests:
           - not_null
       - name: has_free_parking
-        description: free parking is in the amenities list; false means not mentioned, never no
+        description: free parking (also street parking), a free garage or carport is in the amenities list; false means not mentioned, never no
         tests:
           - not_null
       - name: smoking_allowed

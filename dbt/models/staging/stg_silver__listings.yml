@@ -75,9 +75,9 @@ models:
       - name: price_quote_checkout_date
         description: check-out date of that stay
       - name: has_parking
-        description: an amenity item names parking, free or paid; false means not mentioned
+        description: an amenity item names parking, a garage or a carport, free or paid; false means not mentioned
       - name: has_free_parking
-        description: an amenity item names free parking; false means not mentioned
+        description: an amenity item names free parking (also street parking), a free garage or carport; false means not mentioned
       - name: smoking_allowed
         description: the amenities list has Smoking allowed; false means not mentioned
 
@@ -92,6 +92,7 @@ unit_tests:
           - {city_id: a, snapshot_date: "2026-09-01", listing_id: "2", amenities: '["Paid parking on premises", "Free wifi"]'}
           - {city_id: a, snapshot_date: "2026-09-01", listing_id: "3", amenities: '["Free street parking", "Smoking allowed"]'}
           - {city_id: a, snapshot_date: "2026-09-01", listing_id: "4"}
+          - {city_id: a, snapshot_date: "2026-09-01", listing_id: "5", amenities: '["Free residential garage on premises"]'}
       - input: source('bronze', 'load_log')
         rows:
           - {city: a, snapshot_date: "2026-09-01", dataset: ready, status: success}
@@ -103,3 +104,4 @@ unit_tests:
         - {listing_id: "2", has_parking: true, has_free_parking: false, smoking_allowed: false}
         - {listing_id: "3", has_parking: true, has_free_parking: true, smoking_allowed: true}
         - {listing_id: "4", has_parking: false, has_free_parking: false, smoking_allowed: false}
+        - {listing_id: "5", has_parking: true, has_free_parking: true, smoking_allowed: false}

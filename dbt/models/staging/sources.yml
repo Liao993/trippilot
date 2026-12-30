@@ -15,7 +15,7 @@ sources:
     tables:
       - name: cities
         description: >-
-          F15.1: one row per enabled city, written by the job from the city
+          F15.1: one row per registered city, written by the job from the city
           registry.
       - name: airbnb_listings_silver_validated
         description: >-

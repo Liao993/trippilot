@@ -55,11 +55,11 @@ select
     -- parking and "Smoke alarm" is not smoking (F15.1). False: not mentioned.
     coalesce(exists(
         from_json(amenities, 'array<string>'),
-        x -> lower(x) rlike 'parking'
+        x -> lower(x) rlike 'parking|garage|carport'
     ), false) as has_parking,
     coalesce(exists(
         from_json(amenities, 'array<string>'),
-        x -> lower(x) rlike '^free .*parking'
+        x -> lower(x) rlike '^free .*(parking|garage|carport)'
     ), false) as has_free_parking,
     coalesce(exists(
         from_json(amenities, 'array<string>'),

@@ -102,8 +102,10 @@ def get_stops_cities(registry: Any) -> list[str]:
 
 
 def city_rows(registry: Any) -> list[dict[str, str]]:
-    """What Gold shows about each enabled city (dim_city, F15.1)."""
-    enabled = set(get_enabled_cities(registry))
+    """What Gold shows about each city (dim_city, F15.1).
+
+    Every registered city, also a disabled one: its loaded rows stay in Gold.
+    """
     return [
         {
             "city_id": entry["city_id"],
@@ -114,7 +116,6 @@ def city_rows(registry: Any) -> list[dict[str, str]]:
             "currency": entry["currency"],
         }
         for entry in registry["cities"]
-        if entry.get("city_id") in enabled
     ]
 
 
