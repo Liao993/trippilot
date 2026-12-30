@@ -13,6 +13,7 @@ city_metrics as (
     select
         city_id,
         measure(listing_count) as listing_count,
+        measure(short_stay_price_share) as short_stay_price_share,
         measure(median_price_local) as median_price,
         measure(entire_home_share) as entire_home_share,
         measure(avg_review_score) as avg_review_score
@@ -34,6 +35,7 @@ area_metrics as (
     select
         neighbourhood_key,
         measure(listing_count) as listing_count,
+        measure(short_stay_price_share) as short_stay_price_share,
         measure(median_price_local) as median_price,
         measure(entire_home_share) as entire_home_share,
         measure(avg_review_score) as avg_review_score
@@ -58,6 +60,8 @@ from city_gold g
 full outer join city_metrics m on g.city_id = m.city_id
 where not (
     g.listing_count <=> m.listing_count
+    and coalesce(abs(g.short_stay_price_listing_count / g.listing_count
+        - m.short_stay_price_share) < 0.0001, false)
     and coalesce(abs(g.median_price - m.median_price) < 0.005,
         g.median_price is null and m.median_price is null)
     and coalesce(abs(g.entire_home_share - m.entire_home_share) < 0.000001,
@@ -73,6 +77,8 @@ from area_gold g
 full outer join area_metrics m on g.neighbourhood_key = m.neighbourhood_key
 where not (
     g.listing_count <=> m.listing_count
+    and coalesce(abs(g.short_stay_price_listing_count / g.listing_count
+        - m.short_stay_price_share) < 0.0001, false)
     and coalesce(abs(g.median_price - m.median_price) < 0.005,
         g.median_price is null and m.median_price is null)
     and coalesce(abs(g.entire_home_share - m.entire_home_share) < 0.000001,

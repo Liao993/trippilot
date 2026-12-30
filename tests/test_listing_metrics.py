@@ -1,5 +1,7 @@
 """The metric view's formulas, run on invented listings in local Spark (F15.2)."""
 
+import csv
+
 import pytest
 import yaml
 
@@ -75,7 +77,18 @@ def test_the_view_has_exactly_the_agreed_metrics_and_each_is_described():
     for field in view["measures"] + view["dimensions"]:
         assert field["comment"], field["name"]
         assert len(field.get("synonyms", [])) <= 10, field["name"]
-    assert all(m.get("synonyms") for m in view["measures"])
+    assert all(f.get("synonyms") for f in view["measures"] + view["dimensions"])
+
+
+def test_every_cad_number_says_it_is_approximate_and_of_which_date():
+    with open(repo_root() / "dbt/seeds/exchange_rates.csv") as file:
+        dates = {row["record_date"] for row in csv.DictReader(file)}
+    assert dates == {"2026-09-30"}, "a new rate date: update the descriptions"
+    view = definition()
+    for field in view["measures"] + view["dimensions"]:
+        if field["name"].endswith("_cad"):
+            text = " ".join(field["comment"].split())
+            assert "pproximate" in text and "30 September 2026" in text, field["name"]
 
 
 def test_short_and_long_stay_prices_stay_apart(spark):
