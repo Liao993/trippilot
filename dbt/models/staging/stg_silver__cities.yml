@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: stg_silver__cities
+    description: Staging view over the city list the job writes from the registry.
+    columns:
+      - name: city_id
+        tests:
+          - unique
+          - not_null

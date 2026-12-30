@@ -15,8 +15,8 @@ models:
       agg_neighbourhood_profile. Supply counts come from the listing
       fact; coverage and area come from the official neighbourhood
       list (dim_neighbourhood), so neighbourhood_count is the official
-      total, not the observed one. Price measures use priced listings
-      only, in the city's currency (Toronto: CAD), observed at the
+      total, not the observed one. Price measures use only prices quoted for
+      stays under 28 nights, in the city's currency, observed at the
       snapshot date. Share columns are fractions between 0 and 1.
     columns:
       - name: city_id
@@ -33,8 +33,10 @@ models:
         description: number of official neighbourhoods on the city's published list (toronto = 140); the official total, independent of where listings are
       - name: neighbourhoods_with_listings
         description: number of official neighbourhoods that have at least one listing; neighbourhood_count minus this is the zero-listing count
+      - name: short_stay_price_listing_count
+        description: listings with a price quoted for a stay under 28 nights; the listings behind median_price
       - name: median_price
-        description: median nightly price in the city's currency (toronto = CAD) over the city's priced listings only; null only if no listing published a price - never filled
+        description: median nightly price in the city's currency over the listings with a price quoted for a stay under 28 nights; null only if there is none - never filled
       - name: missing_price_share
         description: fraction of the city's listings the source published no price for (0-1); those listings stay in counts but are excluded from price measures, never filled
       - name: entire_home_share
@@ -46,4 +48,4 @@ models:
       - name: total_area_sq_km
         description: total official neighbourhood area in square kilometres (km2), summed from dim_neighbourhood
       - name: currency
-        description: ISO currency code the price columns are denominated in (toronto = CAD)
+        description: ISO currency code the price columns are denominated in

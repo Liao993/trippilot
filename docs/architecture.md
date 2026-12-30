@@ -35,7 +35,7 @@ GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
 | Bronze | Listings, neighbourhood list, neighbourhood shapes | `src/airbnb/loader.py` |
 | Stops | Stations, tram stops and airports from OpenStreetMap, for cities with `stops: true`; raw files in the `transit` volume. See [ADR-018](decisions/ADR-018-stops-from-openstreetmap.md) | `src/transport/` |
 | Silver | Listings (typed, then accepted or rejected), neighbourhoods with area, listing location check | `src/airbnb/listings_silver.py`, `listings_validation.py`, `neighbourhoods_silver.py` |
-| Gold | `fct_listing_snapshot` (with straight-line distances to the nearest stop, main station and main airport), `dim_neighbourhood`, `agg_neighbourhood_profile`, `agg_city_profile`, `agg_city_quality` | `dbt/models/` |
+| Gold | `fct_listing_snapshot` (with prices in CAD, nine amenities and straight-line distances to the nearest stop, main station and main airport), `dim_neighbourhood`, `dim_city`, `dim_airport`, `agg_neighbourhood_profile`, `agg_city_profile`, `agg_city_quality` | `dbt/models/` |
 | Monitoring | One dashboard on `agg_city_quality`: a row per city and date | `dashboards/` |
 | Tracking | One load log: file, hash, status, row count, time | `bronze.load_log`, `src/airbnb/loader.py` |
 
@@ -78,5 +78,6 @@ One job (`databricks.yml`) runs load and Silver for each city with new files, th
 | [ADR-017](decisions/ADR-017-neighbourhood-is-group-and-name.md) | A neighbourhood is its group and name |
 | [ADR-018](decisions/ADR-018-stops-from-openstreetmap.md) | Stops come from OpenStreetMap |
 | [ADR-019](decisions/ADR-019-names-without-area-or-listings.md) | A listed name needs an area or a listing |
+| [ADR-020](decisions/ADR-020-comparable-prices.md) | Compare prices in CAD at one fixed rate, for short stays only |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).

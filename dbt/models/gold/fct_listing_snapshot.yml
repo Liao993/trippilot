@@ -2,7 +2,7 @@
 # descriptions below persist to Unity Catalog table and column comments
 # (persist_docs) and are written for a business reader:
 # grain, purpose, units and the project's truthfulness caveats (observed
-# prices, no FX conversion, missing prices never filled, location_status
+# prices, one fixed exchange rate, missing prices never filled, location_status
 # is a warning). Tests unchanged from F10.3.
 
 version: 2
@@ -14,11 +14,12 @@ models:
       (grain: listing_snapshot_key = city_id | snapshot_date |
       listing_id). The backbone for accommodation search, filtering and
       listing detail. Prices are observed nightly listed amounts in the
-      city's registered currency (Toronto: CAD) on the snapshot date -
-      no cleaning fees, no FX conversion, not live inventory. Listings
+      city's registered currency (price) on the snapshot date -
+      no cleaning fees, not live inventory. price_cad is the same price in
+      Canadian dollars at the US Treasury rate of 2026-09-30, approximate. Listings
       the source published no price for keep price null and has_price =
       false; they are never filled, and price measures in the Gold
-      aggregates count priced listings only. location_status is a
+      aggregates count only quotes for stays under 28 nights. location_status is a
       geometry warning about where the listing's coordinates fall, not a
       correction of its stated neighbourhood. Personal host fields and
       the source's modelled estimates (occupancy, revenue) are excluded
@@ -91,9 +92,41 @@ models:
       - name: validation_warning_reasons
         description: F09.2 validation warning codes for this listing (e.g. MISSING_PRICE); the listing stayed accepted but flagged - empty array means no warnings
       - name: price
-        description: nightly listed price in the city's currency (toronto = CAD), observed at the snapshot date; null when the source published none - never filled, no fees or FX conversion
+        description: nightly listed price in the city's currency (see currency), observed at the snapshot date; null when the source published none - never filled, no fees added
+      - name: price_cad
+        description: the same nightly price in Canadian dollars (CAD), at the US Treasury rate of 2026-09-30, one fixed rate per currency; approximate, good for comparing cities and not for paying; empty when there is no price
+      - name: price_quote_nights
+        description: number of nights of the stay the price was quoted for; empty when the quote dates are missing
+      - name: has_short_stay_price
+        description: true when there is a price quoted for a stay under 28 nights; only these count as a price per night. False also when there is no price or no quote dates
+        tests:
+          - not_null
+      - name: has_kitchen
+        description: a kitchen is mentioned in the amenities or the description; false means not mentioned, never no
+      - name: has_hair_dryer
+        description: a hair dryer is mentioned; false means not mentioned, never no
+      - name: pets_allowed
+        description: pets are mentioned as allowed; false means not mentioned, never no
+      - name: has_wifi
+        description: wifi is mentioned; false means not mentioned, never no
+      - name: has_laundry
+        description: a washer or laundry is mentioned; false means not mentioned, never no
+      - name: has_outdoor_space
+        description: a balcony, patio, garden or similar is mentioned; false means not mentioned, never no
+      - name: has_parking
+        description: parking, free or paid, is in the amenities list; false means not mentioned, never no
+        tests:
+          - not_null
+      - name: has_free_parking
+        description: free parking is in the amenities list; false means not mentioned, never no
+        tests:
+          - not_null
+      - name: smoking_allowed
+        description: the amenities list says smoking is allowed; false means not mentioned, never no
+        tests:
+          - not_null
       - name: currency
-        description: ISO currency code all prices for this city are denominated in (toronto = CAD)
+        description: ISO currency code all prices for this city are denominated in
       - name: is_entire_home
         description: true when room_type is 'Entire home/apt' - the guest books the whole place
         tests:
@@ -134,3 +167,32 @@ models:
         description: straight-line distance in metres to the main airport
       - name: airport_transit_link
         description: Google Maps link for public transport from the main airport to the listing; Google works out the route when it is opened
+
+unit_tests:
+  - name: fct_price_in_cad_and_short_stay
+    description: invented prices in pounds, yen and a currency without a rate; quotes of 27 and 28 nights, and a price without quote dates
+    model: fct_listing_snapshot
+    given:
+      - input: ref('stg_silver__listings')
+        rows:
+          - {listing_snapshot_key: a, city_id: l, listing_id: "1", price: 100.00, currency: GBP, price_quote_checkin_date: "2026-10-01", price_quote_checkout_date: "2026-10-28"}
+          - {listing_snapshot_key: b, city_id: l, listing_id: "2", price: 100.00, currency: GBP, price_quote_checkin_date: "2026-10-01", price_quote_checkout_date: "2026-10-29"}
+          - {listing_snapshot_key: c, city_id: t, listing_id: "3", price: 10000.00, currency: JPY}
+          - {listing_snapshot_key: d, city_id: l, listing_id: "4", currency: GBP, price_quote_checkin_date: "2026-10-01", price_quote_checkout_date: "2026-10-02"}
+          - {listing_snapshot_key: e, city_id: x, listing_id: "5", price: 5.00, currency: XXX}
+      - input: ref('stg_silver__listing_location_check')
+        rows: []
+      - input: ref('stg_silver__stops')
+        rows: []
+      - input: ref('exchange_rates')
+        rows:
+          - {currency: CAD, units_per_usd: 1.418}
+          - {currency: GBP, units_per_usd: 0.752}
+          - {currency: JPY, units_per_usd: 157.09}
+    expect:
+      rows:
+        - {listing_snapshot_key: a, price: 100.00, price_cad: 188.56, price_quote_nights: 27, has_short_stay_price: true}
+        - {listing_snapshot_key: b, price: 100.00, price_cad: 188.56, price_quote_nights: 28, has_short_stay_price: false}
+        - {listing_snapshot_key: c, price: 10000.00, price_cad: 90.27, price_quote_nights: null, has_short_stay_price: false}
+        - {listing_snapshot_key: d, price: null, price_cad: null, price_quote_nights: 1, has_short_stay_price: false}
+        - {listing_snapshot_key: e, price: 5.00, price_cad: null, price_quote_nights: null, has_short_stay_price: false}

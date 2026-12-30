@@ -1,31 +1,25 @@
--- F10.3 singular test: prices are computed over priced listings only
--- and never filled. median_price / avg_price may be null only when the
--- group has no priced listing; the city profile's median follows the
--- same rule against its listing count. Returns violations; empty means
--- pass.
+-- Prices count short stays only (F15.1): a median or average is there when a
+-- group has a short-stay price, and empty when it has none. Returns violations.
 
 select
     'agg_neighbourhood_profile' as model,
     city_id,
     snapshot_date,
     neighbourhood_key as grain_key,
-    priced_listing_count,
-    median_price,
-    avg_price
+    short_stay_price_listing_count,
+    median_price
 from {{ ref('agg_neighbourhood_profile') }}
-where priced_listing_count > 0
-  and (median_price is null or avg_price is null)
+where (short_stay_price_listing_count > 0) <> (median_price is not null)
+    or (short_stay_price_listing_count > 0) <> (avg_price is not null)
 
 union all
 
 select
-    'agg_city_profile' as model,
+    'agg_city_profile',
     city_id,
     snapshot_date,
-    cast(null as string) as grain_key,
-    listing_count as priced_listing_count,
-    median_price,
-    median_price as avg_price
+    cast(null as string),
+    short_stay_price_listing_count,
+    median_price
 from {{ ref('agg_city_profile') }}
-where listing_count > 0
-  and median_price is null
+where (short_stay_price_listing_count > 0) <> (median_price is not null)

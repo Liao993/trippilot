@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_city
+    description: >-
+      One row per city that Gold has listings for, from the project's city
+      list: the name to show, country, region and currency.
+    columns:
+      - name: city_id
+        description: identity used in every Gold table (e.g. clark-county-nv)
+        tests:
+          - unique
+          - not_null
+      - name: city_name
+        description: name to show (e.g. Las Vegas)
+        tests:
+          - not_null
+      - name: country_code
+        description: two-letter country code
+      - name: country_name
+        description: country name
+        tests:
+          - not_null
+      - name: region
+        description: state, province or region of the city
+      - name: currency
+        description: ISO code of the city's local prices
+        tests:
+          - not_null

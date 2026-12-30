@@ -30,6 +30,7 @@ from src.airbnb.loader import (
 )
 from src.airbnb.neighbourhoods_silver import run_neighbourhoods_silver
 from src.common.city_registry import (
+    city_rows,
     get_enabled_cities,
     get_stops_cities,
     load_city_registry,
@@ -189,6 +190,14 @@ def log_row(
     }
 
 
+def write_cities(spark, catalog: str, registry) -> None:
+    """The city list for Gold. The registry stays the only place to edit it."""
+    table = resolve_table("cities", catalog)
+    spark.createDataFrame(city_rows(registry)).write.mode("overwrite").saveAsTable(
+        table
+    )
+
+
 def newest_files(catalog: str, city_id: str) -> tuple[str, str]:
     """Unpack uploaded zips; the newest date of a city and its file hashes."""
     raw = f"/Volumes/{catalog}/raw"
@@ -281,6 +290,7 @@ def main(argv: list[str]) -> None:
     stops = set(get_stops_cities(registry))
     if step == "silver":
         ensure_tables(spark, catalog)
+        write_cities(spark, catalog, registry)
         run_cities(spark, catalog, cities, mode, log, stops)
     else:
         check_cities(spark, catalog, cities, log, stops)

@@ -18,6 +18,7 @@ profile: trippilot
 model-paths: ["models"]
 test-paths: ["tests"]
 macro-paths: ["macros"]
+seed-paths: ["seeds"]
 
 clean-targets:
   - "target"
@@ -26,6 +27,16 @@ clean-targets:
 vars:
   # Same as sources.airbnb.quarter in config/project.yml (a test compares them).
   quarter: "2026-Q3"
+
+# Exchange rates of one date, written by hand from the US Treasury (F15.1).
+seeds:
+  trippilot:
+    +schema: staging
+    exchange_rates:
+      +column_types:
+        currency: string
+        units_per_usd: decimal(12,4)
+        record_date: date
 
 models:
   trippilot:

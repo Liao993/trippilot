@@ -44,6 +44,7 @@ TABLES = {
     "neighbourhoods_silver_rejected": ("silver.airbnb_neighbourhoods_silver_rejected"),
     "listing_location_check": "silver.airbnb_listing_location_check",
     # F14.2: stations, tram stops and airports from OpenStreetMap.
+    "cities": "silver.cities",
     "stops_bronze": "bronze.osm_stops_bronze",
     "stops_silver": "silver.osm_stops_silver",
     "stops_silver_rejected": "silver.osm_stops_silver_rejected",

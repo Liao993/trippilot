@@ -229,6 +229,8 @@ dbt/.user.yml
 
 # F12: Airbnb data never goes into the public repo
 *.csv
+# The exchange rates are part of the code, not data.
+!dbt/seeds/exchange_rates.csv
 *.gz
 *.geojson
 *.zip

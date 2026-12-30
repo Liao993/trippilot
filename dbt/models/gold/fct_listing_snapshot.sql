@@ -45,6 +45,29 @@ select
     l.currency,
     l.room_type = 'Entire home/apt' as is_entire_home,
     l.price is not null as has_price,
+    -- Each price is a quote for one stay. Its length decides whether it is a
+    -- price for a normal stay or a monthly one (under 28 nights, F15.1).
+    datediff(l.price_quote_checkout_date, l.price_quote_checkin_date)
+        as price_quote_nights,
+    coalesce(
+        l.price is not null
+            and datediff(l.price_quote_checkout_date, l.price_quote_checkin_date) < 28,
+        false
+    ) as has_short_stay_price,
+    -- Approximate: one fixed Treasury rate per currency. CAD per US dollar over
+    -- units of the local currency per US dollar.
+    cast(
+        l.price * cad.units_per_usd / r.units_per_usd as decimal(14, 2)
+    ) as price_cad,
+    l.has_kitchen,
+    l.has_hair_dryer,
+    l.pets_allowed,
+    l.has_wifi,
+    l.has_laundry,
+    l.has_outdoor_space,
+    l.has_parking,
+    l.has_free_parking,
+    l.smoking_allowed,
     lc.location_status
 
 from {{ ref('stg_silver__listings') }} l
@@ -53,6 +76,12 @@ left join {{ ref('stg_silver__listing_location_check') }} lc
     on l.city_id = lc.city_id
     and l.snapshot_date = lc.snapshot_date
     and l.listing_id = lc.listing_id
+
+left join {{ ref('exchange_rates') }} r
+    on l.currency = r.currency
+
+left join {{ ref('exchange_rates') }} cad
+    on cad.currency = 'CAD'
 
 ),
 
