@@ -27,3 +27,7 @@ models:
         description: ISO code of the city's local prices
         tests:
           - not_null
+      - name: latest_snapshot_date
+        description: newest data date of the city; the metric view reads only this date
+        tests:
+          - not_null

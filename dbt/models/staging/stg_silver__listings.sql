@@ -65,9 +65,16 @@ select
         from_json(amenities, 'array<string>'),
         x -> lower(x) = 'smoking allowed'
     ), false) as smoking_allowed,
-    -- Null when the file names no currency in its price details.
-    nullif(
-        regexp_extract(price_quote_raw, '"currency": *"([A-Z]{3})"', 1), ''
+    -- The currency the file names in its price details: the code, or else the
+    -- symbol before the price (some files give no code). Null when neither.
+    coalesce(
+        nullif(regexp_extract(price_quote_raw, '"currency": *"([A-Z]{3})"', 1), ''),
+        case regexp_extract(price_quote_raw, '"price_string": *"(฿|Ft|KSh|Kč)', 1)
+            when '฿' then 'THB'
+            when 'Ft' then 'HUF'
+            when 'KSh' then 'KES'
+            when 'Kč' then 'CZK'
+        end
     ) as currency_in_file,
     concat_ws('|', city_id, snapshot_date, listing_id) as listing_snapshot_key
 from {{ source('silver', 'airbnb_listings_silver_validated') }}
