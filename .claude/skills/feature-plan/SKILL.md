@@ -16,7 +16,7 @@ Take the first row that fits, and load that skill if it is not this one.
 | Approved, and a build step is still ⬜, also a step of the user | `feature-build` |
 | Every build step ✅, or comments on the Review & Learning page, or "done" | `feature-review` |
 
-With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Feature plan before that. The user pastes one link, usually the feature page; open the Feature plan from there for a plan, the Feature plan and Implementation for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
+With separate approvals, apply the table to the subfeature the user names, or else the first unfinished one. "check F1.2" means the Review page once every build step is ✅, and the Feature plan before that. The user pastes one link, usually the feature page; open the Feature plan from there for a plan, the Feature plan, Implementation and the page of the one subfeature being built for a build, and other subpages only when needed. A bare link to a feature that is not approved: say so and stop.
 
 ## Start
 1. Every feature starts from a confirmed project plan in Notion. If there is none, stop and use the `project-plan` skill.
@@ -31,7 +31,7 @@ Written by the planning agent, or by the building agent for a small feature. The
 
 Because the user may not read Implementation before approving, anything on it that they would want to know first goes on the Feature plan too, in one line: their own steps, the cost, the largest risk, and anything that is hard to undo.
 
-Set both pages to full width and make every table as wide as the page, with narrow columns for ticks and numbers and wide ones for text. Do not link to the project plan, because an agent may open it and spend tokens on it.
+Set these pages to full width and make every table as wide as the page, with narrow columns for ticks and numbers and wide ones for text. Do not link to the project plan, because an agent may open it and spend tokens on it.
 
 ### Feature plan
 Sections in this order:
@@ -48,24 +48,28 @@ Sections in this order:
 One page per project, next to the project plan, never one per feature. It has a row for every number the project shows or ranks by: plain meaning, the way from the source field through each layer to the metric, the grain, unit and date, what is missing or could mislead, and the range or comparison that would look right. Write the range before seeing the result. A number that is not built yet is marked "Planned (F1.2)", and the build changes that to "Live" after the release. The agent drafts a definition and the user owns it: ask the user to challenge the grain, the rows left out and the wording. A changed definition is a decision, so it goes in "For you".
 
 ### Implementation
-Sections in this order:
+With two or more subfeatures, Implementation holds what they share, and each subfeature gets a page under it, named like "15.1 Name". A build session reads Implementation and only the page of the subfeature it builds, which saves tokens. Implementation says so in its top callout. With one subfeature there are no pages under it, and everything is on Implementation.
+
+Sections of Implementation, in this order:
 - **Done when:** the acceptance criteria, and one line on what is left out.
-- **Facts for the build:** only what the building agent cannot find in the repo or on the other two pages, such as source rules, fixed values and known traps. When the plan is written before an earlier feature is built, list here what it expects from that feature. Leave the section out when it is empty.
-- **Build order:** one table with a row per session: Session, Subfeature, Steps, What it delivers, Ends when. Subfeatures are built one after the other: 15.1 is finished, released and checked before 15.2 starts, so each one can be reviewed and undone on its own. One session builds one subfeature. If the user has a step in the middle that will probably take more than an hour, such as a download, the session ends there and the next one builds the rest.
-- **One section per subfeature**, a toggle heading such as "15.1 Name", in build order. A feature without subfeatures has one such section. Each section holds three things:
-  - **Pull requests:** a small table with PR, Steps, What it delivers, Checked by. One to three small pull requests per subfeature. If it needs more, split the subfeature in the plan. Put steps together when they only make sense when reviewed and tested together.
-  - **Build steps:** one table for the agent and the user, with the columns Done (⬜ or ✅), # (continuous numbers over the whole feature), Step, What we do, Who, Where. No file list.
-  - **Your actions:** how the user does their rows of that table. See the next section.
+- **Facts for the build:** only what the building agent cannot find in the repo or on the other pages, such as source rules, fixed values and known traps. When the plan is written before an earlier feature is built, list here what it expects from that feature. Leave the section out when it is empty.
+- **Build order:** one table with a row per session: Done (⬜ or ✅, ticked when all steps of the subfeature are), Session, Subfeature, Steps, What it delivers, Ends when. Subfeatures are built one after the other: 15.1 is finished, released and checked before 15.2 starts, so each one can be reviewed and undone on its own. One session builds one subfeature. If the user has a step in the middle that will probably take more than an hour, such as a download, the session ends there and the next one builds the rest.
+- **Links to the subfeature pages**, in build order.
+
+Each subfeature page holds three things, then only its own facts, tests and risks, so no line is on two pages:
+- **Pull requests:** a small table with PR, Steps, What it delivers, Checked by. One to three small pull requests per subfeature. If it needs more, split the subfeature in the plan. Put steps together when they only make sense when reviewed and tested together.
+- **Build steps:** one table for the agent and the user, with the columns Done (⬜ or ✅), # (continuous numbers over the whole feature), Step, What we do, Who, Where. No file list.
+- **Your actions:** how the user does their rows of that table. See the next section.
 - **How it is tested:** a short table with only what is special for this feature. A feature that produces data says how the results are compared with the ranges on the Metrics page.
 - **Production and risks:** one short table with two to five rows: what can fail, how we notice, how we undo it. Fit it to the project: bad input is caught before the release, a one-time load needs a run summary and a failure message but no monitoring system, and a way back is tried once in the sandbox before the plan relies on it. Say what you left out and when it would be worth adding.
 
 ## Your actions
-Some steps only the user can do: logins, permissions, secrets, uploads and approvals. They are rows in the build steps table with the user under Who. "Your actions" in the same subfeature explains each one under the same number, so the user can work from it alone.
-- Give each step its own toggle inside the section of its subfeature, so the page looks short. The toggle title has the number, the name and the place.
+Some steps only the user can do: logins, permissions, secrets, uploads and approvals. They are rows in the build steps table with the user under Who. "Your actions" on the same page explains each one under the same number, so the user can work from it alone.
+- Give each step its own toggle on the page of its subfeature, so the page looks short. The toggle title has the number, the name and the place.
 - Inside, write the **Purpose**, then one checkbox per substep (3a, 3b), then the **Check** that shows it worked.
 - Every substep starts with its exact place: the website or app and the page in it, the terminal and the folder, the building agent, or Notion. Then the exact clicks or commands, and what each command does.
 - Write the section with the first draft. The user does a step only after approval, when its turn comes.
-- Group the user's steps inside their subfeature, never in one block for the whole feature. Put setup, downloads and secrets first, and release approvals and final checks last. A user step goes in the middle only when it truly needs something built first, and the plan says why.
+- Group the user's steps on the page of their subfeature, never in one block for the whole feature. Put setup, downloads and secrets first, and release approvals and final checks last. A user step goes in the middle only when it truly needs something built first, and the plan says why.
 - The checkboxes are the user's own tracking.
 - A step that deletes data comes only after a check that a copy exists somewhere else. Mark it as permanent.
 
@@ -81,16 +85,16 @@ Some steps only the user can do: logins, permissions, secrets, uploads and appro
 - Changes to project scope, stack or cost go on the project plan. Everything else stays on the feature's pages.
 
 ## Approval, and what comes next
-1. Before asking for approval, check both pages for conflicts.
+1. Before asking for approval, check the Feature plan, Implementation and the subfeature pages for conflicts. One approval covers them all.
 2. The user approves in chat, for example "approve F1.2". A question, silence or a resolved comment is not approval.
 3. Then make the final version without another round: take in the comments that are still open, mark the open recommendations as agreed, remove the highlights, and write the date in the top line. Ask first only if an open comment would change the scope, the cost or a decision.
 4. Stop. Do not start the build in this session. In a Claude project, ask the coordinator to start the build thread with the link to the feature page, once the user says to start. In a terminal, print: "Approved. Start a new session in the repo folder and paste this link:". That session uses `feature-build`.
 
 ## Shared rules
-- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Feature plan (what the user reads and approves), Implementation (how it is built, with the ticks), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Feature plan. The status is only in the top line of the Feature plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
+- A feature is one row in the feature database: a feature page (goal and links only) with the subpages Feature plan (what the user reads and approves), Implementation (how it is built, with the ticks, and one page per subfeature under it when there are two or more), Questions & notes, and Review & Learning. An older feature without an Implementation page has those sections in its Feature plan. The status is only in the top line of the Feature plan. Notion keeps why, what and what we learned; GitHub keeps code, proof and docs. Link, do not copy.
 - **Questions & notes:** "Your questions" belongs to the user, so never edit or tick it, and do not answer it before the review. "Claude's notes" belongs to the agent: add lines with a targeted edit and never replace the page.
 - Reply in chat with one line and a link; anything long goes in Notion. Explain the problem, the cause and why an option was chosen, briefly and never invented, since this is article material.
-- Never build before approval, and never write an approval the user did not give in chat. The approved Feature plan with its Implementation page, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
+- Never build before approval, and never write an approval the user did not give in chat. The approved Feature plan with its Implementation page and subfeature pages, and the rows of the Metrics page it names, is the only spec. The user's newest answer wins; if unclear, ask.
 - Never say something works without checking the merged diff and the test results. Link both.
 - Never use the user's admin login or a production login, never deploy to production, and never approve a release. Never put a secret in Notion or chat; say where to paste it.
 - Save tokens: plan on a stronger model such as Opus, build and review on Sonnet. A session is a project thread or a terminal session, and one session never both plans and builds. Use a subagent only for the review, a wide search or a long log, and no agent fleets, loops or extra worktrees unless the user asks.
