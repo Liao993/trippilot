@@ -10,64 +10,55 @@
 
 <img src="docs/images/trippilot.svg" alt="One million rental listings from 60 cities in one tested Databricks lakehouse. 1,022,865 listings in production, 0 rows lost from Bronze to Gold, more than 400 automated tests, 0 dollars running cost. Next: an AI assistant." width="100%">
 
-**Where should you stay in a new city?** TripPilot turns rental listings and train stations from 60 cities into numbers you can compare: price, location and choice, for every neighbourhood.
+**Where should you stay in a new city?** TripPilot makes 60 cities comparable by price, location and choice.
 
-## Skills this project shows
+## What the data shows
 
-| Skill | What I built | See it |
-| :--- | :--- | :--- |
-| **Databricks** | One job with three tasks on serverless compute, deployed from code. Separate development and production catalogs in Unity Catalog | [Job](databricks.yml), [release](.github/workflows/release.yml) |
-| **Data engineering** | PySpark pipeline that skips files already loaded, keeps every rejected row with its reason, and keeps going when one city fails | [Pipeline](src/pipeline.py), [data contracts](contracts/airbnb/silver_listings_validation.yml) |
-| **Analytics engineering** | dbt star schema, tests on real data, and a metric layer where each of 12 numbers has one definition | [Models](dbt/models/gold), [metrics](dbt/models/gold/listing_metrics.sql), [tests](dbt/tests) |
-| **AI engineering** | *Next:* an assistant that answers from these numbers and cites its sources | |
+<img src="docs/images/price-and-train.svg" alt="Chart of 60 cities: price per night against the share of rentals near a train. Porto, Prague, Tokyo, Athens, Budapest, Hong Kong and Taipei cost under 200 Canadian dollars a night, with at least 70 percent of rentals near a stop." width="100%">
 
-Proof from production: the [full release of 60 cities](https://github.com/Liao993/trippilot/actions/runs/51836148347) took 28 minutes and counted the same 1,022,865 listings in Bronze and in Gold.
-
-## Questions it answers
-
-- What does a night cost in each neighbourhood, in Canadian dollars or the local currency?
-- Which areas are within 500 m of a train, subway or tram stop?
-- How much does a monthly stay cost per night?
-- Can I trust the number, or does it rest on too few listings?
-
-Nobody has to write a formula. This query lists the areas of Lisbon by price:
+<details>
+<summary>The query behind this chart: no formulas, only named metrics</summary>
 
 ```sql
-SELECT neighbourhood,
-       MEASURE(median_price_cad) AS price_per_night,
-       MEASURE(near_stop_share)  AS close_to_a_train,
-       MEASURE(listing_count)    AS listings
+SELECT city_name,
+       MEASURE(median_price_cad)       AS price_cad,
+       MEASURE(near_stop_share)        AS near_train,
+       MEASURE(short_stay_price_share) AS price_share
 FROM gold.listing_metrics
-WHERE city_name = 'Lisbon'
-GROUP BY neighbourhood
-ORDER BY price_per_night;
+GROUP BY city_name;
 ```
 
-## How it works
+</details>
+
+## What I built
+
+<img src="docs/images/skills.svg" alt="Databricks: Unity Catalog, dev and prod apart, serverless jobs as code. Data engineering: PySpark pipeline, safe to run again, no row lost in silence. Analytics engineering: dbt star schema, 12 metrics defined once, tested on real data." width="100%">
+
+**See the code:** [Databricks job](databricks.yml) · [PySpark pipeline](src/pipeline.py) · [data contracts](contracts/airbnb/silver_listings_validation.yml) · [dbt models](dbt/models/gold) · [metric layer](dbt/models/gold/listing_metrics.sql) · [data tests](dbt/tests)
+
+**Next:** AI engineering, with an assistant that answers from these numbers.
+
+## How a change reaches production
 
 ```mermaid
 flowchart LR
-    A[Rental listings<br>Inside Airbnb] --> B[Bronze<br>as received]
-    O[Stations, airports<br>OpenStreetMap] --> B
-    B -->|PySpark| S[Silver<br>typed and checked]
-    S -->|dbt| G[Gold<br>star schema]
-    G --> M[Metric layer]
-    G --> D[Quality<br>dashboard]
-    M -.-> N[Next:<br>AI assistant]
+    A[Pull request] --> B[Automatic<br>tests]
+    B --> C[Merge]
+    C --> D{I approve<br>the release}
+    D --> E[Deploy and<br>load new files]
+    E --> F[Count check:<br>no row lost]
 ```
 
-Every change is tested before it is merged. Nothing reaches production until I approve the release.
+[See a real release](https://github.com/Liao993/trippilot/actions/runs/51836148347): 60 cities in 28 minutes.
 
 ## Problems I solved
 
-- **The same number everywhere.** A price computed in two places can drift apart. Each metric now has one definition, and a test compares it with the Gold tables in every release. [Decision](docs/decisions/ADR-021-metric-view.md)
-- **Prices you can compare.** Cities publish prices in 19 currencies, and some are for a whole month. I convert them at one fixed rate and keep monthly stays apart. [Decision](docs/decisions/ADR-020-comparable-prices.md)
-- **The missing main station.** The map data showed no main station for Toronto, because it was stored under another name. A missing station now fails that city's load instead of giving a wrong distance. [Decision](docs/decisions/ADR-018-stops-from-openstreetmap.md)
+- **Prices in 19 currencies**, some for a whole month: [made comparable](docs/decisions/ADR-020-comparable-prices.md).
+- **The same number computed in two places:** [one definition each, tested in every release](docs/decisions/ADR-021-metric-view.md).
+- **Toronto without a main station:** [a missing station now stops the load](docs/decisions/ADR-018-stops-from-openstreetmap.md).
 
-## Look deeper
-
-[Architecture](docs/architecture.md) · [21 decision records](docs/decisions) · [Project plan](docs/project-plan.md)
+[Architecture](docs/architecture.md) · [Decision records](docs/decisions) · [Project plan](docs/project-plan.md)
 
 ---
 
-Prices are a snapshot from September 2026, and distances are straight lines. Listings: [Inside Airbnb](https://insideairbnb.com). Stations and airports: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL. This is a personal, non-commercial project.
+Listings: [Inside Airbnb](https://insideairbnb.com). Stations: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL. Distances are straight lines. Personal, non-commercial project.
