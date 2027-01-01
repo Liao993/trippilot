@@ -55,6 +55,9 @@ Open sections of a subfeature page:
 - **Pull requests:** PR, Steps, What it delivers, Checked by. One to three small ones. If it needs more, split the subfeature. Put steps together when they only make sense when tested together.
 - **Build steps:** one table for the agent and the user: Done (⬜ or ✅), # (continuous over the whole feature), Step, What we do, Who, Where. No file list.
 - **Your actions:** how the user does their rows. See below.
+- **Check it in production**, only when the release changes what runs there. The user learns here what was built, and checks it, because the agent can't read production. Plan it now; the build corrects it.
+  - **What runs:** a table in run order: Model (or job), Built from, What it does, Kind (view, table, incremental). Name the command of the release.
+  - **Queries for you:** two to five read-only queries to paste into the console of the database, with full table names. Each says what it shows, the expected result and about how much it reads or costs. Start with one that explains the model, such as one order followed from raw to gold, and end with one that would reveal a fault.
 
 Closed agent toggle on both kinds of page, each with only its own facts:
 - **Done when:** the acceptance criteria, and one line on what is left out.

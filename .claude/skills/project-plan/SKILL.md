@@ -96,15 +96,7 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 | 4. Build one subfeature at a time | Agent | You have read its files and write "1.1 done" |
 | 5. Review & Learning | Agent, then you | You write "done" |
 
-### How we talk
-
-| You | The agent |
-| --- | --- |
-| Comment in Notion, then write "check the plan" or "check F1" in chat | Answers each comment in its own thread, changes the page, marks the changes in yellow, and writes what matters for building into the page |
-| Resolve a comment when you understand the answer, or reply to ask more | Starts with "Done:" when the comment only asked for an edit, so you can close it right away |
-| Ask in chat when a step blocks you. Ask in comments when you want to understand something | Answers in chat right away. Answers all comments of a page in one round |
-| Say yes or no when something new comes up during a build: in a Notion comment, then "check F1" in chat | Asks under "Waiting for you" in Notion and sends only the link in chat. After your yes it updates this plan and the feature pages itself |
-| Write "confirmed", "approve F1", "1.1 done" or "done" | Goes to the next step. Nothing else counts as a yes |
+**How we talk:** as in "Comments in rounds" of the workflow skills. *One line only.*
 
 *Put sections 6 to 9 in one closed toggle titled "For the agent (you can skip this)". End it with "Notes for the Feature plans": one line per feature with what came up in the comments and matters for its build.*
 
@@ -153,7 +145,7 @@ Text in *italics* is a note for the writer. Remove it from the finished page.
 | --- | --- | --- | --- |
 | Unit | | *A few invented rows* | *Local and CI, every pull request* |
 | Integration | | *The dev sample* | *Dev, when the pipeline changes* |
-| Release | | *Prod, read-only* | *After each release* |
+| Release | | *Prod, read-only: the queries under "Check it in production", run by you* | *After each release* |
 | AI, if the project has any | *Right answer, right source, right refusal* | *Fixed questions, some kept hidden* | *Before each release that changes the AI part* |
 
 ## 10. Success criteria
