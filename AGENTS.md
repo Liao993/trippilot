@@ -15,6 +15,9 @@ A travel data platform on Databricks (PySpark up to Silver, dbt for Gold), built
 
 ## This project
 - `just setup` creates the venv. `just dbt <args>` runs dbt against the sandbox.
+- A file check the owner runs on their Mac applies the same rules as the release, including currency.
+- A cloud thread cannot reach the owner's computer, so that work is a step of the owner.
+- A feature with no Implementation page keeps those sections in its Feature plan.
 - `trippilot_dev` is the sandbox and the only place to write. `trippilot_prod` holds the official data: no access, no changes.
 - For Databricks use the CLI with `-p trippilot-dev`, the robot account `sp-dev`.
 - The repo is public: no workspace address, IDs or secrets.
