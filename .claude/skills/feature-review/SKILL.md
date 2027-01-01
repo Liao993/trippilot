@@ -38,7 +38,7 @@ Read first:
 - **Say it in an interview:** a story of about five sentences (problem, what I did, hardest part, result), then three likely questions as closed toggles with short answers, to answer out loud before opening. The user does not write the code, so the story says what they decided, ran and checked, and that an AI agent wrote the code.
 
 In one closed toggle titled "Reference (open when needed)":
-- **What was checked:** at most three lines: what was run, with links to the pull requests, what it caught, and what was not tested.
+- **What was checked:** at most three lines: what was run, with links to the pull requests, what it caught, and what was not tested. Add what the user saw in the production queries, and link "Check it in production" instead of copying it.
 - **Different from the plan:** a short list. Update another plan only when a later step would be wrong without it.
 
 Open again, at the end:

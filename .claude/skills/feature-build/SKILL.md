@@ -51,6 +51,8 @@ Take the first row that fits, and load that skill if it is not this one.
 - Merge your own pull request when CI is green and the review has no open finding. If a required review can't be run, or the user wants to merge this feature themselves, give them the link and what to check, and wait.
 - First check whether the merge starts a release. If it would deploy without the user's approval, don't merge: send the link and wait. If it only queues a release and the feature is not ready, merge only what is safe to release on its own, and tell the user not to approve that run. Otherwise keep it on the branch until the pull request that completes it.
 - Before you ask the user to approve a release, say in a few lines what will be deployed: the pull requests, what changes for the data, what to upload first, and how to go back. Link the run.
+- In the same update, correct "Check it in production" on the subfeature page: the models that really run, in run order, and queries you ran in the sandbox with the sandbox table names. Write the production names, the expected result and the cost into the page. Say which expected results are only an estimate, because production holds more data.
+- After the release, ask the user to run these queries and report what differs. Their run is a row in the build steps. Never run them yourself with a production login.
 - While a release waits or runs, look at its status yourself: with a scheduled check, at most three and further apart each time, otherwise when the session continues. If part of it failed, find the cause, reproduce it in a test, open the fix, and tell the user in plain words. Tick the step only after you saw the result.
 
 ## Steps of the user
