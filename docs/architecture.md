@@ -1,6 +1,6 @@
 # Architecture
 
-What is on the `main` branch today, after features F02 to F12. Future work is not described here.
+What is on the `main` branch today. Future work is in the [project plan](project-plan.md).
 
 TripPilot turns Inside Airbnb files into tested tables that a travel assistant can use. Sixty cities are switched on, with September 2026 snapshots or the closest date: Toronto, Vancouver, Montreal, Ottawa, Quebec City, New York City, Boston, Chicago, San Francisco, Los Angeles, San Diego, Seattle, Washington DC, New Orleans, Las Vegas, London, Greater Manchester, Edinburgh, Dublin, Paris, Amsterdam, Berlin, Barcelona, Rome, Lisbon, Tokyo, Hong Kong, Singapore, Sydney, Melbourne, Victoria, Winnipeg, Portland, Nashville, Denver, Hawaii, Broward County (Fort Lauderdale), Dallas, Bristol, Brisbane, Tasmania, Brussels, Cape Town, Copenhagen, Stockholm, Vienna, Prague, Budapest, Porto, Madrid, Florence, Venice, Athens, Rotterdam, Taipei, Bangkok, Rio de Janeiro, Buenos Aires, Mexico City and Nairobi. The assistant itself is not built yet.
 
@@ -53,7 +53,7 @@ One job (`databricks.yml`) runs load and Silver for each city with new files, th
 ## Checks
 
 - **Every pull request:** ruff, pytest, contract checks, dependency and secret scans, and `dbt parse`.
-- **In Databricks only:** the tests that need Spark, and the dbt tests on real tables. CI skips them.
+- **In Databricks only:** a few map functions, and the dbt tests on real tables. CI skips them. The dbt tests run in every release.
 
 ## Decisions
 
@@ -72,12 +72,13 @@ One job (`databricks.yml`) runs load and Silver for each city with new files, th
 | [ADR-011](decisions/ADR-011-gold-model-design.md) | Build Gold from one fact, one dimension and two summaries |
 | [ADR-012](decisions/ADR-012-robot-account-and-local-runs.md) | Coding agents use a sandbox robot account through the Databricks CLI |
 | [ADR-013](decisions/ADR-013-one-load-log.md) | Remember loads in one load log (replaces ADR-007) |
-| [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md) | Separate dev and prod by catalog and account (replaces ADR-006) |
 | [ADR-014](decisions/ADR-014-raw-schema-paths.md) | Store files in the `raw` schema, one folder per city and date (updates ADR-003) |
+| [ADR-015](decisions/ADR-015-dev-and-prod-catalogs.md) | Separate dev and prod by catalog and account (replaces ADR-006) |
 | [ADR-016](decisions/ADR-016-one-run-ready-cities.md) | One job run for all cities, and Gold reads only ready cities |
 | [ADR-017](decisions/ADR-017-neighbourhood-is-group-and-name.md) | A neighbourhood is its group and name |
 | [ADR-018](decisions/ADR-018-stops-from-openstreetmap.md) | Stops come from OpenStreetMap |
 | [ADR-019](decisions/ADR-019-names-without-area-or-listings.md) | A listed name needs an area or a listing |
 | [ADR-020](decisions/ADR-020-comparable-prices.md) | Compare prices in CAD at one fixed rate, for short stays only |
+| [ADR-021](decisions/ADR-021-metric-view.md) | Define each number once, in a Unity Catalog metric view |
 
 These records were written on 2026-12-22 from the pull requests, code comments and feature briefs of F02 to F10. Where no reason was recorded, the record says so. New ones start from the [template](decisions/ADR-000-template.md).
