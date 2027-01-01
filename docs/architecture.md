@@ -55,6 +55,8 @@ One job (`databricks.yml`) runs load and Silver for each city with new files, th
 - **Every pull request:** ruff, pytest, contract checks, dependency and secret scans, and `dbt parse`.
 - **In Databricks only:** a few map functions, and the dbt tests on real tables. CI skips them. The dbt tests run in every release.
 
+To run the checks yourself you need Python 3.11, Java 21 and [just](https://github.com/casey/just): `just setup` once, then `just check`. Loading data also needs your own Databricks workspace ([runbook](runbook-release.md)).
+
 ## Decisions
 
 | Record | Decision |
