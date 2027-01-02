@@ -19,11 +19,9 @@ BRONZE    3 tables, raw strings, source details           ADR-004
 SILVER    typed and checked, rejected rows kept           ADR-010
         |   PySpark, rules in YAML contracts              ADR-009
         v
-STAGING   dbt views, no personal host details
-        |
-        v
-GOLD      1 fact, 1 dimension, 2 summaries                ADR-011
-            dbt, run as a task of the job                 ADR-002
+GOLD      built with dbt, as a task of the job            ADR-002
+            staging: views, no personal host details
+            marts: 1 fact, 3 dimensions, 3 summaries      ADR-011
 ```
 
 ## Layers

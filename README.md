@@ -40,7 +40,7 @@ GROUP BY city_name;
 
 ## How the data is modelled
 
-<img src="docs/images/lineage.svg" alt="Data lineage. Inside Airbnb files, OpenStreetMap stops and settings go through Bronze (as published), Silver (typed and checked) and small dbt views (dbt calls them staging) into a Gold star schema: fct_listing_snapshot with dim_neighbourhood, dim_airport and dim_city. Summary tables and the metric layer, 12 metrics defined once, read from it. Next: an app and an AI assistant." width="100%">
+<img src="docs/images/lineage.svg" alt="Data lineage. Inside Airbnb files, OpenStreetMap stops and settings go through Bronze (as published), Silver (typed and checked) into Gold, built with dbt: staging views first, then marts with a star schema: fct_listing_snapshot with dim_neighbourhood, dim_airport and dim_city. Summary tables and the metric layer, 12 metrics defined once, read from it. Next: an app and an AI assistant." width="100%">
 
 ## How a change reaches production
 
