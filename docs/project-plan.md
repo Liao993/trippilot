@@ -21,7 +21,7 @@ non-commercial learning project.
 | Stage | What it delivers | Status |
 | --- | --- | --- |
 | 1. Data platform | 60 cities from raw files to tested Gold tables, released after approval, with transport distances | Live |
-| 2. Metric layer | Prices in CAD and 12 metrics, each defined once. Left: a test of how well an AI model picks the right metric | Live |
+| 2. Metric layer | Prices in CAD and 12 metrics, each defined once. Tested: how well an AI model picks the right metric | Live |
 | 3. First app | The numbers in a small app, without AI | Next |
 | 4. Travel guides and search | Documents with known usage terms, cut into pieces that can be cited, and measured search quality | Planned |
 | 5. AI assistant | Answers that combine numbers and documents, tested for right answers and safe refusals | Planned |
