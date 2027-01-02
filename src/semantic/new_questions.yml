@@ -1,0 +1,19 @@
+# F15.3 step 12: the owner's five questions, as written, run once. The right
+# choices were written by Claude and committed before the run. Each question
+# needs something the data does not have, named above it.
+questions:
+  # No travel time and no downtown.
+  - question: "I don't live downtown in Montreal. Where can I stay and get a cheaper hotel for 4 people with around 30 to 45 minutes of public transportation?"
+    expected: {available: false}
+  # No language of the host.
+  - question: "Help me find the hotel I can communicate in English in Tokyo?"
+    expected: {available: false}
+  # No landmarks such as the stadium, and no travel time.
+  - question: "I want to watch the Dodgers baseball game when I visit LA, where I can live so I can go back to the hotel within 30 minutes."
+    expected: {available: false}
+  # No subway lines, so no count of stations from the airport.
+  - question: "I will arrive airport around 11pm. in Seattle, give me a hotel within 5 subway station."
+    expected: {available: false}
+  # No timetables, routes or station names.
+  - question: "If I have the flight to Heathrow at 6 a.m., but I will like to stay in the downtown and give to the airport in the early morning, which station do you suggest me to stay."
+    expected: {available: false}
