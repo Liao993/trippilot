@@ -5,7 +5,7 @@ descriptions of `gold.listing_metrics`? The model (`gpt-oss-120b`) sees the
 descriptions in the dbt model and one question at a time, and writes no SQL. It
 also gets the city names and a short instruction on the reply format, which says
 to filter only on what is asked and to group when the answer compares or ranks.
-F16 has to send the same, or the score does not carry over.
+The app's question box has to send the same, or the score does not carry over.
 
 Run it with `just question-test`. The questions and the right choices are in
 `src/semantic/questions.yml`. It calls the model in the sandbox workspace, takes
