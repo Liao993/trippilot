@@ -32,3 +32,7 @@ check-files target quarter="":
 # Stations and tram stops from OpenStreetMap: a city, `test` (six cities) or `all`.
 stops +targets:
     python -m src.transport.stops {{targets}}
+
+# Score how well a model picks metric and filters (F15.3). Calls the sandbox model.
+question-test *file:
+    python -m src.semantic.question_test {{file}}

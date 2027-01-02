@@ -4,7 +4,8 @@ comment: >-
   The one definition of each TripPilot number (F15.2), from Airbnb listings seen
   on one date per city. Always show listing_count beside an answer. In a ranking
   of areas, leave out areas with fewer than 20 listings (for a price ranking, 20
-  listings with a short-stay price). CAD prices are approximate, US Treasury rate
+  listings with a short-stay price); do this after grouping, it is not a filter.
+  CAD prices are approximate, US Treasury rate
   of 30 September 2026. Stations © OpenStreetMap contributors, ODbL.
 source: {{ ref('fct_listing_snapshot') }}
 filter: source.snapshot_date = dim_c.latest_snapshot_date
@@ -51,7 +52,9 @@ dimensions:
     synonyms: [type of place]
   - name: accommodates
     expr: accommodates
-    comment: Number of guests the listing takes.
+    comment: >-
+      Number of guests the listing takes. A place for a group of N people needs
+      accommodates >= N.
     synonyms: [guests, people]
   - name: bedrooms
     expr: bedrooms
@@ -130,7 +133,9 @@ dimensions:
     synonyms: [can smoke, smokers]
   - name: currency
     expr: source.currency
-    comment: ISO code of the local currency of the listing.
+    comment: >-
+      ISO code of the local currency of the listing. A city has one currency, so
+      never filter on it when a city is named.
     synonyms: [money, currency code]
   - name: snapshot_date
     expr: source.snapshot_date
@@ -157,7 +162,8 @@ measures:
       Unit: CAD per night. Empty if filtered to monthly stays: use
       monthly_median_price_cad there. Middle asking price for a stay under 28 nights, after
       discounts, approximate (rate of 30 September 2026). Stays start on
-      different days; no cleaning fee, and tax only for some listings.
+      different days; no cleaning fee, and tax only for some listings. The metric
+      to compare or rank which cities or areas are cheap or cheapest.
     synonyms: [typical price, usual cost, price per night]
     format: {type: currency, currency_code: CAD}
   - name: median_price_local
@@ -173,7 +179,9 @@ measures:
     expr: percentile(case when has_short_stay_price then price_cad end, 0.25)
     comment: >-
       Unit: CAD per night. A quarter of the short-stay prices cost this or less.
-      Not the cheapest place. Approximate (rate of 30 September 2026).
+      Not the cheapest place, and not for finding cheap areas or cities (use
+      median_price_cad). Use with high_price_cad for a price range. Approximate
+      (rate of 30 September 2026).
     synonyms: [budget price, cheap end]
     format: {type: currency, currency_code: CAD}
   - name: high_price_cad

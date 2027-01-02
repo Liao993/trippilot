@@ -1,0 +1,152 @@
+# The 21 questions of F15.3 and the right choice for each, as in the Feature plan.
+# Improve the descriptions of the metric view, never these questions.
+questions:
+  - question: "What does a typical night in Toronto cost?"
+    expected:
+      available: true
+      metrics: [median_price_cad]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Toronto"]}
+      group_by: []
+  - question: "Is Lisbon or Barcelona cheaper?"
+    expected:
+      available: true
+      metrics: [median_price_cad]
+      filters:
+        - {dimension: city_name, op: "in", values: ["Lisbon", "Barcelona"]}
+      group_by: [city_name]
+  - question: "What does a private room in London cost in pounds?"
+    expected:
+      available: true
+      metrics: [median_price_local]
+      filters:
+        - {dimension: city_name, op: "=", values: ["London"]}
+        - {dimension: room_type, op: "=", values: ["Private room"]}
+      group_by: []
+  - question: "What is the usual price range in Paris for four people?"
+    expected:
+      available: true
+      metrics: [low_price_cad, high_price_cad]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Paris"]}
+        - {dimension: accommodates, op: ">=", values: [4]}
+      group_by: []
+  - question: "What are the cheapest areas in Tokyo for a whole apartment?"
+    expected:
+      available: true
+      metrics: [median_price_cad]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Tokyo"]}
+        - {dimension: room_type, op: "=", values: ["Entire home/apt"]}
+      group_by: [neighbourhood]
+  - question: "How many places in Vancouver cost less than 150 dollars?"
+    expected:
+      available: true
+      metrics: [listing_count]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Vancouver"]}
+        - {dimension: short_stay_price_cad, op: "<", values: [150]}
+      group_by: []
+  - question: "Which Canadian city is the cheapest?"
+    expected:
+      available: true
+      metrics: [median_price_cad]
+      filters:
+        - {dimension: country_name, op: "=", values: ["Canada"]}
+      group_by: [city_name]
+  - question: "Which areas of Amsterdam are best for getting around by train or tram?"
+    expected:
+      available: true
+      metrics: [near_stop_share]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Amsterdam"]}
+      group_by: [neighbourhood]
+  - question: "How far is a typical place in Los Angeles from a metro stop?"
+    expected:
+      available: true
+      metrics: [median_stop_distance_m]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Los Angeles"]}
+      group_by: []
+  - question: "How many places in Las Vegas have free parking?"
+    expected:
+      available: true
+      metrics: [listing_count]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Las Vegas"]}
+        - {dimension: has_free_parking, op: "=", values: [true]}
+      group_by: []
+  - question: "Can I find whole homes in Denver that take dogs?"
+    expected:
+      available: true
+      metrics: [listing_count]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Denver"]}
+        - {dimension: room_type, op: "=", values: ["Entire home/apt"]}
+        - {dimension: pets_allowed, op: "=", values: [true]}
+      group_by: []
+  - question: "We are five and want a kitchen and a washer in Rome. What will it cost?"
+    expected:
+      available: true
+      metrics: [median_price_cad]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Rome"]}
+        - {dimension: accommodates, op: ">=", values: [5]}
+        - {dimension: has_kitchen, op: "=", values: [true]}
+        - {dimension: has_laundry, op: "=", values: [true]}
+      group_by: []
+  - question: "Which areas of New York have the best reviews?"
+    expected:
+      available: true
+      metrics: [avg_review_score]
+      filters:
+        - {dimension: city_name, op: "=", values: ["New York City"]}
+      group_by: [neighbourhood]
+  - question: "Are there places in Prague where I can smoke?"
+    expected:
+      available: true
+      metrics: [listing_count]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Prague"]}
+        - {dimension: smoking_allowed, op: "=", values: [true]}
+      group_by: []
+  - question: "Does Berlin or Vienna have more whole apartments, as a share?"
+    expected:
+      available: true
+      metrics: [entire_home_share]
+      filters:
+        - {dimension: city_name, op: "in", values: ["Berlin", "Vienna"]}
+      group_by: [city_name]
+  - question: "Where in Sydney can I stay cheaply within 500 m of a station?"
+    expected:
+      available: true
+      metrics: [median_price_cad]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Sydney"]}
+        - {dimension: nearest_stop_distance_m, op: "<=", values: [500]}
+      group_by: [neighbourhood]
+  - question: "How complete are the prices for Hong Kong?"
+    expected:
+      available: true
+      metrics: [short_stay_price_share]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Hong Kong"]}
+      group_by: []
+  - question: "Which areas of Edinburgh are closest to the airport?"
+    expected:
+      available: true
+      metrics: [median_airport_distance_m]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Edinburgh"]}
+      group_by: [neighbourhood]
+  - question: "What will a room in Madrid cost next summer?"
+    expected: {available: false}
+  - question: "Which areas of Toronto are safe at night?"
+    expected: {available: false}
+  - question: "What would a month in Toronto cost per night for a remote worker?"
+    expected:
+      available: true
+      metrics: [monthly_median_price_cad]
+      filters:
+        - {dimension: city_name, op: "=", values: ["Toronto"]}
+      group_by: []
