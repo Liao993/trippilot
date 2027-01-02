@@ -2,7 +2,10 @@
 
 Does a free model pick the right metric, filters and grouping from the
 descriptions of `gold.listing_metrics`? The model (`gpt-oss-120b`) sees the
-descriptions in the dbt model and one question at a time, and writes no SQL.
+descriptions in the dbt model and one question at a time, and writes no SQL. It
+also gets the city names and a short instruction on the reply format, which says
+to filter only on what is asked and to group when the answer compares or ranks.
+F16 has to send the same, or the score does not carry over.
 
 Run it with `just question-test`. The questions and the right choices are in
 `src/semantic/questions.yml`. It calls the model in the sandbox workspace, takes
@@ -33,5 +36,5 @@ than new questions would score. Five new questions measure that.
 
 The metric, the filters and the grouping must match. These extras are allowed
 because they do not change the number: `listing_count` beside any metric, a
-price filter the metric already applies, and grouping by city (or by currency
-for the local price).
+price filter the metric already applies, and grouping by city when the answer is
+about one city or ranks neighbourhoods (or by currency for the local price).

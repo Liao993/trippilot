@@ -20,9 +20,13 @@ from src.common.city_registry import load_city_registry
 from src.common.environment import repo_root
 
 MODEL = "databricks-gpt-oss-120b"
-PASS_MARK = 19
 OPERATORS = ("=", "in", "<", "<=", ">", ">=")
-SHORT_PRICE_METRICS = {"median_price_cad", "low_price_cad", "high_price_cad"}
+SHORT_PRICE_METRICS = {
+    "median_price_cad",
+    "median_price_local",
+    "low_price_cad",
+    "high_price_cad",
+}
 
 INSTRUCTIONS = """You turn one question about places to stay into a choice from the
 list below. You do not answer the question and you write no SQL.
@@ -146,7 +150,11 @@ def grade(expected: dict[str, Any], got: dict[str, Any] | None) -> list[str]:
         if not needed <= filters or filters - needed - _harmless_filters(want):
             wrong.append("filter")
         # One row per city or currency changes no number of a one-city answer.
-        extra = {"city_name"}
+        one_city = any(d == "city_name" and len(values) == 1 for d, _, values in needed)
+        extra = {"city_name"} if one_city else set()
+        # A neighbourhood name repeats between cities, so the view asks for both.
+        if "neighbourhood" in _grouping(expected):
+            extra.add("city_name")
         if want == {"median_price_local"}:
             extra.add("currency")
         groups, needed_groups = _grouping(got), _grouping(expected)

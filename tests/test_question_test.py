@@ -90,3 +90,10 @@ def test_prompt_carries_descriptions_synonyms_and_city_names():
     assert "monthly_median_price_cad" in prompt
     assert "digital nomad price" in prompt
     assert "Toronto (Canada)" in prompt
+
+
+def test_grouping_by_city_splits_an_answer_about_several_cities():
+    canada = ("country_name", "=", ["Canada"])
+    want = expected(["median_price_cad"], [canada])
+    got = choice(["median_price_cad"], [canada], ["city_name"])
+    assert qt.grade(want, got) == ["grouping"]
