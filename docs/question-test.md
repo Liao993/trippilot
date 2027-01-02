@@ -30,7 +30,20 @@ Still wrong in the last run: "Where in Sydney can I stay cheaply within 500 m of
 a station?" gets `low_price_cad` instead of `median_price_cad`.
 
 These 21 questions were used to improve the descriptions, so 20 of 21 is better
-than new questions would score. Five new questions measure that.
+than new questions would score.
+
+## Five new questions
+
+The owner's questions, run once on 2027-01-02 with no changes after it: 5 of 5
+(`src/semantic/new_questions.yml`). All five need something the data does not
+have (travel time, landmarks, the host's language, subway lines, timetables), so
+the right choice, set before the run, was "not available" each time.
+
+So this shows that the model does not invent an answer. It does not show that it
+picks the right metric for a new question: a model that always refused would
+also score 5 of 5. It is also stricter than a user would want. The Montreal
+question could still get prices for four guests by area, with a note that travel
+time is unknown. The reply format has no way to say that yet.
 
 ## What counts as right
 
